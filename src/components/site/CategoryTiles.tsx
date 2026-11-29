@@ -19,7 +19,7 @@ export function CategoryTiles({ categories }: { categories: Category[] }) {
         <h2 id="home-cats" className="text-lg font-extrabold md:text-2xl">Categorías</h2>
         <Link to="/catalogo" className="inline-flex h-11 items-center text-sm font-semibold text-primary hover:underline">Ver todo</Link>
       </div>
-      <ul className="pf-rail gap-3 pb-1 md:grid md:grid-cols-4 lg:grid-cols-6">
+      <ul className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] md:grid md:grid-cols-4 lg:grid-cols-6 [&::-webkit-scrollbar]:hidden">
         {top.map((c) => {
           const Icon = ICONS[c.slug] ?? Layers;
           return (

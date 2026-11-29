@@ -55,7 +55,7 @@ function Tile({ product, eager }: { product: Product; eager: boolean }) {
 export function OffersGrid({ products, title, id }: { products: Product[]; title: string; id: string }) {
   if (products.length === 0) return null;
   return (
-    <section aria-labelledby={id} className="mx-auto max-w-7xl px-4 pt-8 md:pt-12">
+    <section aria-labelledby={id} className="mx-auto max-w-7xl px-4 pt-4 md:pt-10">
       <div className="mb-3 flex items-end justify-between">
         <h2 id={id} className="text-lg font-extrabold md:text-3xl">{title}</h2>
         <Link to="/catalogo" className="inline-flex h-11 items-center text-sm font-semibold text-primary hover:underline">Ver todo</Link>

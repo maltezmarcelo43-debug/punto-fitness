@@ -75,7 +75,7 @@ function Home() {
 
       <CategoryTiles categories={data.categories} />
 
-      <div className="mx-auto max-w-7xl px-4 pt-6">
+      <div className="mx-auto max-w-7xl px-4 empty:hidden">
         <RestockReminder />
         <CombosSection />
       </div>
