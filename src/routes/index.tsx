@@ -5,6 +5,7 @@ import { storefrontQuery } from "@/lib/queries";
 import { BrandBand } from "@/components/site/BrandBand";
 import { FeaturedRail } from "@/components/site/FeaturedRail";
 import { RestockReminder } from "@/components/account/Reorder";
+import { CombosSection } from "@/components/site/CombosSection";
 import { sortProducts } from "@/lib/catalog-logic";
 import { HOME_DEFAULTS } from '@/lib/home-content';
 import { Button } from '@/components/ui/button';
@@ -71,6 +72,7 @@ function Home() {
 
       <div className="mx-auto max-w-7xl px-4 pt-6">
         <RestockReminder />
+        <CombosSection />
       </div>
 
       {featured.length > 0 && <section aria-labelledby="featured-title" className="mx-auto max-w-7xl pt-10 md:pt-14">

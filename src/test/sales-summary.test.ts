@@ -14,6 +14,7 @@ describe("sales summary", () => {
     expect(isCountedSale(sale({ cancelled_at: at(2026, 11, 3) }))).toBe(false);
     expect(paidAmount(sale({ subtotal: 1000, points_discount: 250 }))).toBe(750);
     expect(paidAmount(sale({ subtotal: 100, points_discount: 500 }))).toBe(0);
+    expect(paidAmount(sale({ subtotal: 1000, points_discount: 100, code_discount: 50, bundle_discount: 150 }))).toBe(700);
   });
   it("totals this month and compares with the previous one", () => {
     const s = summarizeSales([

@@ -10,6 +10,32 @@ import { reportError, useAdminSaved } from "./hooks";
 type Row = { id: string; code: string; kind: CodeKind; value: number; min_subtotal: number; max_uses: number | null; uses: number; expires_at: string | null; active: boolean };
 const KEY = ["admin", "codes"];
 
+type CodeOrder = { code: string; created_at: string; status: string; customer_name: string; code_discount: number };
+
+function CodeUses({ code }: { code: string }) {
+  const q = useQuery({
+    queryKey: ["admin", "code-orders", code],
+    queryFn: async () => {
+      const { data, error } = await untypedFrom(supabase, "orders").select("code,created_at,status,customer_name,code_discount").eq("discount_code", code).order("created_at", { ascending: false }).limit(50);
+      if (error) throw new Error(error.message);
+      return (data ?? []) as CodeOrder[];
+    },
+  });
+  if (q.isPending) return <p className="mt-2 text-xs text-muted-foreground">Cargando…</p>;
+  if (q.error) return <p role="alert" className="mt-2 text-xs text-destructive">{q.error.message}</p>;
+  if (!q.data.length) return <p className="mt-2 text-xs text-muted-foreground">Aún no se ha usado en pedidos.</p>;
+  return (
+    <ul className="mt-2 divide-y divide-border text-xs">
+      {q.data.map((o) => (
+        <li key={o.code} className="flex flex-wrap justify-between gap-2 py-1.5">
+          <span>{o.code} · {new Date(o.created_at).toLocaleDateString("es-NI")} · {o.customer_name}</span>
+          <span>{o.status} · −{formatCordobas(Number(o.code_discount || 0))}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function CodesPanel() {
   const saved = useAdminSaved();
   const [code, setCode] = useState("");
@@ -19,6 +45,7 @@ export function CodesPanel() {
   const [maxUses, setMaxUses] = useState("");
   const [expires, setExpires] = useState("");
   const [error, setError] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
 
   const { data, isLoading, error: loadError } = useQuery({
     queryKey: KEY,
@@ -92,7 +119,11 @@ export function CodesPanel() {
                     <p>{describeCode(r.kind, Number(r.value))}{Number(r.min_subtotal) > 0 ? ` · desde ${formatCordobas(Number(r.min_subtotal))}` : ""}</p>
                     <p className="text-xs text-muted-foreground">Usos: {r.uses}{r.max_uses !== null ? ` de ${r.max_uses}` : ""}{r.expires_at ? ` · vence ${new Date(r.expires_at).toLocaleDateString("es-NI")}` : ""}</p>
                   </div>
-                  <button type="button" onClick={() => void toggle(r)} className="h-10 rounded-lg border border-border px-3 text-xs font-semibold">{r.active ? "Desactivar" : "Activar"}</button>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => setOpen(open === r.code ? null : r.code)} className="h-10 rounded-lg border border-border px-3 text-xs font-semibold">{open === r.code ? "Ocultar pedidos" : "Ver pedidos"}</button>
+                    <button type="button" onClick={() => void toggle(r)} className="h-10 rounded-lg border border-border px-3 text-xs font-semibold">{r.active ? "Desactivar" : "Activar"}</button>
+                  </div>
+                  {open === r.code && <div className="w-full"><CodeUses code={r.code} /></div>}
                 </li>
               );
             })}
