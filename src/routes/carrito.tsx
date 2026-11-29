@@ -7,6 +7,8 @@ import { useResolvedCart } from "@/components/site/CartDrawer";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
 import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 import { useLoyalty } from "@/lib/loyalty-query";
+import { FreeShippingBar } from "@/components/site/FreeShippingBar";
+import { freeShippingProgress } from "@/lib/shipping";
 import { useBundlePreview } from "@/components/checkout/useBundlePreview";
 
 export const Route = createFileRoute("/carrito")({
@@ -32,6 +34,7 @@ function CartPage() {
   const bundle = useBundlePreview(cart.lines.filter((l) => l.available).map((l) => ({ variant_id: l.variantId, quantity: l.quantity })));
   const bundleOff = Math.min(bundle.discount, cart.subtotal);
   const total = cart.subtotal - bundleOff;
+  const freeShipping = freeShippingProgress(cart.count).qualifies;
 
   return (
     <div className="mx-auto max-w-5xl px-4 pt-6 pb-44 md:pt-12 lg:pb-0">
@@ -46,6 +49,8 @@ function CartPage() {
         </div>
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="space-y-3">
+          <FreeShippingBar units={cart.count} />
           <ul className="space-y-3">
             {cart.lines.map((l) => (
               <li key={l.variantId} className="grid grid-cols-[72px_minmax(0,1fr)_auto] gap-3 rounded-2xl border border-border bg-card p-3 sm:grid-cols-[88px_minmax(0,1fr)_auto]">
@@ -66,12 +71,13 @@ function CartPage() {
               </li>
             ))}
           </ul>
+          </div>
           <aside className="h-fit space-y-3 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-24">
             <h2 className="font-display text-lg font-bold">Resumen</h2>
             <div className="flex justify-between text-sm"><span className="text-muted-foreground">Artículos</span><span className="tabular-nums">{cart.count}</span></div>
             <div className="flex justify-between text-sm"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
             {bundleOff > 0 && <div className="flex justify-between text-sm"><span className="text-muted-foreground">Ahorro en combo{bundle.names.length ? ` ${bundle.names.join(", ")}` : ""}</span><span className="tabular-nums text-success">−{formatCordobas(bundleOff)}</span></div>}
-            <div className="flex justify-between text-sm"><span className="text-muted-foreground">Envío</span><span>Se coordina contigo</span></div>
+            <div className="flex justify-between text-sm"><span className="text-muted-foreground">Envío</span><span className={freeShipping ? "font-semibold text-success" : undefined}>{freeShipping ? "Gratis" : "Se coordina contigo"}</span></div>
             <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><span>Total de productos</span><span className="tabular-nums">{formatCordobas(total)}</span></div>
             <PointsEstimate paid={total} carry={loyalty.data?.carry} />
             <p className="text-xs text-muted-foreground">Los precios se verifican al registrar el pedido. Puedes usar tus puntos y un código de descuento al revisar el pedido.</p>
