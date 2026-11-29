@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { Button } from '@/components/ui/button';
 import { ShareButton } from "@/components/site/ShareButton";
 import { productPath } from "@/lib/share";
+import { complementaryProducts, similarProducts } from "@/lib/related-products";
 
 export const Route = createFileRoute("/producto/$slug")({
   loader: async ({ context, params }) => {
@@ -63,7 +64,8 @@ function ProductPage() {
   const addToCart = useAddToCart();
   if (!product) return null;
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
-  const related = data.products.filter((p) => p.id !== product.id && p.categorySlug === product.categorySlug).slice(0, 4);
+  const related = similarProducts(product, data.products);
+  const complements = complementaryProducts(product, data.products);
   const outOfStock = variant?.stock === 0;
 
   return (
@@ -124,9 +126,18 @@ function ProductPage() {
         </div>
       </div>
 
+      {complements.length > 0 && (
+        <section aria-labelledby="complements-title" className="mt-14">
+          <h2 id="complements-title" className="mb-5 text-xl font-bold">Combina bien con</h2>
+          <ul className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
+            {complements.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}
+          </ul>
+        </section>
+      )}
+
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="mt-14">
-          <h2 id="related-title" className="mb-5 text-xl font-bold">También en {product.categoryName}</h2>
+          <h2 id="related-title" className="mb-5 text-xl font-bold">Productos similares</h2>
           <ul className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
             {related.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}
           </ul>
