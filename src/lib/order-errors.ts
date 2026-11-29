@@ -11,6 +11,7 @@ export const ORDER_ERRORS: Record<string, string> = {
   EMAIL_NOT_VERIFIED: "Confirma tu correo para usar puntos.",
   INVALID_POINTS: "La cantidad de puntos no es válida.",
   POINTS_EXCEED_SUBTOTAL: "Los puntos superan el subtotal de productos.",
+  CODE_UNAVAILABLE: "El código de descuento ya no está disponible. Quítalo o prueba otro.",
   INSUFFICIENT_POINTS: "No tienes suficientes puntos disponibles. Actualiza tu saldo.",
 };
 
