@@ -3,7 +3,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { BrandBand } from "@/components/site/BrandBand";
-import { FeaturedRail } from "@/components/site/FeaturedRail";
+import { HomeSearch } from "@/components/site/HomeSearch";
+import { CategoryTiles } from "@/components/site/CategoryTiles";
+import { OffersGrid } from "@/components/site/OffersGrid";
 import { RestockReminder } from "@/components/account/Reorder";
 import { CombosSection } from "@/components/site/CombosSection";
 import { sortProducts } from "@/lib/catalog-logic";
@@ -31,12 +33,13 @@ function Home() {
   const { data } = useSuspenseQuery(storefrontQuery);
   const home = data.home ?? HOME_DEFAULTS;
   const ctaDestination = home.ctaDestination === 'contacto' ? '/contacto' : home.ctaDestination === 'marcas' ? '/marcas' : '/catalogo';
-  const featured = sortProducts(data.products, "destacados").slice(0, 10);
+  const featured = sortProducts(data.products, "destacados").slice(0, 8);
   const suggested = data.categories.find((c) => c.slug === "proteinas" && !c.parentSlug) ?? data.categories.find((c) => !c.parentSlug);
 
   return (
     <>
       {home.announcement && <p className="border-b border-border bg-primary-soft px-4 py-2.5 text-center text-sm text-foreground">{home.announcement}</p>}
+      <div className="mx-auto max-w-7xl px-4 pt-4 md:hidden"><HomeSearch /></div>
       <section className="mx-auto max-w-7xl px-4 pt-4 md:pt-8">
         <div className={`relative overflow-hidden rounded-3xl border border-border ${home.image ? "bg-product-stage" : "bg-card"}`}>
           {home.image ? (
@@ -70,22 +73,14 @@ function Home() {
         </div>
       </section>
 
+      <CategoryTiles categories={data.categories} />
+
       <div className="mx-auto max-w-7xl px-4 pt-6">
         <RestockReminder />
         <CombosSection />
       </div>
 
-      {featured.length > 0 && <section aria-labelledby="featured-title" className="mx-auto max-w-7xl pt-10 md:pt-14">
-        <div className="mb-5 flex items-end justify-between gap-3 px-4">
-          <div className="min-w-0">
-            <h2 id="featured-title" className="text-2xl font-extrabold md:text-3xl">Destacados</h2>
-          </div>
-          <Link to="/catalogo" className="inline-flex h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline md:mr-28">
-            Ver todo <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-        <FeaturedRail products={featured} labelledBy="featured-title" />
-      </section>}
+      <OffersGrid products={featured} title="Destacados" id="featured-title" />
 
       {data.band.enabled && data.brands.length > 0 && <div className="mt-8 md:mt-12"><BrandBand brands={data.brands} durationSeconds={data.band.durationSeconds} /></div>}
     </>
