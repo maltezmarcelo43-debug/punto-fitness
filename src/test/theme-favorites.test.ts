@@ -20,3 +20,11 @@ describe("favorites", () => {
   it("toggles a slug on and off", () =>
     expect(toggleFavorite(toggleFavorite([], "a"), "a")).toEqual([]));
 });
+
+import { readPreference } from "@/lib/theme";
+describe("theme preference", () => {
+  it("explicit choices are kept", () => expect(readPreference("light")).toBe("light"));
+  it("no stored choice means device settings", () => expect(readPreference(null)).toBe("system"));
+  it("system resolves from the device", () =>
+    expect(resolveTheme(readPreference(null) === "system" ? null : "x", true)).toBe("light"));
+});

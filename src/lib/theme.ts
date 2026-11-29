@@ -9,3 +9,10 @@ export function resolveTheme(stored: string | null, prefersLight: boolean): Them
 
 /** Runs before first paint (inline in <head>) so SSR HTML never flashes the wrong theme. */
 export const THEME_BOOT_SCRIPT = `(function(){try{var s=localStorage.getItem("${THEME_STORAGE_KEY}");var t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`;
+
+export type ThemePreference = Theme | "system";
+
+/** Reads the stored choice; anything else (missing, garbage) means "follow the device". */
+export function readPreference(stored: string | null): ThemePreference {
+  return stored === "dark" || stored === "light" ? stored : "system";
+}

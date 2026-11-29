@@ -251,3 +251,10 @@ html[data-theme="light"] .pf-theme-moon { opacity: 1; transform: none; }
   .pf-mobile-indicator, .pf-mobile-link { transition: none !important; }
   .pf-rail { scroll-behavior: auto; }
 }
+
+/* Theme picker swatches: fixed previews of each theme, independent of the active one. */
+.pf-swatch[data-theme-swatch="dark"] { background: oklch(0.166 0.008 285.5); }
+.pf-swatch[data-theme-swatch="light"] { background: oklch(0.985 0.003 75); }
+.pf-swatch[data-theme-swatch="dark"] .pf-swatch-bar { background: oklch(0.32 0.015 285); }
+.pf-swatch[data-theme-swatch="light"] .pf-swatch-bar { background: oklch(0.88 0.006 75); }
+.pf-swatch .pf-swatch-dot { background: oklch(0.606 0.25 292.7); }
