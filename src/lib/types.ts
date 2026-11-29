@@ -30,7 +30,7 @@ export type Category = {
   parentSlug: string | null;
 };
 
-export type Brand = { id: string; name: string; logo: string | null };
+export type Brand = { id: string; name: string; logo: string | null; description?: string | null };
 
 export type ChannelKey = "whatsapp" | "instagram" | "facebook" | "tiktok" | "email";
 export type Channel = { key: ChannelKey; value: string; enabled: boolean };

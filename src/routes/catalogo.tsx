@@ -11,7 +11,7 @@ import { PreviewNotice } from "@/components/site/PreviewNotice";
 import { Reveal } from "@/components/site/Reveal";
 import { cn } from "@/lib/utils";
 
-type CatalogSearch = { q: string; cat: string; sub: string; sort: string; page: number };
+type CatalogSearch = { q: string; cat: string; sub: string; brand: string; sort: string; page: number };
 type CatalogSearchInput = Partial<CatalogSearch>;
 
 function validateCatalogSearch(search: Record<string, unknown>): CatalogSearchInput {
@@ -21,6 +21,7 @@ function validateCatalogSearch(search: Record<string, unknown>): CatalogSearchIn
     q: str(search["q"], 80),
     cat: str(search["cat"], 80),
     sub: str(search["sub"], 80),
+    brand: str(search["brand"], 80),
     sort: str(search["sort"], 20) || "destacados",
     page: Number.isFinite(pageRaw) && pageRaw >= 1 ? Math.floor(pageRaw) : 1,
   };
@@ -47,7 +48,7 @@ const chip = "inline-flex h-11 shrink-0 items-center rounded-full border px-4 te
 function Catalog() {
   const { data } = useSuspenseQuery(storefrontQuery);
   const raw = Route.useSearch();
-  const search: CatalogSearch = { q: raw.q ?? "", cat: raw.cat ?? "", sub: raw.sub ?? "", sort: raw.sort ?? "destacados", page: raw.page ?? 1 };
+  const search: CatalogSearch = { q: raw.q ?? "", cat: raw.cat ?? "", sub: raw.sub ?? "", brand: raw.brand ?? "", sort: raw.sort ?? "destacados", page: raw.page ?? 1 };
   const navigate = Route.useNavigate();
   const sort: SortKey = (Object.keys(SORT_LABELS) as SortKey[]).includes(search.sort as SortKey) ? (search.sort as SortKey) : "destacados";
   const [text, setText] = useState(search.q);
@@ -73,7 +74,7 @@ function Catalog() {
 
   const parents = data.categories.filter((c) => !c.parentSlug);
   const subs = data.categories.filter((c) => c.parentSlug && c.parentSlug === search.cat);
-  const result = queryCatalog(data.products, { q: search.q, cat: search.cat, sub: search.sub, sort, page: search.page, pageSize: data.pageSize });
+  const result = queryCatalog(data.products, { q: search.q, cat: search.cat, sub: search.sub, brand: search.brand, sort, page: search.page, pageSize: data.pageSize });
   const activeCat = parents.find((c) => c.slug === search.cat);
 
   return (
@@ -83,9 +84,11 @@ function Catalog() {
         <h1 className="text-2xl font-extrabold md:text-4xl">Catálogo</h1>
         <p className="mt-2 text-sm text-muted-foreground md:text-base">Busca por nombre, marca o presentación y filtra por categoría.</p>
         <Button asChild variant="link" className="mt-2"><Link to="/recomendaciones"><Sparkles aria-hidden="true" /> Recomendaciones para ti</Link></Button>
+        <Button asChild variant="link"><Link to="/marcas">Nuestras marcas</Link></Button>
       </header>
 
       <div className="mt-6 space-y-4">
+        {search.brand && <div className="flex flex-wrap items-center gap-2 text-sm"><span className="font-semibold">Marca: {search.brand}</span><Button asChild variant="ghost" size="icon"><Link to="." search={(p) => ({ ...p, brand: "", page: 1 })} aria-label="Quitar filtro de marca"><X aria-hidden="true" /></Link></Button></div>}
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_240px]">
           <div className="relative">
             <label htmlFor="catalog-search" className="sr-only">Buscar en el catálogo</label>
@@ -157,7 +160,7 @@ function Catalog() {
       {result.total === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-border p-10 text-center">
           <p className="font-semibold">No encontramos productos con esos filtros.</p>
-          <Link to="/catalogo" search={{ q: "", cat: "", sub: "", sort: "destacados", page: 1 }} className="mt-4 inline-flex h-11 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:border-primary">
+          <Link to="/catalogo" search={{ q: "", cat: "", sub: "", brand: "", sort: "destacados", page: 1 }} className="mt-4 inline-flex h-11 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:border-primary">
             Limpiar filtros
           </Link>
         </div>

@@ -11,6 +11,7 @@ export function Footer() {
         </div>
         <nav aria-label="Pie de página" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground md:justify-center">
           <Link to="/catalogo" className="py-2 hover:text-foreground">Catálogo</Link>
+          <Link to="/marcas" className="py-2 hover:text-foreground">Marcas</Link>
           <Link to="/contacto" className="py-2 hover:text-foreground">Contacto y ayuda</Link>
           <Link to="/politicas" className="py-2 hover:text-foreground">Políticas</Link>
           <Link to="/terminos" className="py-2 hover:text-foreground">Términos</Link>

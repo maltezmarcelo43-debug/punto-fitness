@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules (Punto Fitness)
+- Brand descriptions are nullable fields on brands, edited through the existing admin panel and read through storefront; brand catalog links use an exact brand search filter excluding preview products. Why: published brand pages and the home band share real owner-managed content without presenting demos as inventory.
 - Storefront data comes from one server fn (`getStorefront` in src/lib/storefront.functions.ts) cached under the `["storefront"]` query key; every page reads it so catalog, detail and cart share one source.
 - When no published product exists (or the backend fails), the store shows `PREVIEW_PRODUCTS` from src/lib/preview-data.ts labelled «Vista previa»; preview items are never orderable and are never auto-published to the database. Why: prototype prices are unverified.
 - Orders are created only through the `place_order` SECURITY DEFINER RPC, which reads prices from the database; the UI shows «Pedido registrado» only after it returns a code. Why: client prices are untrusted.

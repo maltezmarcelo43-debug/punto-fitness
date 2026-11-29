@@ -1,4 +1,6 @@
 # Recomendaciones del catálogo
+- [x] Crear /marcas con descripciones administrables y enlaces filtrados al catálogo; conectar la banda y verificar.
+- [ ] Poblar las marcas y sus descripciones: pendiente de datos oficiales del propietario.
 - [x] Integrar AI Gateway con catálogo leído en el servidor y respuestas verificadas.
 - [x] Añadir formulario y resultados accesibles en la tienda.
 - [x] Probar recomendaciones reales, navegación y reglas; mantener sin publicar.

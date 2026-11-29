@@ -14,11 +14,12 @@ export function normalize(text: string): string {
   return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
 
-export type CatalogQuery = { q: string; cat: string; sub: string; sort: SortKey; page: number; pageSize: number };
+export type CatalogQuery = { q: string; cat: string; sub: string; brand?: string; sort: SortKey; page: number; pageSize: number };
 
-export function filterProducts(products: Product[], q: string, cat: string, sub: string): Product[] {
+export function filterProducts(products: Product[], q: string, cat: string, sub: string, brand = ""): Product[] {
   const terms = normalize(q).split(/\s+/).filter(Boolean);
   return products.filter((p) => {
+    if (brand && (p.preview || p.brand !== brand)) return false;
     if (cat && p.categorySlug !== cat) return false;
     if (sub && p.subSlug !== sub) return false;
     if (terms.length === 0) return true;
@@ -46,7 +47,7 @@ export function sortProducts(products: Product[], sort: SortKey): Product[] {
 
 /** Filters, sorts, then paginates. Page is clamped into the valid range. */
 export function queryCatalog(products: Product[], query: CatalogQuery) {
-  const filtered = sortProducts(filterProducts(products, query.q, query.cat, query.sub), query.sort);
+  const filtered = sortProducts(filterProducts(products, query.q, query.cat, query.sub, query.brand), query.sort);
   const pageSize = Math.max(1, Math.floor(query.pageSize));
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(Math.max(1, Math.floor(query.page) || 1), totalPages);

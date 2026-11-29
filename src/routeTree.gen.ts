@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CarritoRouteImport } from './routes/carrito'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as MarcasRouteImport } from './routes/marcas'
 import { Route as PedidoRouteImport } from './routes/pedido'
 import { Route as PoliticasRouteImport } from './routes/politicas'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
@@ -44,6 +45,11 @@ const CatalogoRoute = CatalogoRouteImport.update({
 const ContactoRoute = ContactoRouteImport.update({
   id: '/contacto',
   path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarcasRoute = MarcasRouteImport.update({
+  id: '/marcas',
+  path: '/marcas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PedidoRoute = PedidoRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
   '/contacto': typeof ContactoRoute
+  '/marcas': typeof MarcasRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
   '/contacto': typeof ContactoRoute
+  '/marcas': typeof MarcasRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
   '/contacto': typeof ContactoRoute
+  '/marcas': typeof MarcasRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/catalogo'
     | '/contacto'
+    | '/marcas'
     | '/pedido'
     | '/politicas'
     | '/privacidad'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/catalogo'
     | '/contacto'
+    | '/marcas'
     | '/pedido'
     | '/politicas'
     | '/privacidad'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/catalogo'
     | '/contacto'
+    | '/marcas'
     | '/pedido'
     | '/politicas'
     | '/privacidad'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   CarritoRoute: typeof CarritoRoute
   CatalogoRoute: typeof CatalogoRoute
   ContactoRoute: typeof ContactoRoute
+  MarcasRoute: typeof MarcasRoute
   PedidoRoute: typeof PedidoRoute
   PoliticasRoute: typeof PoliticasRoute
   PrivacidadRoute: typeof PrivacidadRoute
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/contacto'
       fullPath: '/contacto'
       preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marcas': {
+      id: '/marcas'
+      path: '/marcas'
+      fullPath: '/marcas'
+      preLoaderRoute: typeof MarcasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pedido': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   CarritoRoute: CarritoRoute,
   CatalogoRoute: CatalogoRoute,
   ContactoRoute: ContactoRoute,
+  MarcasRoute: MarcasRoute,
   PedidoRoute: PedidoRoute,
   PoliticasRoute: PoliticasRoute,
   PrivacidadRoute: PrivacidadRoute,

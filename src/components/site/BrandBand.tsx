@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import type { Brand } from "@/lib/types";
 
 export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durationSeconds: number }) {
@@ -7,9 +9,9 @@ export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durati
   if (brands.length === 0) {
     return (
       <section aria-label="Marcas" className="border-y border-border bg-background py-4">
-        <p className="mx-auto max-w-7xl px-4 text-center text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+        <Link to="/marcas" className="mx-auto block max-w-7xl px-4 text-center text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring">
           Próximamente: nuestras marcas
-        </p>
+        </Link>
       </section>
     );
   }
@@ -22,13 +24,15 @@ export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durati
       {group.map((b, i) => (
         <li
           key={`${b.id}-${i}`}
-          className="flex h-14 min-w-40 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-semibold text-muted-foreground"
+          className="flex h-14 min-w-40 items-center justify-center rounded-lg border border-border bg-card text-sm font-semibold text-muted-foreground"
         >
+          <Link to="/marcas" hash={`marca-${b.id}`} tabIndex={hidden || i >= base.length ? -1 : 0} className="flex h-full w-full items-center justify-center px-5 focus-visible:outline-2 focus-visible:outline-ring" aria-label={b.name}>
           {b.logo ? (
             <img src={b.logo} alt={hidden ? "" : b.name} className="max-h-8 w-auto max-w-32 object-contain" loading="lazy" />
           ) : (
             <span className="font-display tracking-wide">{b.name}</span>
           )}
+          </Link>
         </li>
       ))}
     </ul>
@@ -39,10 +43,11 @@ export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durati
       <div className="mx-auto mb-3 flex max-w-7xl items-center justify-between gap-3 px-4">
         <div className="flex min-w-0 items-center gap-2">
           <h2 id="brands-title" className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-            Marcas
+            <Link to="/marcas">Marcas</Link>
           </h2>
         </div>
-        <button
+        <Button
+          variant="outline"
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-pressed={paused}
@@ -50,7 +55,7 @@ export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durati
         >
           {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
           {paused ? "Reanudar" : "Pausar"}
-        </button>
+        </Button>
       </div>
       <div
         className="pf-marquee relative overflow-hidden motion-reduce:overflow-x-auto"

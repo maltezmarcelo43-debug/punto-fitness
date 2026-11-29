@@ -32,7 +32,7 @@ export async function loadStorefront(): Promise<Storefront> {
   try {
     const [cats, brands, products, channels, settings] = await Promise.all([
       sb.from("categories").select("id, slug, name, parent_id, sort_order").order("sort_order"),
-      sb.from("brands").select("id, name, logo_url, sort_order").order("sort_order"),
+      sb.from("brands").select("id, name, logo_url, description, sort_order").order("sort_order"),
       sb
         .from("products")
         .select("id, slug, name, description, image_url, featured, sort_order, brand_id, category_id, subcategory_id, product_variants(id, label, price, stock, active, sort_order)")
@@ -52,7 +52,7 @@ export async function loadStorefront(): Promise<Storefront> {
       name: c.name,
       parentSlug: catRows.find((p) => p.id === c.parent_id)?.slug ?? null,
     }));
-    const brandList: Brand[] = (brands.data ?? []).map((b) => ({ id: b.id, name: b.name, logo: b.logo_url }));
+    const brandList: Brand[] = (brands.data ?? []).map((b) => ({ id: b.id, name: b.name, logo: b.logo_url, description: b.description }));
     const live: Product[] = (products.data ?? [])
       .map((p) => {
         const cat = catRows.find((c) => c.id === p.category_id);
