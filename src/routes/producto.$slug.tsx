@@ -10,6 +10,8 @@ import { QuantityStepper } from "@/components/site/QuantityStepper";
 import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 import { cn } from "@/lib/utils";
 import { Button } from '@/components/ui/button';
+import { ShareButton } from "@/components/site/ShareButton";
+import { productPath } from "@/lib/share";
 
 export const Route = createFileRoute("/producto/$slug")({
   loader: async ({ context, params }) => {
@@ -111,6 +113,7 @@ function ProductPage() {
           </div>
           {variant && <PointsEstimate className="mt-4" paid={variant.price * qty} />}
           <p className="mt-3 text-xs text-muted-foreground">Envío por coordinar. Confirmamos disponibilidad al recibir tu pedido.</p>
+          <ShareButton className="mt-4" path={productPath(product.slug)} label={`${product.name} en Punto Fitness`} />
 
           <div className="mt-8 border-t border-border pt-6">
             <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Descripción</h2>
