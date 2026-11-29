@@ -16,6 +16,7 @@ export function useAdminSaved() {
   const qc = useQueryClient();
   return (keys: string[][], message = "Guardado") => {
     for (const k of keys) void qc.invalidateQueries({ queryKey: k });
+    void qc.invalidateQueries({ queryKey: ['admin', 'summary'] });
     void qc.invalidateQueries({ queryKey: ["storefront"] });
     toast.success(message);
   };

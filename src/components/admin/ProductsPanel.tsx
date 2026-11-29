@@ -57,7 +57,7 @@ function ProductForm({initial,existing,cats,brands,onDone,onCancel}:{initial:Pro
         if(url.startsWith('https://'))await new Promise<void>((resolve,reject)=>{const img=new Image();img.onload=()=>resolve();img.onerror=()=>reject(new Error('No se pudo cargar la imagen. Reemplázala antes de guardar.'));img.src=url;});
       }
       const variants=p.variants.filter(v=>v.label.trim()||v.price.trim()).map(v=>({...v,price:Number(v.price),stock:v.stock===''?null:Number(v.stock)}));
-      const {error}=await supabase.rpc('save_admin_product',{_product:{...p,slug:slugify(p.slug||p.name),variants:undefined},_variants:variants});
+      const {error}=await supabase.rpc('save_admin_product',{_product:{...p,gallery:p.gallery.filter(Boolean),slug:slugify(p.slug||p.name),variants:undefined},_variants:variants});
       if(error)throw new Error(error.message.includes('PUBLICATION_INCOMPLETE')?'Faltan foto, categoría o presentación válida para publicar.':error.message.includes('duplicate')?'Ese identificador ya existe. Cambia el identificador o el nombre.':error.message);
       onDone();
     }catch(e){setErr(e instanceof Error?e.message:'No se pudo guardar.');}finally{setBusy(false);}

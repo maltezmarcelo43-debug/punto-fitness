@@ -36,7 +36,7 @@ export function CategoriesPanel() {
       <ul className="space-y-3">
         {[...(data ?? []), null].map((c) => (
           <CatRow key={c?.id ?? "new"} parents={parents} initial={c ?? { name: "", slug: "", parent_id: null, sort_order: 0, published: true }} onSave={save}
-            onDelete={c ? async () => { const { error } = await supabase.from("categories").delete().eq("id", c.id); if (!reportError(error)) saved([["admin", "categories"]], "Eliminada"); } : undefined} />
+            onDelete={c ? async () => { if (!window.confirm('¿Eliminar esta categoría?')) return; const { error } = await supabase.from("categories").delete().eq("id", c.id); if (!reportError(error)) saved([["admin", "categories"]], "Eliminada"); } : undefined} />
         ))}
       </ul>
     </Panel>

@@ -1,8 +1,9 @@
 # Recomendaciones del catálogo
-- [ ] Medios privados con subida administradora, entrega pública condicionada y eliminación segura.
-- [ ] Panel adaptable con resumen, edición de productos y marcas, validación y duplicación.
-- [ ] Personalización persistente de inicio, destacados y aviso; conservar checkout y diseño público.
-- [ ] Verificar permisos, subida y publicación real, contenido y móvil; sin publicar el sitio.
+- [x] Cerrar validación sin crear usuarios ni alterar roles; inspeccionar políticas y probar denegaciones con mocks y acceso público.
+- [x] Medios privados con subida administradora y entrega pública condicionada; quitar referencias conservando archivos compartidos.
+- [x] Panel adaptable con resumen, edición de productos y marcas, validación y duplicación.
+- [x] Personalización persistente de inicio, destacados y aviso; conservar checkout y diseño público.
+- [x] Verificar subida y publicación real con la cuenta administradora existente, contenido y móvil; 44 pruebas y comprobaciones automáticas correctas, sin publicar.
 - [x] Crear /marcas con descripciones administrables y enlaces filtrados al catálogo; conectar la banda y verificar.
 - [ ] Poblar las marcas y sus descripciones: pendiente de datos oficiales del propietario.
 - [x] Integrar AI Gateway con catálogo leído en el servidor y respuestas verificadas.

@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { mediaPath, mediaUrl, MEDIA_BUCKET, imageMime, MAX_IMAGE_BYTES } from '@/lib/media';
+import { publicMediaAllowed } from '@/lib/media-access';
 
 export const Route = createFileRoute('/api/public/media')({
   server: { handlers: { GET: async ({ request }) => {
@@ -17,7 +18,7 @@ export const Route = createFileRoute('/api/public/media')({
     if (products.error || brands.error || home.error) return new Response(null,{status:503});
     const homeValue = home.data?.value;
     const homeImage = homeValue && typeof homeValue === 'object' && !Array.isArray(homeValue) ? homeValue['image'] : null;
-    const allowed = products.data?.some((p) => p.image_url === reference || (Array.isArray(p.gallery) && p.gallery.includes(reference))) || brands.data?.some((b) => b.logo_url === reference) || homeImage === reference;
+    const allowed = publicMediaAllowed(path,(products.data??[]).map(p=>({published:true,image:p.image_url,gallery:Array.isArray(p.gallery)?p.gallery.filter((v):v is string=>typeof v==='string'):[]})),(brands.data??[]).map(b=>({published:true,image:b.logo_url})),homeImage);
     if (!allowed) return new Response(null,{status:404});
     // The public caller has been authorized against publicly visible entity references above.
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');

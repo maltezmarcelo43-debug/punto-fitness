@@ -7,7 +7,7 @@ export function newProduct(): ProductDraft {
 export function productError(p: ProductDraft): string | null {
   if (p.name.trim().length < 2 || p.name.length > 150) return 'El nombre debe tener entre 2 y 150 caracteres.';
   if (p.image_url && !validImageReference(p.image_url)) return 'Selecciona una foto válida.';
-  if (p.gallery.length > 6 || p.gallery.some((url) => !validImageReference(url))) return 'La galería admite hasta seis fotos válidas.';
+  if (p.gallery.filter(Boolean).length > 6 || p.gallery.filter(Boolean).some((url) => !validImageReference(url))) return 'La galería admite hasta seis fotos válidas.';
   for (const v of p.variants.filter((v) => v.label.trim() || v.price.trim())) {
     if (!v.label.trim() || v.label.length > 100 || !v.price.trim() || !Number.isFinite(Number(v.price)) || Number(v.price)<0) return 'Cada presentación necesita un nombre y un precio válido en C$.';
     if (v.stock && (!Number.isInteger(Number(v.stock)) || Number(v.stock)<0)) return 'Las existencias deben ser un entero no negativo o quedar vacías.';
