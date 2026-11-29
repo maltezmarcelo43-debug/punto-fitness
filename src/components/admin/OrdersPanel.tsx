@@ -31,6 +31,7 @@ export function OrdersPanel() {
                   <p className="text-muted-foreground">{o.municipality} — {o.address}</p>
                   <p className="text-muted-foreground">Cuenta: {o.user_id ? "vinculada" : "invitado"}{o.points_redeemed ? ` · ${o.points_redeemed} pts usados (−${formatCordobas(Number(o.points_discount))})` : ""}{o.closed_at ? ` · venta cerrada, ${o.points_earned ?? 0} pts acreditados` : ""}</p>
                   {(o as unknown as { discount_code?: string | null }).discount_code && <p className="font-semibold text-success">Código {(o as unknown as { discount_code: string }).discount_code}: −{formatCordobas(Number((o as unknown as { code_discount?: number }).code_discount ?? 0))} (cobrar menos en productos)</p>}
+                  {Number((o as unknown as { bundle_discount?: number }).bundle_discount ?? 0) > 0 && <p className="font-semibold text-success">Combo {(o as unknown as { bundle_names?: string }).bundle_names}: −{formatCordobas(Number((o as unknown as { bundle_discount: number }).bundle_discount))} (cobrar menos en productos)</p>}
                   <p className="text-muted-foreground">Contacto: {CONTACT_METHOD_LABELS[o.contact_method as keyof typeof CONTACT_METHOD_LABELS] ?? o.contact_method}</p>
                   {o.notes && <p className="text-muted-foreground">Notas: {o.notes}</p>}
                 </div>
