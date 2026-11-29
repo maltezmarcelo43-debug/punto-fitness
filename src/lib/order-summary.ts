@@ -1,5 +1,6 @@
 import type { ResolvedLine } from "./cart-logic";
 import { formatCordobas } from "./format";
+import { freeShippingProgress } from "./shipping";
 import { CONTACT_METHOD_LABELS, type CustomerInput } from "./order-schema";
 
 export function buildOrderSummary(lines: ResolvedLine[], subtotal: number, customer?: CustomerInput, code?: string, discount = 0, pointsRedeemed = 0, codeDiscount = 0, discountCode = "", bundleDiscount = 0, bundleNames = ""): string {
@@ -11,7 +12,8 @@ export function buildOrderSummary(lines: ResolvedLine[], subtotal: number, custo
   if (bundleDiscount > 0) out.push(`Combo${bundleNames ? ` ${bundleNames}` : ""}: -${formatCordobas(bundleDiscount)}`);
   if (codeDiscount > 0) out.push(`Código ${discountCode}: -${formatCordobas(codeDiscount)}`);
   if (discount > 0 || codeDiscount > 0 || bundleDiscount > 0) out.push(`Productos a pagar: ${formatCordobas(subtotal - discount - codeDiscount - bundleDiscount)}`);
-  out.push("Envío: por coordinar");
+  const units = lines.filter((l) => l.available).reduce((n, l) => n + l.quantity, 0);
+  out.push(freeShippingProgress(units).qualifies ? "Envío: gratis (3 o más productos)" : "Envío: por coordinar");
   if (customer) {
     out.push("", `Nombre: ${customer.name}`, `Teléfono: ${customer.phone}`);
     if (customer.email) out.push(`Correo: ${customer.email}`);

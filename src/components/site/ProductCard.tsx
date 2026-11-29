@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import type { Product } from "@/lib/types";
 import { formatCordobas, minPrice } from "@/lib/format";
 import { useCart } from "@/lib/cart";
+import { FavoriteButton } from "./FavoriteButton";
 
 export function ProductImage({ product, className, eager }: { product: Product; className?: string; eager?: boolean | undefined }) {
   if (!product.image) {
@@ -60,6 +61,7 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
           {/* object-contain keeps the whole photo: no destructive crop of packaged products. */}
           <ProductImage product={product} eager={eager} className="pf-card-img h-full w-full object-contain p-2 sm:p-3" />
         </Link>
+        <FavoriteButton slug={product.slug} name={product.name} className="absolute left-2 top-2" />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
         {product.brand && <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{product.brand}</p>}

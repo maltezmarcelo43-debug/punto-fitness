@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CircleUser, Menu, Search, ShoppingBag } from "lucide-react";
+import { CircleUser, Heart, Menu, Search, ShoppingBag } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { useCustomerAuth } from "@/lib/customer-auth";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useCart } from "@/lib/cart";
 import { LogoImage, LogoLink } from "./Logo";
 import { useResolvedCart } from "./CartDrawer";
+import { useFavorites } from "@/lib/favorites-store";
 
 const NAV = [
   { to: "/", label: "Inicio" },
@@ -48,6 +49,7 @@ export function Header() {
   const { count } = useResolvedCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useCustomerAuth();
+  const favorites = useFavorites();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
@@ -87,6 +89,15 @@ export function Header() {
         </Link>
         <ThemeToggle className="ml-auto md:ml-0" />
         <Link
+          to="/favoritos"
+          className="relative hidden h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors hover:text-primary md:inline-flex"
+          aria-label={`Favoritos, ${favorites.list.length} guardados`}
+          activeProps={{ "aria-current": "page", className: "text-primary" }}
+        >
+          <Heart className="h-5 w-5" aria-hidden="true" />
+          {favorites.list.length > 0 && <span className="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground tabular-nums">{favorites.list.length}</span>}
+        </Link>
+        <Link
           to="/cuenta"
           className="relative hidden h-11 items-center justify-center gap-2 rounded-full px-3 text-foreground transition-colors hover:text-primary md:inline-flex"
           aria-label={user ? "Mi cuenta, sesión iniciada" : "Cuenta"}
@@ -120,7 +131,7 @@ export function Header() {
           </SheetHeader>
           <SearchForm id="menu-search" onDone={() => setMenuOpen(false)} />
           <nav aria-label="Menú móvil" className="flex flex-col">
-            {[...NAV, { to: "/carrito", label: "Carrito" } as const, { to: "/pedido", label: "Revisar pedido" } as const, { to: "/cuenta", label: "Cuenta" } as const].map((n) => (
+            {[...NAV, { to: "/favoritos", label: "Favoritos" } as const, { to: "/carrito", label: "Carrito" } as const, { to: "/pedido", label: "Revisar pedido" } as const, { to: "/cuenta", label: "Cuenta" } as const].map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
