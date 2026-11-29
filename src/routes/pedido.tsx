@@ -143,11 +143,11 @@ function OrderPage() {
   if (done) {
     const wa = whatsappMessageHref(whatsapp, done.summary);
     return (
-      <div className="mx-auto max-w-xl px-4 py-12 text-center md:py-20">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-success" aria-hidden="true" />
+      <div className="mx-auto max-w-xl px-4 pb-40 pt-12 text-center md:py-20">
+        <span className="mx-auto inline-flex h-20 w-20 items-center justify-center rounded-full bg-success/15"><CheckCircle2 className="h-12 w-12 text-success" aria-hidden="true" /></span>
         <h1 className="mt-4 text-2xl font-extrabold md:text-3xl">Pedido registrado</h1>
         <p className="mt-2 text-muted-foreground">Tu número de pedido es</p>
-        <p className="mt-1 font-display text-2xl font-bold tracking-wider text-primary" data-testid="order-code">{done.code}</p>
+        <p className="mx-auto mt-2 w-fit rounded-full bg-primary-soft px-5 py-2 font-display text-2xl font-bold tracking-wider text-primary" data-testid="order-code">{done.code}</p>
         <p className="mt-4 text-sm text-muted-foreground">
           Subtotal de productos: <span className="font-semibold text-foreground">{formatCordobas(done.subtotal)}</span>
           {done.discount > 0 && <>. Descuento con {done.pointsRedeemed} puntos reservados: <span className="font-semibold text-foreground">−{formatCordobas(done.discount)}</span></>}
@@ -167,14 +167,14 @@ function OrderPage() {
         </div>
         <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
           {wa && (
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground">
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">
               <MessageCircle className="h-4 w-4" aria-hidden="true" /> Enviar resumen por WhatsApp
             </a>
           )}
-          <button type="button" onClick={() => void copy(done.summary)} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border px-5 text-sm font-semibold hover:border-primary">
+          <button type="button" onClick={() => void copy(done.summary)} className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-border px-6 text-sm font-semibold hover:border-primary">
             <ClipboardCopy className="h-4 w-4" aria-hidden="true" /> {copyState === "copied" ? "Copiado" : "Copiar resumen"}
           </button>
-          <Link to="/catalogo" className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-5 text-sm font-semibold hover:border-primary">Seguir viendo</Link>
+          <Link to="/catalogo" className="inline-flex h-12 items-center justify-center rounded-full border border-border px-6 text-sm font-semibold hover:border-primary">Seguir comprando</Link>
         </div>
         {copyState === "manual" && <ManualCopy text={manualText} />}
       </div>
@@ -210,13 +210,13 @@ function OrderPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8 md:pt-12">
+    <div className="mx-auto max-w-6xl px-4 pb-44 pt-6 md:pt-12 lg:pb-0">
       <h1 className="text-2xl font-extrabold md:text-3xl">Revisar pedido</h1>
       <p className="mt-2 text-sm text-muted-foreground">Sin cuenta y sin pago en línea. Registramos tu pedido y te contactamos para coordinar entrega y pago.</p>
 
       <form onSubmit={onSubmit} noValidate className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-5 rounded-xl border border-border bg-card p-5 md:p-6">
-          <h2 className="font-display text-lg font-bold">Tus datos</h2>
+        <div className="space-y-5 rounded-2xl border border-border bg-card p-5 md:p-6">
+          <h2 className="flex items-center gap-3 font-display text-lg font-bold"><span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">1</span>Tus datos</h2>
           <SavedAddressPicker onSelect={address => { setForm(current => addressToCustomer(current, address)); setErrors({}); }} />
           <div className="grid gap-4 sm:grid-cols-2">
             {field("name", "Nombre completo", { autoComplete: "name", maxLength: 100 })}
@@ -226,7 +226,7 @@ function OrderPage() {
           </div>
           {field("address", "Dirección o punto de referencia", { autoComplete: "street-address", maxLength: 300 })}
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold">¿Cómo prefieres que te contactemos?</legend>
+            <legend className="mb-3 flex items-center gap-3 font-display text-lg font-bold"><span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">2</span>¿Cómo te contactamos?</legend>
             <div className="grid gap-2 sm:grid-cols-3">
               {(Object.keys(CONTACT_METHOD_LABELS) as CustomerInput["contactMethod"][]).map((m) => (
                 <label key={m} className={cn("flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
@@ -238,20 +238,24 @@ function OrderPage() {
             </div>
           </fieldset>
           <div>
-            <label htmlFor="f-notes" className="mb-1.5 block text-sm font-semibold">Notas (opcional)</label>
+            <label htmlFor="f-notes" className="mb-1.5 block text-sm font-semibold">Notas para tu pedido (opcional)</label>
             <textarea id="f-notes" value={form.notes} onChange={(e) => set("notes", e.target.value)} maxLength={500} rows={3}
               className="w-full rounded-lg border border-border bg-background p-3 text-sm focus:border-primary focus:outline-hidden" />
             {errors.notes && <p className="mt-1 text-xs text-destructive">{errors.notes}</p>}
           </div>
         </div>
 
-        <aside className="h-fit space-y-4 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-24">
-          <h2 className="font-display text-lg font-bold">Resumen</h2>
+        <aside className="h-fit space-y-4 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-24">
+          <h2 className="flex items-center gap-3 font-display text-lg font-bold"><span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">3</span>Resumen y confirmación</h2>
           <ul className="space-y-3">
             {cart.lines.map((l) => (
-              <li key={l.variantId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm">
+              <li key={l.variantId} className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+                <span className="relative block h-12 w-12 rounded-lg bg-product-stage">
+                  {l.image && <img src={l.image} alt="" className="h-full w-full rounded-lg object-contain p-0.5" loading="lazy" />}
+                  <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground tabular-nums">{l.quantity}</span>
+                </span>
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">{l.quantity} × {l.name}</p>
+                  <p className="truncate font-semibold">{l.name}</p>
                   <p className="truncate text-xs text-muted-foreground">{l.variantLabel}</p>
                 </div>
                 {l.available && <span className="tabular-nums">{formatCordobas(l.lineTotal)}</span>}
@@ -278,12 +282,15 @@ function OrderPage() {
           )}
           {status === "error" && <p role="alert" className="rounded-lg border border-destructive/40 p-3 text-sm text-destructive">{serverError}</p>}
 
-          <button type="submit" disabled={!canConfirm || status === "sending"}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50">
-            {status === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {status === "sending" ? "Registrando…" : "Confirmar pedido"}
-          </button>
-          <button type="button" onClick={onCopySummary} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-border text-sm font-semibold hover:border-primary">
+          <div className="fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-30 flex items-center gap-3 rounded-2xl border border-border bg-card/95 p-3 shadow-lg backdrop-blur-md lg:static lg:block lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
+            <p className="min-w-0 shrink-0 font-display text-lg font-extrabold tabular-nums lg:hidden" aria-hidden="true">{formatCordobas(afterBundle - codeOff)}</p>
+            <button type="submit" disabled={!canConfirm || status === "sending"}
+              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 lg:w-full">
+              {status === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {status === "sending" ? "Registrando…" : "Confirmar pedido"}
+            </button>
+          </div>
+          <button type="button" onClick={onCopySummary} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold hover:border-primary">
             <ClipboardCopy className="h-4 w-4" aria-hidden="true" /> {copyState === "copied" ? "Resumen copiado" : "Copiar resumen"}
           </button>
           {copyState === "manual" && <ManualCopy text={manualText} />}
