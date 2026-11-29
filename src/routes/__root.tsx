@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -17,6 +18,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CartDrawer } from "@/components/site/CartDrawer";
 import { MobileNavigation } from "@/components/site/MobileNavigation";
+import { mobileNavigationVisible } from "@/lib/mobile-navigation";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -131,6 +133,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const showMobileNavigation = mobileNavigationVisible(pathname);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -138,7 +142,7 @@ function RootComponent() {
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
           Saltar al contenido
         </a>
-        <div className="pf-site-shell flex min-h-dvh flex-col">
+        <div className={`${showMobileNavigation ? "pf-site-shell " : ""}flex min-h-dvh flex-col`}>
           <Header />
           <main id="contenido" className="flex-1">
             {/* Required: nested routes render here. */}
@@ -147,7 +151,7 @@ function RootComponent() {
           <Footer />
         </div>
         <CartDrawer />
-        <MobileNavigation />
+        {showMobileNavigation && <MobileNavigation />}
         <Toaster position="bottom-center" />
       </CartProvider>
     </QueryClientProvider>

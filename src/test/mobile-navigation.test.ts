@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { MOBILE_DESTINATIONS, mobileActiveIndex } from "@/lib/mobile-navigation";
+import { MOBILE_DESTINATIONS, mobileActiveIndex, mobileNavigationVisible } from "@/lib/mobile-navigation";
 
 describe("mobile navigation destinations", () => {
+  it("hides navigation and its reserved space throughout administration", () => {
+    for (const path of ["/admin", "/admin/", "/admin/login", "/admin/productos/editar"]) {
+      expect(mobileNavigationVisible(path)).toBe(false);
+    }
+  });
+  it("keeps navigation and its reserved space on public routes", () => {
+    for (const path of ["/", "/catalogo", "/recomendaciones", "/contacto", "/carrito", "/producto/proteina-whey", "/pedido", "/privacidad"]) {
+      expect(mobileNavigationVisible(path)).toBe(true);
+    }
+  });
   it("contains exactly the five requested routes in order", () => {
     expect(MOBILE_DESTINATIONS.map(({ to }) => to)).toEqual(["/", "/catalogo", "/recomendaciones", "/contacto", "/carrito"]);
   });

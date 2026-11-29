@@ -6,6 +6,11 @@ export const MOBILE_DESTINATIONS = [
   { to: "/carrito", label: "Carrito" },
 ] as const;
 
+export function mobileNavigationVisible(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return path !== "/admin" && !path.startsWith("/admin/");
+}
+
 export function mobileActiveIndex(pathname: string): number | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path.startsWith("/producto/")) return 1;
