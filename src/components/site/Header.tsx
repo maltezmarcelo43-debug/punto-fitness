@@ -9,6 +9,7 @@ import { useResolvedCart } from "./CartDrawer";
 const NAV = [
   { to: "/", label: "Inicio" },
   { to: "/catalogo", label: "Catálogo" },
+  { to: "/recomendaciones", label: "Recomendaciones" },
   { to: "/contacto", label: "Contacto y ayuda" },
 ] as const;
 

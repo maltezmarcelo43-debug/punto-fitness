@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Search, X } from "lucide-react";
+import { Search, Sparkles, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { storefrontQuery } from "@/lib/queries";
 import { queryCatalog, SORT_LABELS, type SortKey } from "@/lib/catalog-logic";
 import { ProductCard } from "@/components/site/ProductCard";
@@ -76,6 +77,7 @@ function Catalog() {
       <header className="mx-auto max-w-2xl text-center">
         <h1 className="text-2xl font-extrabold md:text-4xl">Catálogo</h1>
         <p className="mt-2 text-sm text-muted-foreground md:text-base">Busca por nombre, marca o presentación y filtra por categoría.</p>
+        <Button asChild variant="link" className="mt-2"><Link to="/recomendaciones"><Sparkles aria-hidden="true" /> Recomendaciones para ti</Link></Button>
       </header>
 
       <div className="mt-6 space-y-4">

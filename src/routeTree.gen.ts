@@ -17,6 +17,7 @@ import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as PedidoRouteImport } from './routes/pedido'
 import { Route as PoliticasRouteImport } from './routes/politicas'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as RecomendacionesRouteImport } from './routes/recomendaciones'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ProductoSlugRouteImport } from './routes/producto.$slug'
 
@@ -60,6 +61,11 @@ const PrivacidadRoute = PrivacidadRouteImport.update({
   path: '/privacidad',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecomendacionesRoute = RecomendacionesRouteImport.update({
+  id: '/recomendaciones',
+  path: '/recomendaciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TerminosRoute = TerminosRouteImport.update({
   id: '/terminos',
   path: '/terminos',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
+  '/recomendaciones': typeof RecomendacionesRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
 }
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
+  '/recomendaciones': typeof RecomendacionesRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
 }
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
+  '/recomendaciones': typeof RecomendacionesRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
 }
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/pedido'
     | '/politicas'
     | '/privacidad'
+    | '/recomendaciones'
     | '/terminos'
     | '/producto/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/pedido'
     | '/politicas'
     | '/privacidad'
+    | '/recomendaciones'
     | '/terminos'
     | '/producto/$slug'
   id:
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/pedido'
     | '/politicas'
     | '/privacidad'
+    | '/recomendaciones'
     | '/terminos'
     | '/producto/$slug'
   fileRoutesById: FileRoutesById
@@ -156,6 +168,7 @@ export interface RootRouteChildren {
   PedidoRoute: typeof PedidoRoute
   PoliticasRoute: typeof PoliticasRoute
   PrivacidadRoute: typeof PrivacidadRoute
+  RecomendacionesRoute: typeof RecomendacionesRoute
   TerminosRoute: typeof TerminosRoute
   ProductoSlugRoute: typeof ProductoSlugRoute
 }
@@ -218,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacidadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recomendaciones': {
+      id: '/recomendaciones'
+      path: '/recomendaciones'
+      fullPath: '/recomendaciones'
+      preLoaderRoute: typeof RecomendacionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terminos': {
       id: '/terminos'
       path: '/terminos'
@@ -244,6 +264,7 @@ const rootRouteChildren: RootRouteChildren = {
   PedidoRoute: PedidoRoute,
   PoliticasRoute: PoliticasRoute,
   PrivacidadRoute: PrivacidadRoute,
+  RecomendacionesRoute: RecomendacionesRoute,
   TerminosRoute: TerminosRoute,
   ProductoSlugRoute: ProductoSlugRoute,
 }
