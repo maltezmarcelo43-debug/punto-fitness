@@ -19,6 +19,8 @@ import { useLoyalty, placeMemberOrder } from "@/lib/loyalty-query";
 import { checkoutPreview, maxRedeemable } from "@/lib/loyalty";
 import { DiscountCodeBox, type AppliedCode } from "@/components/checkout/DiscountCodeBox";
 import { useBundlePreview } from "@/components/checkout/useBundlePreview";
+import { FreeShippingBar } from "@/components/site/FreeShippingBar";
+import { freeShippingProgress } from "@/lib/shipping";
 import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 import { rememberPlacedOrder } from "@/lib/order-history-store";
 import { orderFromLines } from "@/lib/order-history";
@@ -199,6 +201,7 @@ function OrderPage() {
   const bundleOff = Math.min(bundlePreview.discount, preview.paid);
   const afterBundle = preview.paid - bundleOff;
   const codeOff = appliedCode ? Math.min(appliedCode.discount, afterBundle) : 0;
+  const freeShipping = freeShippingProgress(cart.count).qualifies;
 
   const field = (k: Field, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div>
@@ -247,6 +250,7 @@ function OrderPage() {
 
         <aside className="h-fit space-y-4 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-24">
           <h2 className="flex items-center gap-3 font-display text-lg font-bold"><span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">3</span>Resumen y confirmación</h2>
+          <FreeShippingBar units={cart.count} />
           <ul className="space-y-3">
             {cart.lines.map((l) => (
               <li key={l.variantId} className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 text-sm">
@@ -264,7 +268,7 @@ function OrderPage() {
           </ul>
           <div className="space-y-2 border-t border-border pt-3 text-sm">
             <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-bold tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">Envío</span><span>Por coordinar</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Envío</span><span className={freeShipping ? "font-semibold text-success" : undefined}>{freeShipping ? "Gratis" : "Por coordinar"}</span></div>
             {preview.discount > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Descuento con puntos</span><span className="tabular-nums text-success">−{formatCordobas(preview.discount)}</span></div>}
             {bundleOff > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Combo{bundlePreview.names.length ? ` ${bundlePreview.names.join(", ")}` : ""}</span><span className="tabular-nums text-success">−{formatCordobas(bundleOff)}</span></div>}
             {codeOff > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Código {appliedCode?.code}</span><span className="tabular-nums text-success">−{formatCordobas(codeOff)}</span></div>}
