@@ -8,6 +8,7 @@ import { queryCatalog, SORT_LABELS, type SortKey } from "@/lib/catalog-logic";
 import { ProductCard } from "@/components/site/ProductCard";
 import { Pagination } from "@/components/site/Pagination";
 import { Reveal } from "@/components/site/Reveal";
+import { ShareButton } from "@/components/site/ShareButton";
 import { cn } from "@/lib/utils";
 
 type CatalogSearch = { q: string; cat: string; sub: string; brand: string; sort: string; page: number };
@@ -83,6 +84,7 @@ function Catalog() {
         <h1 className="text-2xl font-extrabold md:text-4xl">Catálogo</h1>
         <p className="mt-2 text-sm text-muted-foreground md:text-base">Busca por nombre, marca o presentación y filtra por categoría.</p>
         <Button asChild variant="link"><Link to="/marcas">Nuestras marcas</Link></Button>
+        <ShareButton className="mt-2 items-center" path="/catalogo" label="Catálogo de Punto Fitness" />
       </header>
 
       <div className="mt-6 space-y-4">
