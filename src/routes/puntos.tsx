@@ -5,6 +5,7 @@ import { storefrontQuery } from "@/lib/queries";
 import { useLoyalty } from "@/lib/loyalty-query";
 import { earnPoints, fullRedeemPoints, partialRedeem } from "@/lib/loyalty";
 import { formatCordobas } from "@/lib/format";
+import { useAddToCart } from "@/components/site/ProductCard";
 
 export const Route = createFileRoute("/puntos")({
   head: () => ({ meta: [{ title: "Mis puntos · Punto Fitness" }, { name: "robots", content: "noindex" }] }),
@@ -18,6 +19,7 @@ function PointsPage() {
   const { data: store } = useSuspenseQuery(storefrontQuery);
   const { user, verified, data, isLoading, isError } = useLoyalty();
   const balance = data?.balance ?? 0;
+  const addToCart = useAddToCart();
   const rewards = store.products.flatMap((p) => p.variants.filter((v) => v.price > 0 && v.stock !== 0).map((v) => ({ p, v })));
   return (
     <div className="mx-auto max-w-5xl px-4 pt-8 md:pt-12">
@@ -57,6 +59,7 @@ function PointsPage() {
                 <p className="text-xs text-muted-foreground">{v.label} · {formatCordobas(v.price)}</p>
                 <p className="mt-2">Canje total: {fullRedeemPoints(v.price)} puntos</p>
                 {verified && <p className="text-xs text-muted-foreground">Con tus puntos: {part.points} pts (−{formatCordobas(part.discount)}) + {formatCordobas(part.cash)} en efectivo</p>}
+                {verified && balance > 0 && <button type="button" onClick={() => addToCart(p, v.id, 1)} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90">Agregar para canjear</button>}
               </li>); })}
           </ul>)}
       </section>
