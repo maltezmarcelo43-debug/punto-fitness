@@ -34,7 +34,9 @@ use the editor.
 - When no published product exists (or the backend fails), the store shows `PREVIEW_PRODUCTS` from src/lib/preview-data.ts labelled «Vista previa»; preview items are never orderable and are never auto-published to the database. Why: prototype prices are unverified.
 - Orders are created only through the `place_order` SECURITY DEFINER RPC, which reads prices from the database; the UI shows «Pedido registrado» only after it returns a code. Why: client prices are untrusted.
 - Cart persists in localStorage key `pf_cart` as `{version, items}` validated by src/lib/cart-logic.ts (qty 1–20); customer form data is never stored in the browser.
-- Admin is /admin with email/password; the first signed-in account can claim admin via `claim_first_admin()` only while no admin exists. Roles live in `user_roles`.
+- Admin is /admin with email/password; only the verified owner email can claim admin via `claim_first_admin()`. Roles live in `user_roles`.
 - Contact channels never render a link unless `channelHref` validates them; otherwise «Pendiente de configurar».
 - Public storage buckets are blocked by workspace policy, so product/brand images are https URLs entered in admin.
 - Catalog URL search params use a hand-written validator (zod v4 is installed; @tanstack/zod-adapter needs zod 3).
+- Admin bootstrap: `claim_first_admin()` only grants admin to the verified owner email hard-coded in the function, under an advisory lock plus a unique partial index allowing one bootstrap admin; UI shows the claim button only when `can_claim_admin()` is true. Why: first-signup takeover risk.
+- `place_order` rejects repeated variants, >60 units, >3 orders/phone/hour and >40 orders/10 min, and returns the existing code for an identical order within 15 min. Stock is checked, never reserved. Why: anonymous RPC abuse.

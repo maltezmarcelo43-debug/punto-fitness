@@ -25,7 +25,9 @@ export const orderInputSchema = z.object({
   items: z
     .array(z.object({ variant_id: z.string().uuid(), quantity: z.number().int().min(1).max(20) }))
     .min(1)
-    .max(30),
+    .max(30)
+    .refine((items) => new Set(items.map((i) => i.variant_id)).size === items.length, "Productos repetidos")
+    .refine((items) => items.reduce((n, i) => n + i.quantity, 0) <= 60, "Máximo 60 unidades por pedido"),
 });
 
 export const CONTACT_METHOD_LABELS: Record<CustomerInput["contactMethod"], string> = {

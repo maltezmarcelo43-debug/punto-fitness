@@ -14,6 +14,9 @@ const ERRORS: Record<string, string> = {
   INVALID_QUANTITY: "Revisa las cantidades del carrito (de 1 a 20).",
   INVALID_CUSTOMER: "Revisa los datos del formulario.",
   INVALID_ITEMS: "El carrito está vacío o tiene demasiados productos.",
+  DUPLICATE_ITEMS: "El carrito tiene productos repetidos. Revisa tu carrito.",
+  RATE_LIMIT_PHONE: "Ya registramos varios pedidos con este teléfono en la última hora. Espera un poco o contáctanos.",
+  RATE_LIMIT_GLOBAL: "Estamos recibiendo muchos pedidos. Inténtalo de nuevo en unos minutos.",
 };
 
 export const placeOrder = createServerFn({ method: "POST" })

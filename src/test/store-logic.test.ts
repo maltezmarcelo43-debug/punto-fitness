@@ -77,3 +77,20 @@ describe("channels", () => {
     expect(channelHref({ key: "whatsapp", value: "+505 8888 8888", enabled: true })).toBe("https://wa.me/50588888888");
   });
 });
+
+import { orderInputSchema } from "@/lib/order-schema";
+describe("order limits", () => {
+  const customer = { name: "Ana Pérez", phone: "8888 8888", email: "", municipality: "Managua", address: "Del parque 2c al sur", notes: "", contactMethod: "whatsapp" as const };
+  const id = "11111111-1111-4111-8111-111111111111";
+  const id2 = "22222222-2222-4222-8222-222222222222";
+  it("rejects repeated variants", () => {
+    expect(orderInputSchema.safeParse({ customer, items: [{ variant_id: id, quantity: 1 }, { variant_id: id, quantity: 2 }] }).success).toBe(false);
+  });
+  it("rejects more than 60 units in total", () => {
+    const items = Array.from({ length: 4 }, (_, i) => ({ variant_id: `${i}1111111-1111-4111-8111-111111111111`, quantity: 20 }));
+    expect(orderInputSchema.safeParse({ customer, items }).success).toBe(false);
+  });
+  it("accepts a normal order", () => {
+    expect(orderInputSchema.safeParse({ customer, items: [{ variant_id: id, quantity: 2 }, { variant_id: id2, quantity: 1 }] }).success).toBe(true);
+  });
+});

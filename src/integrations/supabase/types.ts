@@ -155,6 +155,7 @@ export type Database = {
           contact_method: string
           created_at: string
           customer_name: string
+          dedupe_hash: string | null
           email: string | null
           id: string
           municipality: string
@@ -170,6 +171,7 @@ export type Database = {
           contact_method: string
           created_at?: string
           customer_name: string
+          dedupe_hash?: string | null
           email?: string | null
           id?: string
           municipality: string
@@ -185,6 +187,7 @@ export type Database = {
           contact_method?: string
           created_at?: string
           customer_name?: string
+          dedupe_hash?: string | null
           email?: string | null
           id?: string
           municipality?: string
@@ -346,6 +349,7 @@ export type Database = {
     }
     Functions: {
       admin_exists: { Args: never; Returns: boolean }
+      can_claim_admin: { Args: never; Returns: boolean }
       claim_first_admin: { Args: never; Returns: boolean }
       has_role: {
         Args: {

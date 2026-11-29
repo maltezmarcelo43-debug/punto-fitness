@@ -4,7 +4,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Field, inputCls } from "./ui";
 
-type State = { loading: true } | { loading: false; session: Session | null; isAdmin: boolean; adminExists: boolean };
+type State = { loading: true } | { loading: false; session: Session | null; isAdmin: boolean; canClaim: boolean };
+
+const CLAIM_ERRORS: Record<string, string> = {
+  NOT_OWNER: "Esta cuenta no está autorizada para administrar la tienda.",
+  ADMIN_EXISTS: "La tienda ya tiene administrador.",
+  NOT_AUTHENTICATED: "Tu sesión expiró. Inicia sesión de nuevo.",
+};
 
 export function AdminAuth({ children }: { children: (signOut: () => void) => ReactNode }) {
   const [state, setState] = useState<State>({ loading: true });
@@ -16,14 +22,14 @@ export function AdminAuth({ children }: { children: (signOut: () => void) => Rea
 
   const refresh = async (session: Session | null) => {
     if (!session) {
-      setState({ loading: false, session: null, isAdmin: false, adminExists: true });
+      setState({ loading: false, session: null, isAdmin: false, canClaim: false });
       return;
     }
-    const [{ data: roles }, { data: exists }] = await Promise.all([
+    const [{ data: roles }, { data: canClaim }] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", session.user.id),
-      supabase.rpc("admin_exists"),
+      supabase.rpc("can_claim_admin"),
     ]);
-    setState({ loading: false, session, isAdmin: (roles ?? []).some((r) => r.role === "admin"), adminExists: exists !== false });
+    setState({ loading: false, session, isAdmin: (roles ?? []).some((r) => r.role === "admin"), canClaim: canClaim === true });
   };
 
   useEffect(() => {
@@ -71,10 +77,26 @@ export function AdminAuth({ children }: { children: (signOut: () => void) => Rea
     return (
       <div className="mx-auto max-w-md space-y-4 rounded-xl border border-border bg-card p-6 text-center">
         <p className="font-semibold">{state.session.user.email}</p>
-        {!state.adminExists ? (
+        {state.canClaim ? (
           <>
-            <p className="text-sm text-muted-foreground">Todavía no hay administrador. La primera cuenta que lo reclame administrará la tienda.</p>
-            <Button onClick={async () => { await supabase.rpc("claim_first_admin"); await refresh(state.session); }}>Reclamar administración</Button>
+            <p className="text-sm text-muted-foreground">Cuenta propietaria verificada. Todavía no hay administrador.</p>
+            {msg && <p role="alert" className="text-sm text-destructive">{msg}</p>}
+            <Button
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setMsg("");
+                const { error } = await supabase.rpc("claim_first_admin");
+                if (error) {
+                  const key = Object.keys(CLAIM_ERRORS).find((k) => error.message.includes(k));
+                  setMsg(key ? CLAIM_ERRORS[key]! : "No se pudo reclamar la administración. Inténtalo de nuevo.");
+                }
+                setBusy(false);
+                await refresh(state.session);
+              }}
+            >
+              Reclamar administración
+            </Button>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">Esta cuenta no tiene permisos de administración.</p>
