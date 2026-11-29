@@ -37,7 +37,8 @@ use the editor.
 - Cart persists in localStorage key `pf_cart` as `{version, items}` validated by src/lib/cart-logic.ts (qty 1–20); customer form data is never stored in the browser.
 - Admin is /admin with email/password; only the verified owner email can claim admin via `claim_first_admin()`. Roles live in `user_roles`.
 - Contact channels never render a link unless `channelHref` validates them; otherwise «Pendiente de configurar».
-- Public storage buckets are blocked by workspace policy, so product/brand images are https URLs entered in admin.
+- Store media uploads use the private store-media bucket, immutable random entity paths, admin-role RLS and re-encoded raster files; /api/public/media serves only references in published products/brands or current home settings after checking public rows. Detached files are retained rather than deleted, protecting shared references. Why: workspace policy blocks public buckets and draft images must remain private.
+- Products are saved atomically through save_admin_product with invoker RLS, and publication requires category, image and a positive-price active variant; home content uses validated store_settings defaults. Why: partial writes must not expose incomplete products and owner edits must survive refresh.
 - Catalog URL search params use a hand-written validator (zod v4 is installed; @tanstack/zod-adapter needs zod 3).
 - Admin bootstrap: `claim_first_admin()` only grants admin to the verified owner email hard-coded in the function, under an advisory lock plus a unique partial index allowing one bootstrap admin; UI shows the claim button only when `can_claim_admin()` is true. Why: first-signup takeover risk.
 - `place_order` rejects repeated variants, >60 units, >3 orders/phone/hour and >40 orders/10 min, and returns the existing code for an identical order within 15 min. Stock is checked, never reserved. Why: anonymous RPC abuse.

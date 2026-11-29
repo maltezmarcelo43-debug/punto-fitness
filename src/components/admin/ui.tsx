@@ -15,7 +15,7 @@ export function Field({ label, htmlFor, children, hint }: { label: string; htmlF
 
 export function Panel({ title, actions, children, className }: { title: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-xl border border-border bg-card p-4 md:p-5", className)}>
+    <section className={cn("min-w-0", className)}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-lg font-bold">{title}</h2>
         {actions}

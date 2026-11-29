@@ -16,6 +16,7 @@ export type Product = {
   subName: string | null;
   description: string | null;
   image: string | null;
+  gallery?: string[];
   featured: boolean;
   sortOrder: number;
   variants: Variant[];
@@ -45,4 +46,5 @@ export type Storefront = {
   channels: Channel[];
   band: { enabled: boolean; durationSeconds: number };
   pageSize: number;
+  home?: import('./home-content').HomeContent;
 };

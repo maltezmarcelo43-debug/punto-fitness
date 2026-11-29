@@ -1,181 +1,72 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { formatCordobas, slugify } from "@/lib/format";
-import { PREVIEW_PRODUCTS } from "@/lib/preview-data";
-import { Field, inputCls, Panel, Toggle } from "./ui";
-import { reportError, useAdminSaved } from "./hooks";
-import { useAdminCategories } from "./CategoriesPanel";
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Plus, Copy, ArrowLeft, Trash2, Save, Search } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { formatCordobas, slugify } from '@/lib/format';
+import { newProduct, productError, type ProductDraft, type VariantDraft } from '@/lib/admin-product';
+import { validImageReference } from '@/lib/media';
+import { Field, inputCls, Panel, Toggle } from './ui';
+import { useAdminDirty, useAdminSaved } from './hooks';
+import { useAdminCategories } from './CategoriesPanel';
+import { AdminImage, MediaUpload } from './MediaUpload';
 
-type VariantRow = { id?: string; label: string; price: string; stock: string; active: boolean };
-type ProductRow = {
-  id?: string; name: string; slug: string; description: string; brand_id: string; category_id: string; subcategory_id: string;
-  image_url: string; published: boolean; featured: boolean; sort_order: number; variants: VariantRow[];
-};
-
-const EMPTY: ProductRow = { name: "", slug: "", description: "", brand_id: "", category_id: "", subcategory_id: "", image_url: "", published: false, featured: false, sort_order: 0, variants: [{ label: "", price: "", stock: "", active: true }] };
-
-function useAdminProducts() {
-  return useQuery({
-    queryKey: ["admin", "products"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("products").select("*, product_variants(*)").order("sort_order").order("name");
-      if (error) throw error;
-      return data;
-    },
-  });
+export function useAdminProducts() {
+  return useQuery({queryKey:['admin','products'],queryFn:async()=>{
+    const {data,error}=await supabase.from('products').select('*, product_variants(*)').order('sort_order').order('name').limit(1000);
+    if(error)throw error;return data;
+  }});
 }
 
 export function ProductsPanel() {
-  const saved = useAdminSaved();
-  const { data } = useAdminProducts();
-  const { data: cats } = useAdminCategories();
-  const { data: brands } = useQuery({ queryKey: ["admin", "brands"], queryFn: async () => (await supabase.from("brands").select("*").order("sort_order")).data ?? [] });
-  const [editing, setEditing] = useState<ProductRow | null>(null);
-  const [importing, setImporting] = useState(false);
-
-  const importDrafts = async () => {
-    setImporting(true);
-    const catBySlug = new Map((cats ?? []).map((c) => [c.slug, c.id]));
-    for (const p of PREVIEW_PRODUCTS) {
-      const { data: row, error } = await supabase.from("products").insert({
-        name: p.name, slug: `${p.slug}-borrador`, image_url: p.image, published: false, featured: false, sort_order: p.sortOrder,
-        category_id: (p.categorySlug && catBySlug.get(p.categorySlug)) || null, subcategory_id: (p.subSlug && catBySlug.get(p.subSlug)) || null,
-        description: null,
-      }).select("id").single();
-      if (error) { if (!error.message.includes("duplicate")) reportError(error); continue; }
-      await supabase.from("product_variants").insert(p.variants.map((v, i) => ({ product_id: row.id, label: v.label, price: v.price, sort_order: i })));
-    }
-    setImporting(false);
-    saved([["admin", "products"]], "Borradores importados (no publicados)");
+  const saved=useAdminSaved();
+  const products=useAdminProducts();
+  const {data:cats}=useAdminCategories();
+  const brands=useQuery({queryKey:['admin','brands'],queryFn:async()=>{const {data,error}=await supabase.from('brands').select('*').order('sort_order').limit(1000);if(error)throw error;return data;}});
+  const [editing,setEditing]=useState<ProductDraft|null>(null);
+  const [isExisting,setIsExisting]=useState(false);
+  const [q,setQ]=useState('');const [state,setState]=useState('all');const [category,setCategory]=useState('');
+  if(editing)return <ProductForm key={editing.id} initial={editing} existing={isExisting} cats={cats??[]} brands={brands.data??[]} onCancel={()=>setEditing(null)} onDone={()=>{setEditing(null);saved([['admin','products'],['admin','summary']]);}}/>;
+  const list=(products.data??[]).filter(p=>p.name.toLocaleLowerCase('es').includes(q.toLocaleLowerCase('es'))&&(state==='all'||p.published===(state==='published'))&&(!category||p.category_id===category));
+  const open=(p:NonNullable<typeof products.data>[number],duplicate=false)=>{
+    setIsExisting(!duplicate);
+    setEditing({id:duplicate?crypto.randomUUID():p.id,name:duplicate?`${p.name} (copia)`:p.name,slug:duplicate?`${p.slug}-copia-${crypto.randomUUID().slice(0,6)}`:p.slug,description:p.description??'',brand_id:p.brand_id??'',category_id:p.category_id??'',subcategory_id:p.subcategory_id??'',image_url:p.image_url??'',gallery:Array.isArray(p.gallery)?p.gallery.filter((v):v is string=>typeof v==='string'):[],published:duplicate?false:p.published,featured:duplicate?false:p.featured,sort_order:p.sort_order,variants:p.product_variants.map(v=>({...(!duplicate?{id:v.id}:{}),label:v.label,price:String(v.price),stock:v.stock===null?'':String(v.stock),active:v.active}))});
   };
-
-  return (
-    <Panel title="Productos" actions={
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" disabled={importing} onClick={importDrafts}>Importar demostración como borradores</Button>
-        <Button size="sm" onClick={() => setEditing({ ...EMPTY, variants: [...EMPTY.variants] })}>Nuevo producto</Button>
-      </div>
-    }>
-      <p className="mb-4 text-sm text-muted-foreground">Solo los productos marcados como publicados y con al menos una presentación activa aparecen en la tienda. Mientras no haya ninguno, la tienda muestra la vista previa de diseño.</p>
-      {!data?.length ? <p className="text-sm text-muted-foreground">Sin productos.</p> : (
-        <ul className="divide-y divide-border rounded-lg border border-border">
-          {data.map((p) => (
-            <li key={p.id} className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 p-3">
-              <div className="h-12 w-12 overflow-hidden rounded-md bg-muted">{p.image_url && <img src={p.image_url} alt="" className="h-full w-full object-cover" loading="lazy" />}</div>
-              <div className="min-w-0">
-                <p className="truncate font-semibold">{p.name}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {p.published ? "Publicado" : "Borrador"} · {p.product_variants.length} presentaciones
-                  {p.product_variants[0] ? ` · desde ${formatCordobas(Math.min(...p.product_variants.map((v) => Number(v.price))))}` : ""}
-                </p>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => setEditing({
-                id: p.id, name: p.name, slug: p.slug, description: p.description ?? "", brand_id: p.brand_id ?? "", category_id: p.category_id ?? "", subcategory_id: p.subcategory_id ?? "",
-                image_url: p.image_url ?? "", published: p.published, featured: p.featured, sort_order: p.sort_order,
-                variants: [...p.product_variants].sort((a, b) => a.sort_order - b.sort_order).map((v) => ({ id: v.id, label: v.label, price: String(v.price), stock: v.stock === null ? "" : String(v.stock), active: v.active })),
-              })}>Editar</Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto border-border bg-card sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>{editing?.id ? "Editar producto" : "Nuevo producto"}</DialogTitle>
-            <DialogDescription>Verifica nombre, presentación y precio antes de publicar.</DialogDescription>
-          </DialogHeader>
-          {editing && <ProductForm initial={editing} cats={cats ?? []} brands={brands ?? []} onDone={() => { setEditing(null); saved([["admin", "products"]]); }} />}
-        </DialogContent>
-      </Dialog>
-    </Panel>
-  );
+  return <Panel title="Productos" actions={<Button onClick={()=>{setIsExisting(false);setEditing(newProduct());}}><Plus/> Nuevo producto</Button>}>
+    <div className="mb-6 grid gap-3 sm:grid-cols-3"><Field label="Buscar productos" htmlFor="admin-search"><div className="relative"><Search className="absolute left-3 top-3 h-5 w-5 text-muted-foreground"/><input id="admin-search" value={q} onChange={e=>setQ(e.target.value)} className={`${inputCls} pl-10`}/></div></Field><Field label="Estado" htmlFor="admin-state"><select id="admin-state" value={state} onChange={e=>setState(e.target.value)} className={inputCls}><option value="all">Todos</option><option value="published">Publicados</option><option value="draft">Borradores</option></select></Field><Field label="Categoría" htmlFor="admin-category"><select id="admin-category" value={category} onChange={e=>setCategory(e.target.value)} className={inputCls}><option value="">Todas</option>{(cats??[]).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></Field></div>
+    {products.isPending?<p>Cargando productos…</p>:products.error?<p role="alert" className="text-destructive">{products.error.message}</p>:list.length===0?<p className="py-8 text-center text-muted-foreground">Sin productos con estos filtros.</p>:<ul className="divide-y divide-border">{list.map(p=><li key={p.id} className="flex flex-wrap items-center gap-3 py-4"><div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg bg-muted"><AdminImage value={p.image_url??''} className="h-full w-full object-contain"/></div><div className="min-w-0 flex-1"><p className="break-words font-semibold">{p.name}</p><p className="mt-1 text-xs text-muted-foreground"><span className={p.published?'text-primary':''}>{p.published?'Publicado':'Borrador'}</span> · {p.product_variants.length} presentaciones{p.product_variants.length?` · desde ${formatCordobas(Math.min(...p.product_variants.map(v=>Number(v.price))))}`:''}</p></div><div className="flex gap-2"><Button variant="outline" onClick={()=>open(p)}>Editar</Button><Button variant="ghost" size="icon" aria-label={`Duplicar ${p.name}`} onClick={()=>open(p,true)}><Copy/></Button></div></li>)}</ul>}
+  </Panel>;
 }
 
-function ProductForm({ initial, cats, brands, onDone }: { initial: ProductRow; cats: { id: string; name: string; parent_id: string | null }[]; brands: { id: string; name: string }[]; onDone: () => void }) {
-  const [p, setP] = useState<ProductRow>(initial);
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-  const parents = cats.filter((c) => !c.parent_id);
-  const subs = cats.filter((c) => c.parent_id && c.parent_id === p.category_id);
-  const setV = (i: number, patch: Partial<VariantRow>) => setP({ ...p, variants: p.variants.map((v, j) => (j === i ? { ...v, ...patch } : v)) });
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const name = p.name.trim().slice(0, 150);
-    const slug = slugify(p.slug || name);
-    const variants = p.variants.filter((v) => v.label.trim() || v.price.trim());
-    if (!name || !slug) return setErr("Escribe el nombre del producto.");
-    if (p.image_url && !p.image_url.startsWith("https://")) return setErr("La imagen debe ser un enlace https.");
-    for (const v of variants) {
-      const price = Number(v.price);
-      if (!v.label.trim() || !Number.isFinite(price) || price < 0) return setErr("Cada presentación necesita nombre y precio válido.");
-      if (v.stock && (!Number.isInteger(Number(v.stock)) || Number(v.stock) < 0)) return setErr("El inventario debe ser un número entero o quedar vacío.");
-    }
-    if (p.published && variants.filter((v) => v.active).length === 0) return setErr("Para publicar, agrega al menos una presentación activa.");
+function ProductForm({initial,existing,cats,brands,onDone,onCancel}:{initial:ProductDraft;existing:boolean;cats:{id:string;name:string;parent_id:string|null;published:boolean}[];brands:{id:string;name:string}[];onDone:()=>void;onCancel:()=>void}) {
+  const [p,setP]=useState(initial);const [busy,setBusy]=useState(false);const [uploading,setUploading]=useState(false);const [err,setErr]=useState('');const [confirmed,setConfirmed]=useState(initial.published);
+  const dirty=JSON.stringify(p)!==JSON.stringify(initial);
+  useAdminDirty(dirty);
+  const cancel=()=>{if(!busy&&!uploading&&(!dirty||window.confirm('¿Descartar los cambios sin guardar?')))onCancel();};
+  const setV=(i:number,patch:Partial<VariantDraft>)=>setP({...p,variants:p.variants.map((v,j)=>i===j?{...v,...patch}:v)});
+  const save=async(e:React.FormEvent)=>{
+    e.preventDefault();setErr('');
+    const invalid=productError(p);if(invalid)return setErr(invalid);
+    if(p.published&&!confirmed)return setErr('Confirma que nombre, fotos, precios y existencias son datos reales antes de publicar.');
+    if(p.published&&!cats.some(c=>c.id===p.category_id&&c.published&&!c.parent_id))return setErr('Selecciona una categoría principal publicada.');
     setBusy(true);
-    const payload = {
-      name, slug, description: p.description.trim().slice(0, 4000) || null, brand_id: p.brand_id || null, category_id: p.category_id || null,
-      subcategory_id: p.subcategory_id || null, image_url: p.image_url.trim() || null, published: p.published, featured: p.featured, sort_order: p.sort_order, updated_at: new Date().toISOString(),
-    };
-    const res = p.id ? await supabase.from("products").update(payload).eq("id", p.id).select("id").single() : await supabase.from("products").insert(payload).select("id").single();
-    if (res.error) { setBusy(false); return setErr(res.error.message.includes("duplicate") ? "Ya existe un producto con ese identificador." : "No se pudo guardar."); }
-    const productId = res.data.id;
-    const keepIds = variants.filter((v) => v.id).map((v) => v.id!);
-    const removed = initial.variants.filter((v) => v.id && !keepIds.includes(v.id)).map((v) => v.id!);
-    if (removed.length) await supabase.from("product_variants").delete().in("id", removed);
-    for (const [i, v] of variants.entries()) {
-      const row = { product_id: productId, label: v.label.trim().slice(0, 100), price: Number(v.price), stock: v.stock === "" ? null : Number(v.stock), active: v.active, sort_order: i };
-      const { error } = v.id ? await supabase.from("product_variants").update(row).eq("id", v.id) : await supabase.from("product_variants").insert(row);
-      if (error) { setBusy(false); return setErr("No se pudo guardar una presentación."); }
-    }
-    setBusy(false);
-    onDone();
+    try {
+      // A failed image load never becomes a published product reference.
+      for(const url of [p.image_url,...p.gallery].filter(Boolean)) {
+        if(!validImageReference(url))throw new Error('La imagen no es válida.');
+        if(url.startsWith('https://'))await new Promise<void>((resolve,reject)=>{const img=new Image();img.onload=()=>resolve();img.onerror=()=>reject(new Error('No se pudo cargar la imagen. Reemplázala antes de guardar.'));img.src=url;});
+      }
+      const variants=p.variants.filter(v=>v.label.trim()||v.price.trim()).map(v=>({...v,price:Number(v.price),stock:v.stock===''?null:Number(v.stock)}));
+      const {error}=await supabase.rpc('save_admin_product',{_product:{...p,slug:slugify(p.slug||p.name),variants:undefined},_variants:variants});
+      if(error)throw new Error(error.message.includes('PUBLICATION_INCOMPLETE')?'Faltan foto, categoría o presentación válida para publicar.':error.message.includes('duplicate')?'Ese identificador ya existe. Cambia el identificador o el nombre.':error.message);
+      onDone();
+    }catch(e){setErr(e instanceof Error?e.message:'No se pudo guardar.');}finally{setBusy(false);}
   };
-
-  const remove = async () => {
-    if (!p.id || !window.confirm("¿Eliminar este producto?")) return;
-    const { error } = await supabase.from("products").delete().eq("id", p.id);
-    if (!error) onDone(); else setErr("No se pudo eliminar.");
-  };
-
-  return (
-    <form onSubmit={submit} className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Nombre" htmlFor="p-name"><input id="p-name" value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} className={inputCls} required /></Field>
-        <Field label="Identificador en la URL" htmlFor="p-slug" hint="Se genera del nombre si lo dejas vacío"><input id="p-slug" value={p.slug} onChange={(e) => setP({ ...p, slug: e.target.value })} className={inputCls} /></Field>
-        <Field label="Marca" htmlFor="p-brand"><select id="p-brand" value={p.brand_id} onChange={(e) => setP({ ...p, brand_id: e.target.value })} className={inputCls}><option value="">Sin marca</option>{brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></Field>
-        <Field label="Imagen (enlace https)" htmlFor="p-img"><input id="p-img" value={p.image_url} onChange={(e) => setP({ ...p, image_url: e.target.value })} className={inputCls} placeholder="https://…" /></Field>
-        <Field label="Categoría" htmlFor="p-cat"><select id="p-cat" value={p.category_id} onChange={(e) => setP({ ...p, category_id: e.target.value, subcategory_id: "" })} className={inputCls}><option value="">Sin categoría</option>{parents.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
-        <Field label="Tipo" htmlFor="p-sub"><select id="p-sub" value={p.subcategory_id} onChange={(e) => setP({ ...p, subcategory_id: e.target.value })} className={inputCls} disabled={subs.length === 0}><option value="">—</option>{subs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
-      </div>
-      <Field label="Descripción" htmlFor="p-desc"><textarea id="p-desc" rows={4} value={p.description} onChange={(e) => setP({ ...p, description: e.target.value })} className="w-full rounded-lg border border-border bg-background p-3 text-sm" /></Field>
-      <fieldset>
-        <legend className="mb-2 text-sm font-semibold">Presentaciones (sabor/tamaño), precio C$ e inventario</legend>
-        <ul className="space-y-2">
-          {p.variants.map((v, i) => (
-            <li key={v.id ?? `n${i}`} className="grid grid-cols-2 gap-2 sm:grid-cols-[1.5fr_1fr_1fr_auto_auto] sm:items-center">
-              <input aria-label="Presentación" placeholder="Presentación" value={v.label} onChange={(e) => setV(i, { label: e.target.value })} className={`${inputCls} col-span-2 sm:col-span-1`} />
-              <input aria-label="Precio" placeholder="Precio" inputMode="decimal" value={v.price} onChange={(e) => setV(i, { price: e.target.value })} className={inputCls} />
-              <input aria-label="Inventario" placeholder="Inventario (opcional)" inputMode="numeric" value={v.stock} onChange={(e) => setV(i, { stock: e.target.value })} className={inputCls} />
-              <Toggle id={`va-${i}`} checked={v.active} onChange={(a) => setV(i, { active: a })} label="Activa" />
-              <Button type="button" size="sm" variant="outline" onClick={() => setP({ ...p, variants: p.variants.filter((_, j) => j !== i) })}>Quitar</Button>
-            </li>
-          ))}
-        </ul>
-        <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => setP({ ...p, variants: [...p.variants, { label: "", price: "", stock: "", active: true }] })}>Agregar presentación</Button>
-      </fieldset>
-      <div className="flex flex-wrap gap-4">
-        <Toggle id="p-pub" checked={p.published} onChange={(v) => setP({ ...p, published: v })} label="Publicado en la tienda" />
-        <Toggle id="p-feat" checked={p.featured} onChange={(v) => setP({ ...p, featured: v })} label="Destacado en inicio" />
-      </div>
-      {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
-      <div className="flex flex-wrap justify-between gap-2">
-        {p.id ? <Button type="button" variant="outline" onClick={remove}>Eliminar</Button> : <span />}
-        <Button type="submit" disabled={busy}>{busy ? "Guardando…" : "Guardar"}</Button>
-      </div>
-    </form>
-  );
+  return <div className="min-w-0"><div className="mb-6 flex flex-wrap items-center justify-between gap-3"><Button variant="ghost" onClick={cancel} disabled={busy||uploading}><ArrowLeft/> Productos</Button><p className="text-xs text-muted-foreground">{dirty?'Cambios sin guardar':existing?'Guardado':'Nuevo borrador'}</p></div><h2 className="mb-6 font-display text-2xl font-bold">{existing?'Editar producto':'Nuevo producto'}</h2><form onSubmit={save} className="space-y-8">
+    <fieldset className="space-y-4 border-t border-border pt-5"><legend className="pr-3 font-semibold">Información</legend><div className="grid gap-4 sm:grid-cols-2"><Field label="Nombre" htmlFor="p-name"><input id="p-name" required maxLength={150} value={p.name} onChange={e=>setP({...p,name:e.target.value,slug:!existing&&p.slug===slugify(p.name)?slugify(e.target.value):p.slug||slugify(e.target.value)})} className={inputCls}/></Field><Field label="Marca" htmlFor="p-brand"><select id="p-brand" value={p.brand_id} onChange={e=>setP({...p,brand_id:e.target.value})} className={inputCls}><option value="">Sin marca</option>{brands.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></Field><Field label="Categoría" htmlFor="p-cat"><select id="p-cat" value={p.category_id} onChange={e=>setP({...p,category_id:e.target.value,subcategory_id:''})} className={inputCls}><option value="">Elegir categoría</option>{cats.filter(c=>!c.parent_id).map(c=><option key={c.id} value={c.id}>{c.name}{!c.published?' (oculta)':''}</option>)}</select></Field><Field label="Tipo" htmlFor="p-sub"><select id="p-sub" value={p.subcategory_id} onChange={e=>setP({...p,subcategory_id:e.target.value})} className={inputCls}><option value="">Sin tipo</option>{cats.filter(c=>c.parent_id===p.category_id).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></Field></div><Field label="Descripción" htmlFor="p-desc"><textarea id="p-desc" value={p.description} onChange={e=>setP({...p,description:e.target.value})} rows={4} maxLength={4000} className="w-full rounded-lg border border-border bg-background p-3 text-sm"/></Field><details><summary className="cursor-pointer text-xs text-muted-foreground">Identificador del producto</summary><input aria-label="Identificador del producto" value={p.slug} onChange={e=>setP({...p,slug:slugify(e.target.value)})} className={`${inputCls} mt-3`}/></details></fieldset>
+    <fieldset className="space-y-4 border-t border-border pt-5"><legend className="pr-3 font-semibold">Fotos</legend><MediaUpload value={p.image_url} entity="products" entityId={p.id} label="Foto principal" onChange={image_url=>setP({...p,image_url})} onBusy={setUploading}/><div className="grid gap-4 sm:grid-cols-2">{p.gallery.map((url,i)=><MediaUpload key={i} value={url} entity="products" entityId={p.id} label={`Foto adicional ${i+1}`} onBusy={setUploading} onChange={value=>setP({...p,gallery:value?p.gallery.map((v,j)=>i===j?value:v):p.gallery.filter((_,j)=>j!==i)})}/>)}</div>{p.gallery.length<6&&<Button type="button" variant="outline" disabled={uploading} onClick={()=>setP({...p,gallery:[...p.gallery,'']})}><Plus/> Foto adicional</Button>}</fieldset>
+    <fieldset className="space-y-4 border-t border-border pt-5"><legend className="pr-3 font-semibold">Presentaciones y precios</legend><ul className="space-y-5">{p.variants.map((v,i)=><li key={v.id??i} className="grid gap-3 border-b border-border pb-5 sm:grid-cols-3"><Field label="Presentación" htmlFor={`v-label-${i}`}><input id={`v-label-${i}`} value={v.label} maxLength={100} onChange={e=>setV(i,{label:e.target.value})} className={inputCls}/></Field><Field label="Precio C$" htmlFor={`v-price-${i}`}><input id={`v-price-${i}`} type="number" min="0" step="0.01" inputMode="decimal" value={v.price} onChange={e=>setV(i,{price:e.target.value})} className={inputCls}/></Field><Field label="Existencias (opcional)" htmlFor={`v-stock-${i}`}><input id={`v-stock-${i}`} type="number" min="0" step="1" inputMode="numeric" value={v.stock} onChange={e=>setV(i,{stock:e.target.value})} className={inputCls}/></Field><div className="flex items-center justify-between sm:col-span-3"><Toggle id={`v-active-${i}`} checked={v.active} onChange={active=>setV(i,{active})} label="Presentación activa"/><Button type="button" variant="ghost" size="icon" aria-label={`Quitar presentación ${i+1}`} onClick={()=>{if(window.confirm('¿Quitar esta presentación al guardar?'))setP({...p,variants:p.variants.filter((_,j)=>j!==i)});}}><Trash2/></Button></div></li>)}</ul><Button type="button" variant="outline" disabled={p.variants.length>=20} onClick={()=>setP({...p,variants:[...p.variants,{label:'',price:'',stock:'',active:true}]})}><Plus/> Agregar presentación</Button></fieldset>
+    <fieldset className="space-y-3 border-t border-border pt-5"><legend className="pr-3 font-semibold">Visibilidad</legend><div className="flex flex-wrap gap-5"><Toggle id="p-pub" checked={p.published} onChange={published=>setP({...p,published})} label="Publicado en la tienda"/><Toggle id="p-feat" checked={p.featured} onChange={featured=>setP({...p,featured})} label="Destacado en inicio"/></div>{p.published&&<Toggle id="p-confirm" checked={confirmed} onChange={setConfirmed} label="Confirmo fotos, precios y existencias reales"/>}</fieldset>
+    {err&&<p role="alert" className="break-words text-sm text-destructive">{err}</p>}<div className="sticky bottom-0 z-10 flex flex-wrap justify-between gap-3 border-t border-border bg-background py-4">{existing?<Button type="button" variant="outline" disabled={busy||uploading} onClick={async()=>{if(!window.confirm('¿Eliminar este producto definitivamente? Las fotos compartidas se conservan.'))return;setBusy(true);const {error}=await supabase.from('products').delete().eq('id',p.id);setBusy(false);if(error)setErr(error.message);else onDone();}}><Trash2/> Eliminar</Button>:<Button type="button" variant="ghost" onClick={cancel}>Cancelar</Button>}<Button type="submit" disabled={busy||uploading}><Save/> {busy?'Guardando…':p.published?'Guardar y publicar':'Guardar borrador'}</Button></div>
+  </form></div>;
 }

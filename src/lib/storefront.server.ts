@@ -2,12 +2,13 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { PREVIEW_CATEGORIES, PREVIEW_PRODUCTS } from "./preview-data";
 import type { Brand, Category, Channel, ChannelKey, Product, Storefront } from "./types";
+import { parseHomeContent } from './home-content';
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) return null;
-  return createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (input, init) => { const headers=new Headers(init?.headers); if(key.startsWith('sb_')&&headers.get('Authorization')===`Bearer ${key}`) headers.delete('Authorization');headers.set('apikey',key);return fetch(input,{...init,headers}); } } });
 }
 
 const CHANNEL_KEYS: ChannelKey[] = ["whatsapp", "instagram", "facebook", "tiktok", "email"];
@@ -35,7 +36,7 @@ export async function loadStorefront(): Promise<Storefront> {
       sb.from("brands").select("id, name, logo_url, description, sort_order").order("sort_order"),
       sb
         .from("products")
-        .select("id, slug, name, description, image_url, featured, sort_order, brand_id, category_id, subcategory_id, product_variants(id, label, price, stock, active, sort_order)")
+        .select("id, slug, name, description, image_url, gallery, featured, sort_order, brand_id, category_id, subcategory_id, product_variants(id, label, price, stock, active, sort_order)")
         .order("sort_order")
         .limit(1000),
       sb.from("contact_channels").select("key, value, enabled").order("sort_order"),
@@ -68,6 +69,7 @@ export async function loadStorefront(): Promise<Storefront> {
           subName: sub?.name ?? null,
           description: p.description,
           image: p.image_url,
+          gallery: Array.isArray(p.gallery) ? p.gallery.filter((v): v is string => typeof v === 'string') : [],
           featured: p.featured,
           sortOrder: p.sort_order,
           preview: false,
@@ -97,6 +99,7 @@ export async function loadStorefront(): Promise<Storefront> {
       categories: live.length > 0 || categories.length > 0 ? categories : PREVIEW_CATEGORIES,
       brands: brandList,
       channels: chan,
+      home: parseHomeContent(setting('home')),
       band: {
         enabled: band?.["enabled"] !== false,
         durationSeconds: Number.isFinite(duration) && duration >= 8 && duration <= 120 ? duration : 30,

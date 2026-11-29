@@ -21,6 +21,7 @@ import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as RecomendacionesRouteImport } from './routes/recomendaciones'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ProductoSlugRouteImport } from './routes/producto.$slug'
+import { Route as ApiPublicMediaRouteImport } from './routes/api/public/media'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,6 +83,11 @@ const ProductoSlugRoute = ProductoSlugRouteImport.update({
   path: '/producto/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMediaRoute = ApiPublicMediaRouteImport.update({
+  id: '/api/public/media',
+  path: '/api/public/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/recomendaciones': typeof RecomendacionesRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/recomendaciones': typeof RecomendacionesRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/recomendaciones': typeof RecomendacionesRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
+  '/api/public/media': typeof ApiPublicMediaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/recomendaciones'
     | '/terminos'
     | '/producto/$slug'
+    | '/api/public/media'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/recomendaciones'
     | '/terminos'
     | '/producto/$slug'
+    | '/api/public/media'
   id:
     | '__root__'
     | '/'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/recomendaciones'
     | '/terminos'
     | '/producto/$slug'
+    | '/api/public/media'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,6 +196,7 @@ export interface RootRouteChildren {
   RecomendacionesRoute: typeof RecomendacionesRoute
   TerminosRoute: typeof TerminosRoute
   ProductoSlugRoute: typeof ProductoSlugRoute
+  ApiPublicMediaRoute: typeof ApiPublicMediaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductoSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/media': {
+      id: '/api/public/media'
+      path: '/api/public/media'
+      fullPath: '/api/public/media'
+      preLoaderRoute: typeof ApiPublicMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -288,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   RecomendacionesRoute: RecomendacionesRoute,
   TerminosRoute: TerminosRoute,
   ProductoSlugRoute: ProductoSlugRoute,
+  ApiPublicMediaRoute: ApiPublicMediaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

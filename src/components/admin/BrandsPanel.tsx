@@ -1,61 +1,24 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { inputCls, Panel, Toggle } from "./ui";
-import { reportError, useAdminSaved } from "./hooks";
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Plus, ArrowUp, ArrowDown, ArrowLeft, Save, Trash2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { validImageReference } from '@/lib/media';
+import { inputCls, Field, Panel, Toggle } from './ui';
+import { reportError, useAdminDirty, useAdminSaved } from './hooks';
+import { AdminImage, MediaUpload } from './MediaUpload';
 
-type Row = { id?: string; name: string; logo_url: string | null; description?: string | null; sort_order: number; published: boolean };
-
+type Row={id:string;name:string;logo_url:string|null;description:string|null;sort_order:number;published:boolean};
 export function BrandsPanel() {
-  const saved = useAdminSaved();
-  const { data } = useQuery({
-    queryKey: ["admin", "brands"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("brands").select("*").order("sort_order");
-      if (error) throw error;
-      return data;
-    },
-  });
-  const [draft, setDraft] = useState<Row>({ name: "", logo_url: "", sort_order: 0, published: true });
-
-  const save = async (r: Row) => {
-    const name = r.name.trim().slice(0, 80);
-    if (!name) return;
-    const logo = r.logo_url?.trim() || null;
-    if (logo && !logo.startsWith("https://")) return void reportError({ message: "logo" });
-    const payload = { name, logo_url: logo, description: r.description?.trim() || null, sort_order: r.sort_order, published: r.published };
-    const { error } = r.id ? await supabase.from("brands").update(payload).eq("id", r.id) : await supabase.from("brands").insert(payload);
-    if (!reportError(error)) { saved([["admin", "brands"]]); if (!r.id) setDraft({ name: "", logo_url: "", sort_order: 0, published: true }); }
-  };
-
-  return (
-    <Panel title="Marcas">
-      <p className="mb-4 text-sm text-muted-foreground">Solo marcas reales que vendas. Logo opcional: enlace https a una imagen autorizada. Las marcas publicadas aparecen en la banda del inicio y en Nuestras marcas. Sin marcas publicadas: «Próximamente: nuestras marcas».</p>
-      <ul className="space-y-3">
-        {[...(data ?? []), null].map((b) => <BrandRow key={b?.id ?? "new"} initial={b ?? draft} onSave={save} onDelete={b ? async () => {
-          const { error } = await supabase.from("brands").delete().eq("id", b.id);
-          if (!reportError(error)) saved([["admin", "brands"]], "Eliminada");
-        } : undefined} />)}
-      </ul>
-    </Panel>
-  );
+ const saved=useAdminSaved();const [editing,setEditing]=useState<Row|null>(null);const [existing,setExisting]=useState(false);const [moving,setMoving]=useState(false);
+ const query=useQuery({queryKey:['admin','brands'],queryFn:async()=>{const {data,error}=await supabase.from('brands').select('*').order('sort_order').order('name').limit(1000);if(error)throw error;return data;}});
+ const rows=query.data??[];
+ const move=async(index:number,delta:number)=>{const target=index+delta;if(target<0||target>=rows.length)return;const reordered=[...rows];const current=reordered[index];const other=reordered[target];if(!current||!other)return;reordered[index]=other;reordered[target]=current;setMoving(true);const {error}=await supabase.from('brands').upsert(reordered.map((r,i)=>({...r,sort_order:i})));setMoving(false);if(!reportError(error))saved([['admin','brands']],'Orden actualizado');};
+ if(editing)return <BrandEditor key={editing.id} initial={editing} existing={existing} onDone={()=>{setEditing(null);saved([['admin','brands']]);}} onCancel={()=>setEditing(null)}/>;
+ return <Panel title="Marcas" actions={<Button onClick={()=>{setExisting(false);setEditing({id:crypto.randomUUID(),name:'',logo_url:null,description:null,sort_order:rows.length,published:false});}}><Plus/> Nueva marca</Button>}>
+ {query.error?<p role="alert" className="text-destructive">{query.error.message}</p>:rows.length===0?<p className="py-8 text-center text-muted-foreground">Sin marcas. Próximamente: nuestras marcas.</p>:<ul className="divide-y divide-border">{rows.map((b,i)=><li key={b.id} className="flex flex-wrap items-center gap-3 py-4"><div className="h-16 w-16 overflow-hidden rounded-lg bg-muted"><AdminImage value={b.logo_url??''} className="h-full w-full object-contain"/></div><div className="min-w-0 flex-1"><p className="break-words font-semibold">{b.name}</p><p className="text-xs text-muted-foreground">{b.published?'Publicada':'Borrador'}</p></div><div className="flex gap-1"><Button variant="ghost" size="icon" disabled={i===0||moving} aria-label={`Mover ${b.name} arriba`} onClick={()=>void move(i,-1)}><ArrowUp/></Button><Button variant="ghost" size="icon" disabled={i===rows.length-1||moving} aria-label={`Mover ${b.name} abajo`} onClick={()=>void move(i,1)}><ArrowDown/></Button><Button variant="outline" onClick={()=>{setExisting(true);setEditing(b);}}>Editar</Button></div></li>)}</ul>}</Panel>;
 }
-
-function BrandRow({ initial, onSave, onDelete }: { initial: Row; onSave: (r: Row) => void; onDelete?: (() => void) | undefined }) {
-  const [r, setR] = useState<Row>(initial);
-  const id = initial.id ?? "new";
-  return (
-    <li className="grid gap-2 rounded-lg border border-border p-3 md:grid-cols-[1fr_1.5fr_80px_auto_auto] md:items-center">
-      <input aria-label="Nombre" placeholder="Nombre de la marca" value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} className={inputCls} />
-      <input aria-label="URL del logo" placeholder="https://… (opcional)" value={r.logo_url ?? ""} onChange={(e) => setR({ ...r, logo_url: e.target.value })} className={inputCls} />
-      <div className="md:col-span-5 md:row-start-2"><label htmlFor={`brand-description-${id}`} className="mb-1 block text-sm font-semibold">Descripción</label><textarea id={`brand-description-${id}`} value={r.description ?? ""} onChange={(e) => setR({ ...r, description: e.target.value })} rows={3} className={inputCls} /></div>
-      <input aria-label="Orden" type="number" value={r.sort_order} onChange={(e) => setR({ ...r, sort_order: Number(e.target.value) || 0 })} className={inputCls} />
-      <Toggle id={`bp-${id}`} checked={r.published} onChange={(v) => setR({ ...r, published: v })} label="Publicada" />
-      <div className="flex gap-2">
-        <Button size="sm" onClick={() => onSave(r)}>{initial.id ? "Guardar" : "Agregar"}</Button>
-        {onDelete && <Button size="sm" variant="outline" onClick={onDelete}>Eliminar</Button>}
-      </div>
-    </li>
-  );
+function BrandEditor({initial,existing,onDone,onCancel}:{initial:Row;existing:boolean;onDone:()=>void;onCancel:()=>void}) {
+ const [r,setR]=useState(initial);const [busy,setBusy]=useState(false);const [uploading,setUploading]=useState(false);const [err,setErr]=useState('');const dirty=JSON.stringify(r)!==JSON.stringify(initial);useAdminDirty(dirty);
+ return <Panel title={existing?'Editar marca':'Nueva marca'} actions={<Button variant="ghost" disabled={busy||uploading} onClick={()=>{if(!dirty||window.confirm('¿Descartar cambios?'))onCancel();}}><ArrowLeft/> Marcas</Button>}><form className="space-y-6" onSubmit={async e=>{e.preventDefault();if(r.name.trim().length<2)return setErr('Escribe el nombre real de la marca.');if(r.logo_url&&!validImageReference(r.logo_url))return setErr('La foto no es válida.');setBusy(true);const {error}=await supabase.from('brands').upsert({...r,name:r.name.trim(),description:r.description?.trim()||null});setBusy(false);if(error)setErr(error.message);else onDone();}}><Field label="Nombre de la marca" htmlFor="brand-name"><input id="brand-name" required maxLength={80} value={r.name} onChange={e=>setR({...r,name:e.target.value})} className={inputCls}/></Field><Field label="Descripción" htmlFor="brand-description"><textarea id="brand-description" maxLength={4000} rows={4} value={r.description??''} onChange={e=>setR({...r,description:e.target.value})} className="w-full rounded-lg border border-border bg-background p-3 text-sm"/></Field><MediaUpload entity="brands" entityId={r.id} value={r.logo_url??''} label="Logo de la marca" onBusy={setUploading} onChange={logo_url=>setR({...r,logo_url:logo_url||null})}/><Toggle id="brand-published" checked={r.published} onChange={published=>setR({...r,published})} label="Publicada en la banda y en Marcas"/>{err&&<p role="alert" className="text-sm text-destructive">{err}</p>}<div className="flex flex-wrap justify-between gap-3">{existing&&<Button type="button" variant="outline" disabled={busy||uploading} onClick={async()=>{if(!window.confirm('¿Eliminar esta marca? Sus fotos se conservan para no afectar otros registros.'))return;setBusy(true);const {error}=await supabase.from('brands').delete().eq('id',r.id);setBusy(false);if(error)setErr(error.message);else onDone();}}><Trash2/> Eliminar</Button>}<Button type="submit" disabled={busy||uploading}><Save/> {busy?'Guardando…':'Guardar marca'}</Button></div></form></Panel>;
 }

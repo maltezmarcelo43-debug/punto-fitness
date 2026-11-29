@@ -250,6 +250,7 @@ export type Database = {
           created_at: string
           description: string | null
           featured: boolean
+          gallery: Json
           id: string
           image_url: string | null
           name: string
@@ -265,6 +266,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           featured?: boolean
+          gallery?: Json
           id?: string
           image_url?: string | null
           name: string
@@ -280,6 +282,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           featured?: boolean
+          gallery?: Json
           id?: string
           image_url?: string | null
           name?: string
@@ -373,6 +376,10 @@ export type Database = {
           _phone: string
         }
         Returns: Json
+      }
+      save_admin_product: {
+        Args: { _product: Json; _variants: Json }
+        Returns: string
       }
     }
     Enums: {

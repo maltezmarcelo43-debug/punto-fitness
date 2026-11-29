@@ -29,7 +29,8 @@ export function AdminAuth({ children }: { children: (signOut: () => void) => Rea
       supabase.from("user_roles").select("role").eq("user_id", session.user.id),
       supabase.rpc("can_claim_admin"),
     ]);
-    setState({ loading: false, session, isAdmin: (roles ?? []).some((r) => r.role === "admin"), canClaim: canClaim === true });
+    const { data: verified } = await supabase.auth.getUser();
+    setState({ loading: false, session, isAdmin: !!verified.user?.email_confirmed_at && (roles ?? []).some((r) => r.role === "admin"), canClaim: canClaim === true });
   };
 
   useEffect(() => {
@@ -89,7 +90,7 @@ export function AdminAuth({ children }: { children: (signOut: () => void) => Rea
                 const { error } = await supabase.rpc("claim_first_admin");
                 if (error) {
                   const key = Object.keys(CLAIM_ERRORS).find((k) => error.message.includes(k));
-                  setMsg(key ? CLAIM_ERRORS[key]! : "No se pudo reclamar la administración. Inténtalo de nuevo.");
+                  setMsg((key ? CLAIM_ERRORS[key] : undefined) ?? "No se pudo reclamar la administración. Inténtalo de nuevo.");
                 }
                 setBusy(false);
                 await refresh(state.session);

@@ -9,6 +9,7 @@ import { ProductCard, ProductImage, useAddToCart } from "@/components/site/Produ
 import { QuantityStepper } from "@/components/site/QuantityStepper";
 import { PreviewBadge, PreviewNotice } from "@/components/site/PreviewNotice";
 import { cn } from "@/lib/utils";
+import { Button } from '@/components/ui/button';
 
 export const Route = createFileRoute("/producto/$slug")({
   loader: async ({ context, params }) => {
@@ -56,6 +57,7 @@ function ProductPage() {
   const product = data.products.find((p) => p.slug === slug);
   const [variantId, setVariantId] = useState(product?.variants[0]?.id ?? "");
   const [qty, setQty] = useState(1);
+  const [photo, setPhoto] = useState<string | null>(null);
   const addToCart = useAddToCart();
   if (!product) return null;
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
@@ -68,9 +70,12 @@ function ProductPage() {
         <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Catálogo
       </Link>
       <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-12">
+        <div>
         <div className="relative overflow-hidden rounded-2xl border border-border bg-card">
-          <ProductImage product={product} eager className="aspect-square h-full w-full object-cover" />
+          <ProductImage product={{...product,image:photo ?? product.image}} eager className="aspect-square w-full object-cover" />
           {product.preview && <PreviewBadge className="absolute left-3 top-3 bg-background/80" />}
+        </div>
+        {(product.gallery?.length ?? 0)>0 && <div className="mt-3 flex flex-wrap gap-2" aria-label="Fotos del producto">{[product.image,...(product.gallery??[])].filter((v):v is string=>!!v).map((url,i)=><Button key={url} variant="outline" className="h-16 w-16 p-1" aria-label={`Ver foto ${i+1}`} aria-pressed={(photo??product.image)===url} onClick={()=>setPhoto(url)}><img src={url} alt="" className="h-full w-full object-contain"/></Button>)}</div>}
         </div>
         <div className="flex flex-col">
           {product.brand && <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">{product.brand}</p>}

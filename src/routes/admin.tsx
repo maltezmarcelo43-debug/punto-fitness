@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useState } from "react";
+import { LayoutDashboard, Package, ShoppingBag, Tags, Folder, MessageCircle, SlidersHorizontal, LogOut } from "lucide-react";
+import { SummaryPanel } from "@/components/admin/SummaryPanel";
+import { HomeSettingsPanel } from "@/components/admin/HomeSettingsPanel";
 import { Button } from "@/components/ui/button";
 import { AdminAuth } from "@/components/admin/AdminAuth";
 import { OrdersPanel } from "@/components/admin/OrdersPanel";
 import { ProductsPanel } from "@/components/admin/ProductsPanel";
 import { BrandsPanel } from "@/components/admin/BrandsPanel";
 import { CategoriesPanel } from "@/components/admin/CategoriesPanel";
-import { ChannelsPanel, SettingsPanel } from "@/components/admin/ChannelsSettingsPanel";
+import { ChannelsPanel } from "@/components/admin/ChannelsSettingsPanel";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -23,32 +26,20 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-const TABS = [
-  ["pedidos", "Pedidos", OrdersPanel],
-  ["productos", "Productos", ProductsPanel],
-  ["marcas", "Marcas", BrandsPanel],
-  ["categorias", "Categorías", CategoriesPanel],
-  ["canales", "Canales", ChannelsPanel],
-  ["ajustes", "Ajustes", SettingsPanel],
-] as const;
-
+const SECTIONS = [
+  {id:'resumen',label:'Resumen',icon:LayoutDashboard},
+  {id:'pedidos',label:'Pedidos',icon:ShoppingBag},
+  {id:'productos',label:'Productos',icon:Package},
+  {id:'marcas',label:'Marcas',icon:Tags},
+  {id:'categorias',label:'Categorías',icon:Folder},
+  {id:'contacto',label:'Contacto',icon:MessageCircle},
+  {id:'personalizar',label:'Personalizar tienda',icon:SlidersHorizontal},
+];
 function AdminPage() {
-  return (
-    <div className="mx-auto max-w-6xl px-4 pt-8">
-      <h1 className="mb-6 text-2xl font-extrabold">Administración</h1>
-      <AdminAuth>
-        {(signOut) => (
-          <Tabs defaultValue="pedidos">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <TabsList className="h-auto flex-wrap bg-card">
-                {TABS.map(([v, l]) => <TabsTrigger key={v} value={v} className="min-h-10">{l}</TabsTrigger>)}
-              </TabsList>
-              <Button variant="outline" size="sm" onClick={signOut}>Cerrar sesión</Button>
-            </div>
-            {TABS.map(([v, , C]) => <TabsContent key={v} value={v}><C /></TabsContent>)}
-          </Tabs>
-        )}
-      </AdminAuth>
-    </div>
-  );
+ return <div className="mx-auto max-w-7xl px-4 py-8"><h1 className="mb-6 font-display text-2xl font-bold">Administración</h1><AdminAuth>{signOut=><AdminWorkspace signOut={signOut}/>}</AdminAuth></div>;
+}
+function AdminWorkspace({signOut}:{signOut:()=>void}) {
+ const [section,setSection]=useState('resumen');
+ const select=(next:string)=>{if(next!==section&&window.dispatchEvent(new Event('pf-admin-leave',{cancelable:true})))setSection(next);};
+ return <div className="grid min-w-0 gap-8 md:grid-cols-[200px_minmax(0,1fr)]"><aside className="md:sticky md:top-24 md:h-fit"><label className="sr-only" htmlFor="admin-section">Sección de administración</label><select id="admin-section" className="h-12 w-full rounded-lg border border-border bg-card px-3 text-sm md:hidden" value={section} onChange={e=>select(e.target.value)}>{SECTIONS.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select><nav aria-label="Administración" className="hidden space-y-1 md:block">{SECTIONS.map(s=><Button key={s.id} variant={section===s.id?'secondary':'ghost'} className="w-full justify-start whitespace-normal text-left" aria-current={section===s.id?'page':undefined} onClick={()=>select(s.id)}><s.icon/>{s.label}</Button>)}</nav><Button variant="ghost" className="mt-3 w-full justify-start" onClick={()=>{if(window.dispatchEvent(new Event('pf-admin-leave',{cancelable:true})))signOut();}}><LogOut/> Cerrar sesión</Button></aside><div className="min-w-0">{section==='resumen'?<SummaryPanel onSection={select}/>:section==='pedidos'?<OrdersPanel/>:section==='productos'?<ProductsPanel/>:section==='marcas'?<BrandsPanel/>:section==='categorias'?<CategoriesPanel/>:section==='contacto'?<ChannelsPanel/>:<HomeSettingsPanel/>}</div></div>;
 }

@@ -1,0 +1,31 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { mediaPath, mediaUrl, MEDIA_BUCKET, imageMime, MAX_IMAGE_BYTES } from '@/lib/media';
+
+export const Route = createFileRoute('/api/public/media')({
+  server: { handlers: { GET: async ({ request }) => {
+    const path = new URL(request.url).searchParams.get('path') ?? '';
+    if (!mediaPath(mediaUrl(path))) return new Response(null,{status:404});
+    const { publicClient } = await import('@/lib/storefront.server');
+    const sb = publicClient();
+    if (!sb) return new Response(null,{status:503});
+    const reference = mediaUrl(path);
+    const [products,brands,home] = await Promise.all([
+      sb.from('products').select('image_url,gallery').eq('published',true).limit(1000),
+      sb.from('brands').select('logo_url').eq('published',true).limit(1000),
+      sb.from('store_settings').select('value').eq('key','home').maybeSingle(),
+    ]);
+    if (products.error || brands.error || home.error) return new Response(null,{status:503});
+    const homeValue = home.data?.value;
+    const homeImage = homeValue && typeof homeValue === 'object' && !Array.isArray(homeValue) ? homeValue['image'] : null;
+    const allowed = products.data?.some((p) => p.image_url === reference || (Array.isArray(p.gallery) && p.gallery.includes(reference))) || brands.data?.some((b) => b.logo_url === reference) || homeImage === reference;
+    if (!allowed) return new Response(null,{status:404});
+    // The public caller has been authorized against publicly visible entity references above.
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { data, error } = await supabaseAdmin.storage.from(MEDIA_BUCKET).download(path);
+    if (error || !data || data.size > MAX_IMAGE_BYTES) return new Response(null,{status:404});
+    const bytes = new Uint8Array(await data.arrayBuffer());
+    const mime = imageMime(bytes);
+    if (!mime) return new Response(null,{status:415});
+    return new Response(bytes,{ headers:{ 'Content-Type':mime, 'X-Content-Type-Options':'nosniff', 'Cache-Control':'no-store', 'Content-Security-Policy':"default-src 'none'" } });
+  } } },
+});
