@@ -21,11 +21,11 @@ describe("App routing", () => {
     await router.load();
     expect(router.state.location.pathname).toBe("/catalogo");
   });
-  it("redirects the old favorites page to account", async () => {
+  it("keeps favorites as its own page", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
     queryClient.setQueryData(["storefront"], { source: "live", backendOk: true, products: [], categories: [], brands: [], channels: [], band: { enabled: true, durationSeconds: 30 }, pageSize: 8 });
     const router = createRouter({ routeTree, history: createMemoryHistory({ initialEntries: ["/favoritos"] }), context: { queryClient } });
     await router.load();
-    expect(router.state.location.pathname).toBe("/cuenta");
+    expect(router.state.location.pathname).toBe("/favoritos");
   });
 });
