@@ -17,6 +17,7 @@ import { addressToCustomer } from "@/lib/customer-addresses";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLoyalty, placeMemberOrder } from "@/lib/loyalty-query";
 import { checkoutPreview, maxRedeemable } from "@/lib/loyalty";
+import { DiscountCodeBox, type AppliedCode } from "@/components/checkout/DiscountCodeBox";
 import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 import { rememberPlacedOrder } from "@/lib/order-history-store";
 import { orderFromLines } from "@/lib/order-history";
@@ -49,12 +50,13 @@ function OrderPage() {
   const loyalty = useLoyalty();
   const queryClient = useQueryClient();
   const [redeem, setRedeem] = useState(0);
+  const [appliedCode, setAppliedCode] = useState<AppliedCode | null>(null);
   // Form data lives only in memory; it is never written to browser storage.
   const [form, setForm] = useState<CustomerInput>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [serverError, setServerError] = useState("");
-  const [done, setDone] = useState<{ code: string; subtotal: number; discount: number; pointsRedeemed: number; linked: boolean; carry: number; summary: string } | null>(null);
+  const [done, setDone] = useState<{ code: string; subtotal: number; discount: number; pointsRedeemed: number; codeDiscount: number; discountCode: string; linked: boolean; carry: number; summary: string } | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
   const [manualText, setManualText] = useState("");
 
@@ -112,12 +114,14 @@ function OrderPage() {
       const items = cart.lines.filter((l) => l.available).map((l) => ({ variant_id: l.variantId, quantity: l.quantity }));
       const linked = loyalty.verified;
       const res = linked
-        ? await placeMemberOrder(customer, items, Math.min(redeem, maxRedeemable(loyalty.data?.balance ?? 0, cart.subtotal)))
-        : await submit({ data: { customer, items } }).then((r) => (r.ok ? { ...r, discount: 0, pointsRedeemed: 0 } : r));
+        ? await placeMemberOrder(customer, items, Math.min(redeem, maxRedeemable(loyalty.data?.balance ?? 0, cart.subtotal)), appliedCode?.code ?? "")
+        : await submit({ data: { customer, items, ...(appliedCode ? { code: appliedCode.code } : {}) } }).then((r) => (r.ok ? { ...r, discount: 0, pointsRedeemed: 0 } : r));
       if (res.ok) {
-        const summary = buildOrderSummary(cart.lines, res.subtotal, customer, res.code, res.discount, res.pointsRedeemed);
-        setDone({ code: res.code, subtotal: res.subtotal, discount: res.discount, pointsRedeemed: res.pointsRedeemed, linked, carry: loyalty.data?.carry ?? 0, summary });
+        const usedCode = appliedCode?.code ?? "";
+        const summary = buildOrderSummary(cart.lines, res.subtotal, customer, res.code, res.discount, res.pointsRedeemed, res.codeDiscount, usedCode);
+        setDone({ code: res.code, subtotal: res.subtotal, discount: res.discount, pointsRedeemed: res.pointsRedeemed, codeDiscount: res.codeDiscount, discountCode: usedCode, linked, carry: loyalty.data?.carry ?? 0, summary });
         setRedeem(0);
+        setAppliedCode(null);
         if (loyalty.user) void queryClient.invalidateQueries({ queryKey: ["loyalty", loyalty.user.id] });
         rememberPlacedOrder(orderFromLines(res.code, cart.lines, new Date()));
         setForm(EMPTY);
@@ -144,7 +148,9 @@ function OrderPage() {
         <p className="mt-1 font-display text-2xl font-bold tracking-wider text-primary" data-testid="order-code">{done.code}</p>
         <p className="mt-4 text-sm text-muted-foreground">
           Subtotal de productos: <span className="font-semibold text-foreground">{formatCordobas(done.subtotal)}</span>
-          {done.discount > 0 && <>. Descuento con {done.pointsRedeemed} puntos reservados: <span className="font-semibold text-foreground">−{formatCordobas(done.discount)}</span>. A pagar en productos: <span className="font-semibold text-foreground">{formatCordobas(done.subtotal - done.discount)}</span></>}. El envío y el pago se coordinan contigo por el medio que elegiste. Esta tienda no realiza cobros en línea.
+          {done.discount > 0 && <>. Descuento con {done.pointsRedeemed} puntos reservados: <span className="font-semibold text-foreground">−{formatCordobas(done.discount)}</span></>}
+          {done.codeDiscount > 0 && <>. Código {done.discountCode}: <span className="font-semibold text-foreground">−{formatCordobas(done.codeDiscount)}</span></>}
+          {(done.discount > 0 || done.codeDiscount > 0) && <>. A pagar en productos: <span className="font-semibold text-foreground">{formatCordobas(done.subtotal - done.discount - done.codeDiscount)}</span></>}. El envío y el pago se coordinan contigo por el medio que elegiste. Esta tienda no realiza cobros en línea.
         </p>
         <div className="mx-auto mt-5 max-w-md rounded-xl border border-border bg-card p-4 text-left" data-testid="order-points">
           {done.linked ? (
@@ -187,6 +193,7 @@ function OrderPage() {
   const maxPoints = maxRedeemable(loyalty.data?.balance ?? 0, cart.subtotal);
   const redeemNow = Math.min(redeem, maxPoints);
   const preview = checkoutPreview(cart.subtotal, redeemNow);
+  const codeOff = appliedCode ? Math.min(appliedCode.discount, preview.paid) : 0;
 
   const field = (k: Field, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div>
@@ -250,9 +257,11 @@ function OrderPage() {
             <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-bold tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Envío</span><span>Por coordinar</span></div>
             {preview.discount > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Descuento con puntos</span><span className="tabular-nums text-success">−{formatCordobas(preview.discount)}</span></div>}
-            <div className="flex justify-between pt-1 text-base font-bold"><span>Productos a pagar</span><span className="tabular-nums">{formatCordobas(preview.paid)}</span></div>
+            {codeOff > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Código {appliedCode?.code}</span><span className="tabular-nums text-success">−{formatCordobas(codeOff)}</span></div>}
+            <div className="flex justify-between pt-1 text-base font-bold"><span>Productos a pagar</span><span className="tabular-nums">{formatCordobas(preview.paid - codeOff)}</span></div>
           </div>
           <PointsPanel loyalty={loyalty} max={maxPoints} redeem={redeemNow} onRedeem={setRedeem} />
+          <DiscountCodeBox base={preview.paid} applied={appliedCode} onChange={setAppliedCode} disabled={status === "sending"} />
           <PointsEstimate paid={preview.paid} carry={loyalty.data?.carry} />
 
           {blockReason && (
