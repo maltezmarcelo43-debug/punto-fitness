@@ -7,6 +7,7 @@ import { useResolvedCart } from "@/components/site/CartDrawer";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
 import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 import { useLoyalty } from "@/lib/loyalty-query";
+import { useBundlePreview } from "@/components/checkout/useBundlePreview";
 
 export const Route = createFileRoute("/carrito")({
   head: () => ({
@@ -28,9 +29,12 @@ function CartPage() {
   const { setQty, remove, hydrated } = useCart();
   const cart = useResolvedCart();
   const loyalty = useLoyalty();
+  const bundle = useBundlePreview(cart.lines.filter((l) => l.available).map((l) => ({ variant_id: l.variantId, quantity: l.quantity })));
+  const bundleOff = Math.min(bundle.discount, cart.subtotal);
+  const total = cart.subtotal - bundleOff;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-8 md:pt-12">
+    <div className="mx-auto max-w-5xl px-4 pt-6 pb-44 md:pt-12 lg:pb-0">
       <h1 className="text-2xl font-extrabold md:text-3xl">Carrito</h1>
       {!hydrated ? (
         <p className="mt-6 text-sm text-muted-foreground">Cargando carrito…</p>
@@ -42,11 +46,11 @@ function CartPage() {
         </div>
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+          <ul className="space-y-3">
             {cart.lines.map((l) => (
-              <li key={l.variantId} className="grid grid-cols-[64px_minmax(0,1fr)_auto] gap-3 p-4 sm:grid-cols-[80px_minmax(0,1fr)_auto]">
-                <Link to="/producto/$slug" params={{ slug: l.productSlug }} className="block aspect-square overflow-hidden rounded-lg bg-muted" tabIndex={-1} aria-hidden="true">
-                  {l.image && <img src={l.image} alt="" className="h-full w-full object-cover" loading="lazy" />}
+              <li key={l.variantId} className="grid grid-cols-[72px_minmax(0,1fr)_auto] gap-3 rounded-2xl border border-border bg-card p-3 sm:grid-cols-[88px_minmax(0,1fr)_auto]">
+                <Link to="/producto/$slug" params={{ slug: l.productSlug }} className="block aspect-square overflow-hidden rounded-xl bg-product-stage" tabIndex={-1} aria-hidden="true">
+                  {l.image && <img src={l.image} alt="" className="h-full w-full object-contain p-1" loading="lazy" />}
                 </Link>
                 <div className="min-w-0">
                   {l.available ? <Link to="/producto/$slug" params={{ slug: l.productSlug }} className="line-clamp-2 text-sm font-semibold hover:text-primary">{l.name}</Link> : <p className="text-sm font-semibold">{l.name}</p>}
@@ -65,12 +69,26 @@ function CartPage() {
           <aside className="h-fit space-y-3 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-24">
             <h2 className="font-display text-lg font-bold">Resumen</h2>
             <div className="flex justify-between text-sm"><span className="text-muted-foreground">Artículos</span><span className="tabular-nums">{cart.count}</span></div>
-            <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><span>Subtotal de productos</span><span className="tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
-            <PointsEstimate paid={cart.subtotal} carry={loyalty.data?.carry} />
-            <p className="text-xs text-muted-foreground">Los precios se verifican al registrar el pedido. Puedes usar tus puntos al revisar el pedido.</p>
+            <div className="flex justify-between text-sm"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
+            {bundleOff > 0 && <div className="flex justify-between text-sm"><span className="text-muted-foreground">Ahorro en combo{bundle.names.length ? ` ${bundle.names.join(", ")}` : ""}</span><span className="tabular-nums text-success">−{formatCordobas(bundleOff)}</span></div>}
+            <div className="flex justify-between text-sm"><span className="text-muted-foreground">Envío</span><span>Se coordina contigo</span></div>
+            <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><span>Total de productos</span><span className="tabular-nums">{formatCordobas(total)}</span></div>
+            <PointsEstimate paid={total} carry={loyalty.data?.carry} />
+            <p className="text-xs text-muted-foreground">Los precios se verifican al registrar el pedido. Puedes usar tus puntos y un código de descuento al revisar el pedido.</p>
             <Link to="/pedido" className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90">Revisar pedido</Link>
             <Link to="/catalogo" className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-border text-sm font-semibold hover:border-primary">Seguir comprando</Link>
           </aside>
+        </div>
+      )}
+      {hydrated && cart.lines.length > 0 && (
+        <div className="fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-30 rounded-2xl border border-border bg-card/95 p-3 shadow-lg backdrop-blur-md lg:hidden">
+          <div className="mx-auto flex max-w-5xl items-center gap-4">
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">Total de productos</p>
+              <p className="font-display text-lg font-extrabold tabular-nums">{formatCordobas(total)}</p>
+            </div>
+            <Link to="/pedido" className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90">Revisar pedido</Link>
+          </div>
         </div>
       )}
     </div>
