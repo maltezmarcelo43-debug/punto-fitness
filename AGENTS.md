@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules (Punto Fitness)
+- Public pages keep the footer in content flow, with safe-area space reserved by the existing shell; footer contacts reuse the storefront query and channelHref validation. Why: short pages avoid artificial gaps and never expose invalid contact links.
 - Brand descriptions are nullable fields on brands, edited through the existing admin panel and read through storefront; brand catalog links use an exact brand search filter excluding preview products. Why: published brand pages and the home band share real owner-managed content without presenting demos as inventory.
 - Storefront data comes from one server fn (`getStorefront` in src/lib/storefront.functions.ts) cached under the `["storefront"]` query key; every page reads it so catalog, detail and cart share one source.
 - When no published product exists (or the backend fails), the store shows `PREVIEW_PRODUCTS` from src/lib/preview-data.ts labelled «Vista previa»; preview items are never orderable and are never auto-published to the database. Why: prototype prices are unverified.

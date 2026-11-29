@@ -28,10 +28,9 @@ function BrandsPage() {
         <h1 className="text-2xl font-extrabold md:text-4xl">Nuestras marcas</h1>
       </header>
       {data.brands.length === 0 ? (
-        <section className="py-12 text-center">
-          <Tags className="mx-auto mb-4 h-8 w-8 text-primary" aria-hidden="true" />
-          <h2 className="text-lg font-semibold">Próximamente: nuestras marcas</h2>
-          <Button asChild variant="outline" className="mt-6"><Link to="/catalogo">Ver catálogo <ArrowRight aria-hidden="true" /></Link></Button>
+        <section className="pt-6">
+          <h2 className="text-sm font-semibold text-muted-foreground">Próximamente: nuestras marcas</h2>
+          <Button asChild variant="outline" className="mt-3 min-h-11"><Link to="/catalogo">Ver catálogo <ArrowRight aria-hidden="true" /></Link></Button>
         </section>
       ) : (
         <ul className="divide-y divide-border">

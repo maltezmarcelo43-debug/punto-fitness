@@ -1,3 +1,7 @@
+# Pie de página compacto
+- [x] Compactar el pie y Marcas vacía, retirar enlaces legales de borrador y mostrar solo canales validados.
+- [x] Verificar 360/390px y escritorio, acceso táctil de 44px, 33 pruebas y comprobaciones automáticas correctas; sin publicar.
+
 # Recomendaciones del catálogo
 - [x] Confirmar y retirar únicamente cinco fotos de prueba sin referencias mediante Storage API; contenido idéntico al archivo sintético y bucket vacío verificados.
 - [x] Corregir actualizaciones asíncronas de fotos en productos, marcas e inicio y probar que conservan otros campos, incluidas subidas de galería concurrentes.

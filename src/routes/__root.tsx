@@ -142,9 +142,9 @@ function RootComponent() {
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
           Saltar al contenido
         </a>
-        <div className={`${showMobileNavigation ? "pf-site-shell " : ""}flex min-h-dvh flex-col`}>
+        <div className={`${showMobileNavigation ? "pf-site-shell " : "min-h-dvh "}flex flex-col`}>
           <Header />
-          <main id="contenido" className="flex-1">
+          <main id="contenido" className={showMobileNavigation ? undefined : "flex-1"}>
             {/* Required: nested routes render here. */}
             <Outlet />
           </main>
