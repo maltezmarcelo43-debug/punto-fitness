@@ -6,6 +6,7 @@ import { storefrontQuery } from "@/lib/queries";
 import { channelHref, CHANNEL_LABELS } from "@/lib/channels";
 import { useCustomerAuth } from "@/lib/customer-auth";
 import { AccountAccess } from "@/components/account/AccountAccess";
+import { ReorderSection, RestockReminder } from "@/components/account/Reorder";
 export const Route = createFileRoute("/cuenta")({
   loader: ({ context }) => context.queryClient.ensureQueryData(storefrontQuery),
   head: () => ({
@@ -46,8 +47,10 @@ function AccountPage() {
           </p>
         </div>
       </header>
+      <RestockReminder className="mb-6" />
       <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
         <div className="divide-y divide-border">
+          <ReorderSection />
           <section className="pb-6">
             <h2 className="flex items-center gap-2 text-lg font-bold">
               <MapPin className="h-5 w-5 text-primary" />
