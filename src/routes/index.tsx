@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { BrandBand } from "@/components/site/BrandBand";
 import { FeaturedRail } from "@/components/site/FeaturedRail";
+import { RestockReminder } from "@/components/account/Reorder";
 import { sortProducts } from "@/lib/catalog-logic";
 import { HOME_DEFAULTS } from '@/lib/home-content';
 import { Button } from '@/components/ui/button';
@@ -67,6 +68,10 @@ function Home() {
           </div>
         </div>
       </section>
+
+      <div className="mx-auto max-w-7xl px-4 pt-6">
+        <RestockReminder />
+      </div>
 
       {featured.length > 0 && <section aria-labelledby="featured-title" className="mx-auto max-w-7xl pt-10 md:pt-14">
         <div className="mb-5 flex items-end justify-between gap-3 px-4">

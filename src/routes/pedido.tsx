@@ -18,6 +18,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLoyalty, placeMemberOrder } from "@/lib/loyalty-query";
 import { checkoutPreview, maxRedeemable } from "@/lib/loyalty";
 import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
+import { rememberPlacedOrder } from "@/lib/order-history-store";
+import { orderFromLines } from "@/lib/order-history";
 
 export const Route = createFileRoute("/pedido")({
   head: () => ({
@@ -117,6 +119,7 @@ function OrderPage() {
         setDone({ code: res.code, subtotal: res.subtotal, discount: res.discount, pointsRedeemed: res.pointsRedeemed, linked, carry: loyalty.data?.carry ?? 0, summary });
         setRedeem(0);
         if (loyalty.user) void queryClient.invalidateQueries({ queryKey: ["loyalty", loyalty.user.id] });
+        rememberPlacedOrder(orderFromLines(res.code, cart.lines, new Date()));
         setForm(EMPTY);
         clear();
         setStatus("idle");
