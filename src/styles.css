@@ -41,6 +41,7 @@
   --shadow-card: var(--shadow-card-value);
   --color-nav-surface: var(--nav-surface);
   --color-nav-inactive: var(--nav-inactive);
+  --color-product-stage: var(--product-stage);
 }
 
 :root {
@@ -76,6 +77,53 @@
   --nav-shadow: 0 8px 28px oklch(0.08 0.006 285 / 50%);
   --nav-indicator-background: radial-gradient(circle at 35% 25%, var(--nav-light), var(--primary) 75%);
 }
+
+
+/* Light shopper theme: warm white/grey surfaces, violet kept as accent. Dark stays the default. */
+html[data-theme="light"] {
+  --background: oklch(0.985 0.003 75);
+  --foreground: oklch(0.2 0.012 285);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.012 285);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.012 285);
+  --primary: oklch(0.541 0.247 293);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-soft: oklch(0.541 0.247 293 / 10%);
+  --secondary: oklch(0.955 0.004 75);
+  --secondary-foreground: oklch(0.2 0.012 285);
+  --muted: oklch(0.948 0.005 75);
+  --muted-foreground: oklch(0.45 0.015 285);
+  --accent: oklch(0.948 0.005 75);
+  --accent-foreground: oklch(0.2 0.012 285);
+  --border: oklch(0.9 0.006 75);
+  --input: oklch(0.9 0.006 75);
+  --ring: oklch(0.541 0.247 293);
+  --overlay: oklch(0.2 0.01 285 / 45%);
+  --shadow-card-value: 0 14px 30px -18px oklch(0.3 0.05 293 / 30%);
+  --nav-surface: oklch(1 0 0 / 92%);
+  --nav-inactive: oklch(0.5 0.015 285);
+  --nav-glow: oklch(0.541 0.247 293 / 30%);
+  --nav-shadow: 0 8px 28px oklch(0.3 0.03 285 / 18%);
+  --product-stage: oklch(0.955 0.004 75);
+  color-scheme: light;
+}
+:root { --product-stage: oklch(0.232 0.015 285); }
+
+/* Theme switch: circular reveal via View Transitions; plain swap elsewhere. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.pf-theme-moon { opacity: 0; transform: rotate(-60deg) scale(0.6); transition: opacity 250ms ease, transform 300ms ease; }
+.pf-theme-sun { transition: opacity 250ms ease, transform 300ms ease; }
+html[data-theme="light"] .pf-theme-sun { opacity: 0; transform: rotate(60deg) scale(0.6); }
+html[data-theme="light"] .pf-theme-moon { opacity: 1; transform: none; }
+
+/* Horizontal featured rail with scroll snap; the next card peeks to suggest scrolling. */
+.pf-rail { display: grid; grid-auto-flow: column; grid-auto-columns: 46%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; padding-inline: 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pf-rail::-webkit-scrollbar { display: none; }
+.pf-rail > li { scroll-snap-align: start; }
+@media (min-width: 640px) { .pf-rail { grid-auto-columns: 42%; gap: 16px; } }
+@media (min-width: 1024px) { .pf-rail { grid-auto-columns: calc((100% - 32px - 3 * 20px) / 3.4); gap: 20px; } }
+@media (min-width: 1280px) { .pf-rail { grid-auto-columns: calc((100% - 32px - 4 * 20px) / 4.3); } }
 
 /* Fixed five-track navigation: the same indicator persists across route changes. */
 .pf-mobile-nav {
@@ -154,6 +202,7 @@
 @layer base {
   * { border-color: var(--color-border); }
   html { color-scheme: dark; }
+  html, body { transition: background-color 300ms ease, color 300ms ease; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -185,7 +234,7 @@
   .pf-card { transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease; }
   .pf-card:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--color-primary) 60%, transparent); box-shadow: var(--shadow-card-value); }
   .pf-card .pf-card-img { transition: transform 250ms ease; }
-  .pf-card:hover .pf-card-img { transform: scale(1.03); }
+  .pf-card:hover .pf-card-img { transform: scale(1.04); }
   .pf-card .pf-card-reveal { opacity: 0.75; transition: opacity 200ms ease; }
   .pf-card:hover .pf-card-reveal, .pf-card:focus-within .pf-card-reveal { opacity: 1; }
 }
@@ -200,4 +249,5 @@
   .pf-marquee-track { animation: none !important; transform: none !important; }
   .pf-reveal[data-state="hidden"] { opacity: 1; }
   .pf-mobile-indicator, .pf-mobile-link { transition: none !important; }
+  .pf-rail { scroll-behavior: auto; }
 }

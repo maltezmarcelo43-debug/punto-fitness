@@ -20,3 +20,5 @@
 - [x] Adaptar la cápsula de referencia e integrar cinco destinos con estado por ruta y contador.
 - [x] Reservar espacio inferior, respetar movimiento reducido y colocar la barra debajo de overlays.
 - [x] Verificar rutas, filtros, contador, foco y contenido final a 360–390px; ejecutar pruebas y revisar comprobaciones automáticas.
+- [x] Rediseño inspirado en el reel: tema claro/oscuro, portada editorial, carrusel de destacados, tarjetas nuevas y favoritos.
+- [ ] Pendiente (técnico): pasar al navegador los datos ya cargados en el servidor para evitar la recarga breve del contenido al entrar.

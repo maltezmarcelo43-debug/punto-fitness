@@ -5,7 +5,7 @@ import { ChevronLeft, ShoppingBag } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { formatCordobas } from "@/lib/format";
 import { clampQty } from "@/lib/cart-logic";
-import { ProductCard, ProductImage, useAddToCart } from "@/components/site/ProductCard";
+import { FavoriteButton, ProductCard, ProductImage, useAddToCart } from "@/components/site/ProductCard";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
 import { PreviewBadge, PreviewNotice } from "@/components/site/PreviewNotice";
 import { cn } from "@/lib/utils";
@@ -71,9 +71,10 @@ function ProductPage() {
       </Link>
       <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-12">
         <div>
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card">
-          <ProductImage product={{...product,image:photo ?? product.image}} eager className="aspect-square w-full object-cover" />
+        <div className="relative overflow-hidden rounded-3xl border border-border bg-product-stage">
+          <ProductImage product={{...product,image:photo ?? product.image}} eager className="aspect-square w-full object-contain p-6" />
           {product.preview && <PreviewBadge className="absolute left-3 top-3 bg-background/80" />}
+          <FavoriteButton product={product} className="absolute right-3 top-3" />
         </div>
         {(product.gallery?.length ?? 0)>0 && <div className="mt-3 flex flex-wrap gap-2" aria-label="Fotos del producto">{[product.image,...(product.gallery??[])].filter((v):v is string=>!!v).map((url,i)=><Button key={url} variant="outline" className="h-16 w-16 p-1" aria-label={`Ver foto ${i+1}`} aria-pressed={(photo??product.image)===url} onClick={()=>setPhoto(url)}><img src={url} alt="" className="h-full w-full object-contain"/></Button>)}</div>}
         </div>

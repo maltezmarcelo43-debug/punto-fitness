@@ -3,9 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { BrandBand } from "@/components/site/BrandBand";
-import { ProductCard } from "@/components/site/ProductCard";
+import { FeaturedRail } from "@/components/site/FeaturedRail";
 import { PreviewNotice } from "@/components/site/PreviewNotice";
-import { Reveal } from "@/components/site/Reveal";
 import { sortProducts } from "@/lib/catalog-logic";
 import { HOME_DEFAULTS } from '@/lib/home-content';
 import { Button } from '@/components/ui/button';
@@ -31,57 +30,59 @@ function Home() {
   const { data } = useSuspenseQuery(storefrontQuery);
   const home = data.home ?? HOME_DEFAULTS;
   const ctaDestination = home.ctaDestination === 'contacto' ? '/contacto' : home.ctaDestination === 'recomendaciones' ? '/recomendaciones' : home.ctaDestination === 'marcas' ? '/marcas' : '/catalogo';
-  const featured = sortProducts(data.products, "destacados").slice(0, 4);
+  const featured = sortProducts(data.products, "destacados").slice(0, 10);
   const suggested = data.categories.find((c) => c.slug === "proteinas" && !c.parentSlug) ?? data.categories.find((c) => !c.parentSlug);
 
   return (
     <>
-      {home.announcement && <p className="border-b border-border bg-primary-soft px-4 py-3 text-center text-sm text-foreground">{home.announcement}</p>}
-      <section className="mx-auto max-w-7xl px-4 pb-10 pt-10 md:pb-14 md:pt-16">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Suplementos en Nicaragua</p>
-          <h1 className="mt-3 text-3xl font-extrabold leading-tight md:text-5xl">
-            {home.title}
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground md:text-lg">
-            {home.subtitle}
-          </p>
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button asChild className="h-12"><Link to={ctaDestination}>{home.cta} <ArrowRight aria-hidden="true" /></Link></Button>
-            {suggested && (
-              <Link
-                to="/catalogo"
-                search={{ q: "", cat: suggested.slug, sub: "", sort: "destacados", page: 1 }}
-                className="inline-flex h-12 items-center rounded-lg border border-border px-6 text-sm font-semibold transition-colors hover:border-primary"
-              >
-                {suggested.name}
-              </Link>
-            )}
+      {home.announcement && <p className="border-b border-border bg-primary-soft px-4 py-2.5 text-center text-sm text-foreground">{home.announcement}</p>}
+      <section className="mx-auto max-w-7xl px-4 pt-4 md:pt-8">
+        <div className={`relative overflow-hidden rounded-3xl border border-border ${home.image ? "bg-product-stage" : "bg-card"}`}>
+          {home.image ? (
+            <>
+              <img src={home.image} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" width={1600} height={900} />
+              <div className="absolute inset-0 bg-linear-to-r from-background/95 via-background/70 to-transparent" aria-hidden="true" />
+            </>
+          ) : (
+            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+              <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary-soft blur-3xl md:h-96 md:w-96" />
+              <span className="absolute -bottom-10 right-4 select-none font-display text-[9rem] font-extrabold leading-none text-primary/10 md:text-[15rem]">PF</span>
+            </div>
+          )}
+          <div className="relative max-w-xl px-6 py-10 md:px-12 md:py-20">
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Punto Fitness</p>
+            <h1 className="mt-3 text-[1.75rem] font-extrabold leading-[1.1] md:text-5xl">{home.title}</h1>
+            <p className="mt-4 max-w-md text-sm text-muted-foreground md:text-base">{home.subtitle}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Button asChild className="h-12 rounded-full px-6"><Link to={ctaDestination}>{home.cta} <ArrowRight aria-hidden="true" /></Link></Button>
+              {suggested && (
+                <Link
+                  to="/catalogo"
+                  search={{ q: "", cat: suggested.slug, sub: "", sort: "destacados", page: 1 }}
+                  className="inline-flex h-12 items-center rounded-full border border-border bg-background/60 px-5 text-sm font-semibold transition-colors hover:border-primary"
+                >
+                  {suggested.name}
+                </Link>
+              )}
+            </div>
           </div>
         </div>
-        {home.image && <img src={home.image} alt="Punto Fitness" className="mx-auto mt-8 max-h-80 w-full max-w-4xl rounded-lg object-contain" />}
       </section>
 
-      {data.band.enabled && <BrandBand brands={data.brands} durationSeconds={data.band.durationSeconds} />}
-
-      <section aria-labelledby="featured-title" className="mx-auto max-w-7xl px-4 pt-12">
-        <div className="mb-5 flex items-end justify-between gap-3">
-          <h2 id="featured-title" className="text-xl font-bold md:text-2xl">Destacados</h2>
-          <Link to="/catalogo" className="inline-flex h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+      <section aria-labelledby="featured-title" className="mx-auto max-w-7xl pt-10 md:pt-14">
+        <div className="mb-5 flex items-end justify-between gap-3 px-4">
+          <div className="min-w-0">
+            <h2 id="featured-title" className="text-2xl font-extrabold md:text-3xl">Destacados</h2>
+            {data.source === "preview" && <PreviewNotice className="mt-3" />}
+          </div>
+          <Link to="/catalogo" className="inline-flex h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline md:mr-28">
             Ver todo <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
-        {data.source === "preview" && <PreviewNotice className="mb-5" />}
-        <ul className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
-          {featured.map((p, i) => (
-            <li key={p.id}>
-              <Reveal className="h-full">
-                <ProductCard product={p} eager={i < 2} />
-              </Reveal>
-            </li>
-          ))}
-        </ul>
+        <FeaturedRail products={featured} labelledBy="featured-title" />
       </section>
+
+      {data.band.enabled && <div className="mt-8 md:mt-12"><BrandBand brands={data.brands} durationSeconds={data.band.durationSeconds} /></div>}
     </>
   );
 }

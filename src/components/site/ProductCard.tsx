@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ImageOff, Plus } from "lucide-react";
+import { Heart, ImageOff, Plus } from "lucide-react";
+import { useFavorites } from "@/lib/favorites";
 import { toast } from "sonner";
 import type { Product } from "@/lib/types";
 import { formatCordobas, minPrice } from "@/lib/format";
@@ -50,25 +51,39 @@ export function useAddToCart() {
   };
 }
 
+export function FavoriteButton({ product, className = "" }: { product: Product; className?: string }) {
+  const { has, toggle } = useFavorites();
+  const active = has(product.slug);
+  return (
+    <button
+      type="button"
+      onClick={() => toggle(product.slug)}
+      aria-pressed={active}
+      aria-label={active ? `Quitar ${product.name} de favoritos` : `Guardar ${product.name} en favoritos`}
+      className={`z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-card/85 text-foreground backdrop-blur-sm transition-colors hover:text-primary ${className}`}
+    >
+      <Heart className={`h-5 w-5 transition-transform duration-200 ${active ? "scale-110 fill-primary text-primary" : ""}`} aria-hidden="true" />
+    </button>
+  );
+}
+
 export function ProductCard({ product, eager }: { product: Product; eager?: boolean | undefined }) {
   const addToCart = useAddToCart();
   const price = minPrice(product.variants);
   const single = product.variants.length === 1 ? product.variants[0] : undefined;
   return (
-    <article className="pf-card group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card">
-      <Link
-        to="/producto/$slug"
-        params={{ slug: product.slug }}
-        className="relative block aspect-square overflow-hidden bg-muted"
-        tabIndex={-1}
-        aria-hidden="true"
-      >
-        <ProductImage product={product} eager={eager} className="pf-card-img h-full w-full object-cover" />
+    <article className="pf-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="relative aspect-square overflow-hidden bg-product-stage">
+        <Link to="/producto/$slug" params={{ slug: product.slug }} className="block h-full" tabIndex={-1} aria-hidden="true">
+          {/* object-contain keeps the whole photo: no destructive crop of packaged products. */}
+          <ProductImage product={product} eager={eager} className="pf-card-img h-full w-full object-contain p-2 sm:p-3" />
+        </Link>
         {product.preview && <PreviewBadge className="absolute left-2 top-2 bg-background/80" />}
-      </Link>
+        <FavoriteButton product={product} className="absolute right-1.5 top-1.5" />
+      </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
         {product.brand && <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{product.brand}</p>}
-        <h3 className="line-clamp-2 text-sm font-bold leading-snug sm:text-[15px]">
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug sm:text-[15px]">
           <Link to="/producto/$slug" params={{ slug: product.slug }} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {product.name}
           </Link>
@@ -76,16 +91,16 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
         <p className="truncate text-xs text-muted-foreground">
           {single ? single.label : `${product.variants.length} presentaciones`}
         </p>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-          <p className="font-display text-base font-bold tabular-nums">
-            {!single && <span className="mr-1 text-xs font-medium text-muted-foreground">Desde</span>}
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+          <p className="min-w-0 whitespace-nowrap font-display text-base font-extrabold tabular-nums sm:text-xl">
+            {!single && <span className="mr-1 block text-[11px] font-medium text-muted-foreground">Desde</span>}
             {price !== null ? formatCordobas(price) : "—"}
           </p>
           {single ? (
             <button
               type="button"
               onClick={() => addToCart(product, single.id, 1)}
-              className="pf-card-reveal relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto sm:gap-1.5 sm:px-3"
+              className="pf-card-reveal relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto sm:gap-1.5 sm:px-4"
               aria-label={`Agregar ${product.name} al carrito`}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -95,7 +110,7 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
             <Link
               to="/producto/$slug"
               params={{ slug: product.slug }}
-              className="pf-card-reveal relative z-10 inline-flex h-11 shrink-0 items-center rounded-lg border border-border px-3 text-sm font-semibold hover:border-primary"
+              className="pf-card-reveal relative z-10 inline-flex h-11 shrink-0 items-center rounded-full border border-border px-4 text-sm font-semibold hover:border-primary"
               aria-label={`Elegir presentación de ${product.name}`}
             >
               Elegir
