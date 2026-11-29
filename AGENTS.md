@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules (Punto Fitness)
+- Storefront data comes from one server fn (`getStorefront` in src/lib/storefront.functions.ts) cached under the `["storefront"]` query key; every page reads it so catalog, detail and cart share one source.
+- When no published product exists (or the backend fails), the store shows `PREVIEW_PRODUCTS` from src/lib/preview-data.ts labelled «Vista previa»; preview items are never orderable and are never auto-published to the database. Why: prototype prices are unverified.
+- Orders are created only through the `place_order` SECURITY DEFINER RPC, which reads prices from the database; the UI shows «Pedido registrado» only after it returns a code. Why: client prices are untrusted.
+- Cart persists in localStorage key `pf_cart` as `{version, items}` validated by src/lib/cart-logic.ts (qty 1–20); customer form data is never stored in the browser.
+- Admin is /admin with email/password; the first signed-in account can claim admin via `claim_first_admin()` only while no admin exists. Roles live in `user_roles`.
+- Contact channels never render a link unless `channelHref` validates them; otherwise «Pendiente de configurar».
+- Public storage buckets are blocked by workspace policy, so product/brand images are https URLs entered in admin.
+- Catalog URL search params use a hand-written validator (zod v4 is installed; @tanstack/zod-adapter needs zod 3).

@@ -1,0 +1,63 @@
+import { useState } from "react";
+import { Pause, Play } from "lucide-react";
+import type { Brand } from "@/lib/types";
+import { PreviewBadge } from "./PreviewNotice";
+
+const PLACEHOLDERS = Array.from({ length: 6 }, (_, i) => ({ id: `ph-${i}`, name: "Marca por confirmar", logo: null }));
+
+export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durationSeconds: number }) {
+  const [paused, setPaused] = useState(false);
+  const isPlaceholder = brands.length === 0;
+  const base = isPlaceholder ? PLACEHOLDERS : brands;
+  // Repeat so one group is wider than the viewport, then duplicate it for a seamless loop.
+  const group = Array.from({ length: Math.max(1, Math.ceil(8 / base.length)) }, () => base).flat();
+
+  const renderGroup = (hidden: boolean) => (
+    <ul className="flex shrink-0 items-center gap-3 pr-3" aria-hidden={hidden || undefined}>
+      {group.map((b, i) => (
+        <li
+          key={`${b.id}-${i}`}
+          className="flex h-14 min-w-40 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-semibold text-muted-foreground"
+        >
+          {b.logo ? (
+            <img src={b.logo} alt={hidden ? "" : b.name} className="max-h-8 w-auto max-w-32 object-contain" loading="lazy" />
+          ) : (
+            <span className="font-display tracking-wide">{b.name}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+
+  return (
+    <section aria-labelledby="brands-title" className="border-y border-border bg-background py-5">
+      <div className="mx-auto mb-3 flex max-w-7xl items-center justify-between gap-3 px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 id="brands-title" className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+            Marcas
+          </h2>
+          {isPlaceholder && <PreviewBadge />}
+        </div>
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          aria-pressed={paused}
+          className="inline-flex h-11 items-center gap-2 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground motion-reduce:hidden"
+        >
+          {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
+          {paused ? "Reanudar" : "Pausar"}
+        </button>
+      </div>
+      <div
+        className="pf-marquee relative overflow-hidden motion-reduce:overflow-x-auto"
+        data-paused={paused}
+        style={{ ["--pf-marquee-duration" as string]: `${durationSeconds}s` }}
+      >
+        <div className="pf-marquee-track flex w-max">
+          {renderGroup(false)}
+          <div className="contents motion-reduce:hidden">{renderGroup(true)}</div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,110 @@
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { PREVIEW_CATEGORIES, PREVIEW_PRODUCTS } from "./preview-data";
+import type { Brand, Category, Channel, ChannelKey, Product, Storefront } from "./types";
+
+export function publicClient() {
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) return null;
+  return createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+const CHANNEL_KEYS: ChannelKey[] = ["whatsapp", "instagram", "facebook", "tiktok", "email"];
+
+function emptyChannels(): Channel[] {
+  return CHANNEL_KEYS.map((key) => ({ key, value: "", enabled: false }));
+}
+
+export async function loadStorefront(): Promise<Storefront> {
+  const base: Storefront = {
+    source: "preview",
+    backendOk: false,
+    products: PREVIEW_PRODUCTS,
+    categories: PREVIEW_CATEGORIES,
+    brands: [],
+    channels: emptyChannels(),
+    band: { enabled: true, durationSeconds: 30 },
+    pageSize: 8,
+  };
+  const sb = publicClient();
+  if (!sb) return base;
+  try {
+    const [cats, brands, products, channels, settings] = await Promise.all([
+      sb.from("categories").select("id, slug, name, parent_id, sort_order").order("sort_order"),
+      sb.from("brands").select("id, name, logo_url, sort_order").order("sort_order"),
+      sb
+        .from("products")
+        .select("id, slug, name, description, image_url, featured, sort_order, brand_id, category_id, subcategory_id, product_variants(id, label, price, stock, active, sort_order)")
+        .order("sort_order")
+        .limit(1000),
+      sb.from("contact_channels").select("key, value, enabled").order("sort_order"),
+      sb.from("store_settings").select("key, value"),
+    ]);
+    if (cats.error || brands.error || products.error || channels.error || settings.error) {
+      console.error("storefront load failed", cats.error ?? brands.error ?? products.error ?? channels.error ?? settings.error);
+      return base;
+    }
+    const catRows = cats.data ?? [];
+    const categories: Category[] = catRows.map((c) => ({
+      id: c.id,
+      slug: c.slug,
+      name: c.name,
+      parentSlug: catRows.find((p) => p.id === c.parent_id)?.slug ?? null,
+    }));
+    const brandList: Brand[] = (brands.data ?? []).map((b) => ({ id: b.id, name: b.name, logo: b.logo_url }));
+    const live: Product[] = (products.data ?? [])
+      .map((p) => {
+        const cat = catRows.find((c) => c.id === p.category_id);
+        const sub = catRows.find((c) => c.id === p.subcategory_id);
+        return {
+          id: p.id,
+          slug: p.slug,
+          name: p.name,
+          brand: brandList.find((b) => b.id === p.brand_id)?.name ?? null,
+          categorySlug: cat?.slug ?? null,
+          categoryName: cat?.name ?? null,
+          subSlug: sub?.slug ?? null,
+          subName: sub?.name ?? null,
+          description: p.description,
+          image: p.image_url,
+          featured: p.featured,
+          sortOrder: p.sort_order,
+          preview: false,
+          variants: (p.product_variants ?? [])
+            .filter((v) => v.active)
+            .sort((a, b) => a.sort_order - b.sort_order)
+            .map((v) => ({ id: v.id, label: v.label, price: Number(v.price), stock: v.stock })),
+        };
+      })
+      .filter((p) => p.variants.length > 0);
+
+    const channelRows = channels.data ?? [];
+    const chan = emptyChannels().map((c) => {
+      const row = channelRows.find((r) => r.key === c.key);
+      return row ? { key: c.key, value: row.value, enabled: row.enabled } : c;
+    });
+    const setting = (k: string) => (settings.data ?? []).find((s) => s.key === k)?.value as Record<string, unknown> | undefined;
+    const band = setting("brand_band");
+    const catalog = setting("catalog");
+    const duration = Number(band?.["duration_seconds"]);
+    const pageSize = Number(catalog?.["page_size"]);
+
+    return {
+      source: live.length > 0 ? "live" : "preview",
+      backendOk: true,
+      products: live.length > 0 ? live : PREVIEW_PRODUCTS,
+      categories: live.length > 0 || categories.length > 0 ? categories : PREVIEW_CATEGORIES,
+      brands: brandList,
+      channels: chan,
+      band: {
+        enabled: band?.["enabled"] !== false,
+        durationSeconds: Number.isFinite(duration) && duration >= 8 && duration <= 120 ? duration : 30,
+      },
+      pageSize: Number.isFinite(pageSize) && pageSize >= 4 && pageSize <= 48 ? Math.floor(pageSize) : 8,
+    };
+  } catch (e) {
+    console.error("storefront load error", e);
+    return base;
+  }
+}

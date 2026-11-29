@@ -1,0 +1,48 @@
+export type Variant = {
+  id: string;
+  label: string;
+  price: number;
+  stock: number | null;
+};
+
+export type Product = {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string | null;
+  categorySlug: string | null;
+  categoryName: string | null;
+  subSlug: string | null;
+  subName: string | null;
+  description: string | null;
+  image: string | null;
+  featured: boolean;
+  sortOrder: number;
+  variants: Variant[];
+  /** Demo content from the design prototype; never orderable. */
+  preview: boolean;
+};
+
+export type Category = {
+  id: string;
+  slug: string;
+  name: string;
+  parentSlug: string | null;
+};
+
+export type Brand = { id: string; name: string; logo: string | null };
+
+export type ChannelKey = "whatsapp" | "instagram" | "facebook" | "tiktok" | "email";
+export type Channel = { key: ChannelKey; value: string; enabled: boolean };
+
+export type Storefront = {
+  /** live = published products from the database; preview = design demo content */
+  source: "live" | "preview";
+  backendOk: boolean;
+  products: Product[];
+  categories: Category[];
+  brands: Brand[];
+  channels: Channel[];
+  band: { enabled: boolean; durationSeconds: number };
+  pageSize: number;
+};

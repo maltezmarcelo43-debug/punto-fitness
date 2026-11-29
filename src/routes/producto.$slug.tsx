@@ -1,0 +1,130 @@
+import { useState } from "react";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { ChevronLeft, ShoppingBag } from "lucide-react";
+import { storefrontQuery } from "@/lib/queries";
+import { formatCordobas } from "@/lib/format";
+import { clampQty } from "@/lib/cart-logic";
+import { ProductCard, ProductImage, useAddToCart } from "@/components/site/ProductCard";
+import { QuantityStepper } from "@/components/site/QuantityStepper";
+import { PreviewBadge, PreviewNotice } from "@/components/site/PreviewNotice";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/producto/$slug")({
+  loader: async ({ context, params }) => {
+    const data = await context.queryClient.ensureQueryData(storefrontQuery);
+    const product = data.products.find((p) => p.slug === params.slug);
+    if (!product) throw notFound();
+    return { name: product.name, brand: product.brand, image: product.image };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return { meta: [{ title: "Producto · Punto Fitness" }, { name: "robots", content: "noindex" }] };
+    const title = `${loaderData.name} · Punto Fitness`;
+    const desc = `${loaderData.name}${loaderData.brand ? ` de ${loaderData.brand}` : ""}. Agrégalo a tu pedido en Punto Fitness.`;
+    const meta = [
+      { title },
+      { name: "description", content: desc },
+      { property: "og:title", content: title },
+      { property: "og:description", content: desc },
+      { property: "og:type", content: "product" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ];
+    if (loaderData.image?.startsWith("https://")) {
+      meta.push({ property: "og:image", content: loaderData.image }, { name: "twitter:image", content: loaderData.image });
+    }
+    return { meta };
+  },
+  component: ProductPage,
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-xl px-4 py-20 text-center">
+      <h1 className="text-2xl font-bold">Producto no encontrado</h1>
+      <p className="mt-2 text-muted-foreground">Puede que ya no esté publicado.</p>
+      <Link to="/catalogo" className="mt-6 inline-flex h-11 items-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground">Ir al catálogo</Link>
+    </div>
+  ),
+  errorComponent: ({ error }) => (
+    <div className="mx-auto max-w-xl px-4 py-20 text-center">
+      <h1 className="text-2xl font-bold">No se pudo cargar el producto</h1>
+      <p className="mt-2 text-muted-foreground">{error instanceof Error ? "Inténtalo de nuevo en un momento." : ""}</p>
+    </div>
+  ),
+});
+
+function ProductPage() {
+  const { slug } = Route.useParams();
+  const { data } = useSuspenseQuery(storefrontQuery);
+  const product = data.products.find((p) => p.slug === slug);
+  const [variantId, setVariantId] = useState(product?.variants[0]?.id ?? "");
+  const [qty, setQty] = useState(1);
+  const addToCart = useAddToCart();
+  if (!product) return null;
+  const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
+  const related = data.products.filter((p) => p.id !== product.id && p.categorySlug === product.categorySlug).slice(0, 4);
+  const outOfStock = variant?.stock === 0;
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 pt-6 md:pt-10">
+      <Link to="/catalogo" className="inline-flex h-11 items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Catálogo
+      </Link>
+      <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-12">
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-card">
+          <ProductImage product={product} eager className="aspect-square h-full w-full object-cover" />
+          {product.preview && <PreviewBadge className="absolute left-3 top-3 bg-background/80" />}
+        </div>
+        <div className="flex flex-col">
+          {product.brand && <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">{product.brand}</p>}
+          <h1 className="mt-2 text-2xl font-extrabold leading-tight md:text-4xl">{product.name}</h1>
+          {(product.categoryName || product.subName) && (
+            <p className="mt-2 text-sm text-muted-foreground">{[product.categoryName, product.subName].filter(Boolean).join(" · ")}</p>
+          )}
+          <p className="mt-5 font-display text-3xl font-bold tabular-nums">{variant ? formatCordobas(variant.price) : "—"}</p>
+
+          <fieldset className="mt-6">
+            <legend className="mb-2 text-sm font-semibold">Presentación</legend>
+            <div className="flex flex-wrap gap-2">
+              {product.variants.map((v) => (
+                <label key={v.id} className={cn("inline-flex min-h-11 cursor-pointer items-center rounded-lg border px-4 text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                  v.id === variant?.id ? "border-primary bg-primary-soft text-foreground" : "border-border text-muted-foreground hover:text-foreground")}>
+                  <input type="radio" name="variant" value={v.id} checked={v.id === variant?.id} onChange={() => setVariantId(v.id)} className="sr-only" />
+                  {v.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <QuantityStepper value={qty} onChange={(n) => setQty(clampQty(n))} label="Cantidad" />
+            <button
+              type="button"
+              disabled={!variant || outOfStock}
+              onClick={() => variant && addToCart(product, variant.id, qty)}
+              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 sm:flex-none"
+            >
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              {outOfStock ? "Agotado" : "Agregar al carrito"}
+            </button>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">Envío por coordinar. Confirmamos disponibilidad al recibir tu pedido.</p>
+
+          <div className="mt-8 border-t border-border pt-6">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Descripción</h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+              {product.description || "Descripción pendiente de publicar."}
+            </p>
+          </div>
+          {product.preview && <PreviewNotice className="mt-6" />}
+        </div>
+      </div>
+
+      {related.length > 0 && (
+        <section aria-labelledby="related-title" className="mt-14">
+          <h2 id="related-title" className="mb-5 text-xl font-bold">También en {product.categoryName}</h2>
+          <ul className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
+            {related.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
