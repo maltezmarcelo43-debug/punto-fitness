@@ -51,3 +51,4 @@ use the editor.
 - Customer accounts and admin share one verified Auth provider; role checks remain separate, and sign-out cancels queries and clears private cache before leaving. Why: preserve admin authorization while avoiding stale cross-account data.
 - Customer addresses use owner-only RLS, a five-address limit and an invoker RPC for atomic default selection; checkout copies a selected address into memory only. Why: personal addresses must never be public or stored in browser storage.
 - Product cards show photos with object-contain on a `product-stage` surface. Why: owner photos must never be cropped destructively.
+- Loyalty: points are credited only by admin_close_sale (idempotent via unique ledger kind per order); redemption reserves at place_member_order and releases on admin_cancel_order; a trigger locks loyalty columns/terminal statuses outside these RPCs. Why: no double credit or double spend.

@@ -14,6 +14,10 @@ import { useResolvedCart } from "@/components/site/CartDrawer";
 import { cn } from "@/lib/utils";
 import { SavedAddressPicker } from "@/components/account/SavedAddressPicker";
 import { addressToCustomer } from "@/lib/customer-addresses";
+import { useQueryClient } from "@tanstack/react-query";
+import { useLoyalty, placeMemberOrder } from "@/lib/loyalty-query";
+import { checkoutPreview, maxRedeemable } from "@/lib/loyalty";
+import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 
 export const Route = createFileRoute("/pedido")({
   head: () => ({
@@ -40,12 +44,15 @@ function OrderPage() {
   const { hydrated, clear } = useCart();
   const cart = useResolvedCart();
   const submit = useServerFn(placeOrder);
+  const loyalty = useLoyalty();
+  const queryClient = useQueryClient();
+  const [redeem, setRedeem] = useState(0);
   // Form data lives only in memory; it is never written to browser storage.
   const [form, setForm] = useState<CustomerInput>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [serverError, setServerError] = useState("");
-  const [done, setDone] = useState<{ code: string; subtotal: number; summary: string } | null>(null);
+  const [done, setDone] = useState<{ code: string; subtotal: number; discount: number; pointsRedeemed: number; linked: boolean; carry: number; summary: string } | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
   const [manualText, setManualText] = useState("");
 
@@ -100,12 +107,16 @@ function OrderPage() {
     setStatus("sending");
     setServerError("");
     try {
-      const res = await submit({
-        data: { customer, items: cart.lines.filter((l) => l.available).map((l) => ({ variant_id: l.variantId, quantity: l.quantity })) },
-      });
+      const items = cart.lines.filter((l) => l.available).map((l) => ({ variant_id: l.variantId, quantity: l.quantity }));
+      const linked = loyalty.verified;
+      const res = linked
+        ? await placeMemberOrder(customer, items, Math.min(redeem, maxRedeemable(loyalty.data?.balance ?? 0, cart.subtotal)))
+        : await submit({ data: { customer, items } }).then((r) => (r.ok ? { ...r, discount: 0, pointsRedeemed: 0 } : r));
       if (res.ok) {
-        const summary = buildOrderSummary(cart.lines, res.subtotal, customer, res.code);
-        setDone({ code: res.code, subtotal: res.subtotal, summary });
+        const summary = buildOrderSummary(cart.lines, res.subtotal, customer, res.code, res.discount, res.pointsRedeemed);
+        setDone({ code: res.code, subtotal: res.subtotal, discount: res.discount, pointsRedeemed: res.pointsRedeemed, linked, carry: loyalty.data?.carry ?? 0, summary });
+        setRedeem(0);
+        if (loyalty.user) void queryClient.invalidateQueries({ queryKey: ["loyalty", loyalty.user.id] });
         setForm(EMPTY);
         clear();
         setStatus("idle");
@@ -129,8 +140,19 @@ function OrderPage() {
         <p className="mt-2 text-muted-foreground">Tu número de pedido es</p>
         <p className="mt-1 font-display text-2xl font-bold tracking-wider text-primary" data-testid="order-code">{done.code}</p>
         <p className="mt-4 text-sm text-muted-foreground">
-          Total de productos: <span className="font-semibold text-foreground">{formatCordobas(done.subtotal)}</span>. El envío y el pago se coordinan contigo por el medio que elegiste. Esta tienda no realiza cobros en línea.
+          Subtotal de productos: <span className="font-semibold text-foreground">{formatCordobas(done.subtotal)}</span>
+          {done.discount > 0 && <>. Descuento con {done.pointsRedeemed} puntos reservados: <span className="font-semibold text-foreground">−{formatCordobas(done.discount)}</span>. A pagar en productos: <span className="font-semibold text-foreground">{formatCordobas(done.subtotal - done.discount)}</span></>}. El envío y el pago se coordinan contigo por el medio que elegiste. Esta tienda no realiza cobros en línea.
         </p>
+        <div className="mx-auto mt-5 max-w-md rounded-xl border border-border bg-card p-4 text-left" data-testid="order-points">
+          {done.linked ? (
+            <>
+              <PointsEstimate paid={done.subtotal - done.discount} carry={done.carry} />
+              <p className="mt-2 text-xs text-muted-foreground">Pedido registrado no es venta cerrada: los puntos quedan pendientes en <Link to="/puntos" className="font-semibold text-primary hover:underline">Mis puntos</Link>{done.pointsRedeemed > 0 ? " y los puntos usados quedan reservados; si el pedido se cancela, vuelven a tu saldo" : ""}.</p>
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">Este pedido se registró como invitado y no acumula puntos automáticamente. Si tienes una cuenta verificada, pide por WhatsApp que lo vinculen indicando tu código de pedido y el correo de tu cuenta, antes de que se cierre la venta.</p>
+          )}
+        </div>
         <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
           {wa && (
             <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground">
@@ -158,6 +180,10 @@ function OrderPage() {
       </div>
     );
   }
+
+  const maxPoints = maxRedeemable(loyalty.data?.balance ?? 0, cart.subtotal);
+  const redeemNow = Math.min(redeem, maxPoints);
+  const preview = checkoutPreview(cart.subtotal, redeemNow);
 
   const field = (k: Field, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div>
@@ -220,8 +246,11 @@ function OrderPage() {
           <div className="space-y-2 border-t border-border pt-3 text-sm">
             <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-bold tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Envío</span><span>Por coordinar</span></div>
-            <div className="flex justify-between pt-1 text-base font-bold"><span>Total estimado</span><span className="tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
+            {preview.discount > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Descuento con puntos</span><span className="tabular-nums text-success">−{formatCordobas(preview.discount)}</span></div>}
+            <div className="flex justify-between pt-1 text-base font-bold"><span>Productos a pagar</span><span className="tabular-nums">{formatCordobas(preview.paid)}</span></div>
           </div>
+          <PointsPanel loyalty={loyalty} max={maxPoints} redeem={redeemNow} onRedeem={setRedeem} />
+          <PointsEstimate paid={preview.paid} carry={loyalty.data?.carry} />
 
           {blockReason && (
             <div role="note" className="flex gap-2 rounded-lg border border-primary/30 bg-primary-soft p-3 text-xs text-muted-foreground">
@@ -252,6 +281,32 @@ function ManualCopy({ text }: { text: string }) {
     <div className="mt-3 text-left">
       <label htmlFor="manual-copy" className="mb-1 block text-xs text-muted-foreground">No se pudo copiar automáticamente. Selecciona y copia el texto:</label>
       <textarea id="manual-copy" readOnly value={text} rows={8} className="w-full rounded-lg border border-border bg-background p-3 text-xs" onFocus={(e) => e.currentTarget.select()} />
+    </div>
+  );
+}
+
+function PointsPanel({ loyalty, max, redeem, onRedeem }: { loyalty: ReturnType<typeof useLoyalty>; max: number; redeem: number; onRedeem: (n: number) => void }) {
+  if (!loyalty.user) {
+    return <p className="rounded-lg border border-border p-3 text-xs text-muted-foreground"><Link to="/cuenta" className="font-semibold text-primary hover:underline">Inicia sesión</Link> antes de confirmar para acumular y usar puntos. También puedes comprar como invitado.</p>;
+  }
+  if (!loyalty.verified) return <p className="rounded-lg border border-border p-3 text-xs text-muted-foreground">Confirma tu correo para acumular y usar puntos en tus pedidos.</p>;
+  if (loyalty.isLoading) return <p className="text-xs text-muted-foreground">Cargando tus puntos…</p>;
+  if (loyalty.isError || !loyalty.data) return <p className="text-xs text-destructive">No pudimos cargar tus puntos. El pedido igual queda vinculado a tu cuenta.</p>;
+  return (
+    <div className="space-y-2 rounded-lg border border-border p-3" data-testid="redeem-panel">
+      <p className="text-xs text-muted-foreground">Disponibles: <strong className="text-foreground">{loyalty.data.balance} puntos</strong> (1 punto = C$ 5)</p>
+      {max > 0 ? (
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+          <div>
+            <label htmlFor="f-redeem" className="mb-1 block text-xs font-semibold">Puntos a usar (máx. {max})</label>
+            <input id="f-redeem" type="number" min={0} max={max} step={1} inputMode="numeric" value={redeem}
+              onChange={(e) => onRedeem(Math.max(0, Math.min(max, Math.floor(Number(e.target.value) || 0))))}
+              className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm focus:border-primary focus:outline-hidden" />
+          </div>
+          <button type="button" onClick={() => onRedeem(redeem === max ? 0 : max)} className="h-11 rounded-lg border border-border px-3 text-xs font-semibold hover:border-primary">{redeem === max ? "No usar" : "Usar máximo"}</button>
+        </div>
+      ) : <p className="text-xs text-muted-foreground">Aún no tienes puntos para canjear.</p>}
+      <p className="text-xs text-muted-foreground">Los puntos se reservan al confirmar y se descuentan definitivamente al cerrar la venta.</p>
     </div>
   );
 }

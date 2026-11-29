@@ -50,6 +50,20 @@
       "when": 1795928626777,
       "tag": "0006_brand_logo_scale",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795959355066,
+      "tag": "0007_loyalty_program",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795959376121,
+      "tag": "0008_restrict_loyalty_grants",
+      "breakpoints": true
     }
   ]
 }

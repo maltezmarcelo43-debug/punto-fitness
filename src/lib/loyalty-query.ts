@@ -1,0 +1,64 @@
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useCustomerAuth } from "./customer-auth";
+import { orderErrorMessage } from "./order-errors";
+
+export type LoyaltySummary = {
+  balance: number;
+  reserved: number;
+  carry: number;
+  lifetime_earned: number;
+  pending: { code: string; created_at: string; status: string; subtotal: number; points_discount: number; points_redeemed: number }[];
+  history: { kind: "reserve" | "release" | "redeem" | "earn"; points: number; amount: number; created_at: string; code: string }[];
+};
+
+export const loyaltyQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["loyalty", userId],
+    queryFn: async (): Promise<LoyaltySummary> => {
+      const { data, error } = await supabase.rpc("my_loyalty");
+      if (error) throw error;
+      const d = data as unknown as LoyaltySummary;
+      return {
+        ...d,
+        carry: Number(d.carry),
+        pending: d.pending.map((p) => ({ ...p, subtotal: Number(p.subtotal), points_discount: Number(p.points_discount) })),
+        history: d.history.map((h) => ({ ...h, amount: Number(h.amount) })),
+      };
+    },
+  });
+
+/** Private balance for the signed-in, verified user; null otherwise. */
+export function useLoyalty() {
+  const { user } = useCustomerAuth();
+  const verified = !!user?.email_confirmed_at;
+  const q = useQuery({ ...loyaltyQuery(user?.id ?? "none"), enabled: !!user && verified });
+  return { user, verified, ...q, data: user && verified ? q.data : undefined };
+}
+
+export type MemberOrderResult =
+  | { ok: true; code: string; subtotal: number; discount: number; pointsRedeemed: number }
+  | { ok: false; error: string };
+
+/** Signed-in checkout: links the order to the verified account and reserves points atomically. */
+export async function placeMemberOrder(
+  customer: { name: string; phone: string; email: string; municipality: string; address: string; notes: string; contactMethod: string },
+  items: { variant_id: string; quantity: number }[],
+  redeemPoints: number,
+): Promise<MemberOrderResult> {
+  const { data, error } = await supabase.rpc("place_member_order", {
+    _customer_name: customer.name,
+    _phone: customer.phone,
+    _email: (customer.email || null) as string,
+    _municipality: customer.municipality,
+    _address: customer.address,
+    _notes: (customer.notes || null) as string,
+    _contact_method: customer.contactMethod,
+    _items: items,
+    _redeem_points: redeemPoints,
+  });
+  if (error) return { ok: false, error: orderErrorMessage(error.message) ?? "No pudimos registrar el pedido. Inténtalo de nuevo." };
+  const r = data as { code?: unknown; subtotal?: unknown; points_discount?: unknown; points_redeemed?: unknown } | null;
+  if (!r || typeof r.code !== "string") return { ok: false, error: "No recibimos confirmación del pedido." };
+  return { ok: true, code: r.code, subtotal: Number(r.subtotal), discount: Number(r.points_discount ?? 0), pointsRedeemed: Number(r.points_redeemed ?? 0) };
+}

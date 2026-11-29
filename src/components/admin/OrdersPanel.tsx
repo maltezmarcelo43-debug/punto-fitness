@@ -5,7 +5,7 @@ import { CONTACT_METHOD_LABELS } from "@/lib/order-schema";
 import { Panel } from "./ui";
 import { reportError, useAdminSaved } from "./hooks";
 
-const STATUSES = ["nuevo", "contactado", "confirmado", "entregado", "cancelado"] as const;
+const STATUSES = ["nuevo", "contactado", "confirmado", "entregado"] as const;
 
 export function OrdersPanel() {
   const saved = useAdminSaved();
@@ -29,6 +29,7 @@ export function OrdersPanel() {
                   <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("es-NI")}</p>
                   <p className="mt-2 font-semibold">{o.customer_name} · {o.phone}{o.email ? ` · ${o.email}` : ""}</p>
                   <p className="text-muted-foreground">{o.municipality} — {o.address}</p>
+                  <p className="text-muted-foreground">Cuenta: {o.user_id ? "vinculada" : "invitado"}{o.points_redeemed ? ` · ${o.points_redeemed} pts usados (−${formatCordobas(Number(o.points_discount))})` : ""}{o.closed_at ? ` · venta cerrada, ${o.points_earned ?? 0} pts acreditados` : ""}</p>
                   <p className="text-muted-foreground">Contacto: {CONTACT_METHOD_LABELS[o.contact_method as keyof typeof CONTACT_METHOD_LABELS] ?? o.contact_method}</p>
                   {o.notes && <p className="text-muted-foreground">Notas: {o.notes}</p>}
                 </div>
@@ -39,8 +40,28 @@ export function OrdersPanel() {
                       const { error } = await supabase.from("orders").update({ status: e.target.value }).eq("id", o.id);
                       if (!reportError(error)) saved([["admin", "orders"]], "Estado actualizado");
                     }}>
-                    {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                    {(o.closed_at || o.cancelled_at ? [o.status] : STATUSES).map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
+                  {!o.closed_at && !o.cancelled_at && (
+                    <div className="mt-2 flex flex-col gap-2">
+                      <button type="button" className="h-10 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground" onClick={async () => {
+                        if (!window.confirm(`¿Verificaste el pago de ${o.code}? Cerrar la venta acredita los puntos y no se puede deshacer.`)) return;
+                        const { error } = await supabase.rpc("admin_close_sale", { _order_id: o.id });
+                        if (!reportError(error)) saved([["admin", "orders"]], "Venta cerrada");
+                      }}>Cerrar venta y acreditar puntos</button>
+                      <button type="button" className="h-10 rounded-lg border border-border px-3 text-xs font-semibold" onClick={async () => {
+                        if (!window.confirm(`¿Cancelar ${o.code}? Los puntos reservados vuelven al cliente.`)) return;
+                        const { error } = await supabase.rpc("admin_cancel_order", { _order_id: o.id });
+                        if (!reportError(error)) saved([["admin", "orders"]], "Pedido cancelado");
+                      }}>Cancelar pedido</button>
+                      {!o.user_id && <button type="button" className="h-10 rounded-lg border border-border px-3 text-xs font-semibold" onClick={async () => {
+                        const email = window.prompt("Correo de la cuenta verificada (tras confirmar identidad por WhatsApp):");
+                        if (!email) return;
+                        const { error } = await supabase.rpc("admin_link_order_account", { _order_id: o.id, _email: email });
+                        if (!reportError(error)) saved([["admin", "orders"]], "Pedido vinculado");
+                      }}>Vincular a cuenta</button>}
+                    </div>
+                  )}
                 </div>
               </div>
               <ul className="mt-3 space-y-1 border-t border-border pt-3 text-sm">

@@ -2,11 +2,13 @@ import type { ResolvedLine } from "./cart-logic";
 import { formatCordobas } from "./format";
 import { CONTACT_METHOD_LABELS, type CustomerInput } from "./order-schema";
 
-export function buildOrderSummary(lines: ResolvedLine[], subtotal: number, customer?: CustomerInput, code?: string): string {
+export function buildOrderSummary(lines: ResolvedLine[], subtotal: number, customer?: CustomerInput, code?: string, discount = 0, pointsRedeemed = 0): string {
   const rows = lines
     .filter((l) => l.available)
     .map((l) => `- ${l.quantity} × ${l.name} (${l.variantLabel}) — ${formatCordobas(l.lineTotal)}`);
-  const out = [code ? `Pedido Punto Fitness ${code}` : "Pedido Punto Fitness (sin registrar)", "", ...rows, "", `Subtotal: ${formatCordobas(subtotal)}`, "Envío: por coordinar"];
+  const out = [code ? `Pedido Punto Fitness ${code}` : "Pedido Punto Fitness (sin registrar)", "", ...rows, "", `Subtotal: ${formatCordobas(subtotal)}`];
+  if (discount > 0) out.push(`Descuento con ${pointsRedeemed} puntos (reservados): -${formatCordobas(discount)}`, `Productos a pagar: ${formatCordobas(subtotal - discount)}`);
+  out.push("Envío: por coordinar");
   if (customer) {
     out.push("", `Nombre: ${customer.name}`, `Teléfono: ${customer.phone}`);
     if (customer.email) out.push(`Correo: ${customer.email}`);

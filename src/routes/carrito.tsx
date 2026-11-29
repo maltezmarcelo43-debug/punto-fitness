@@ -5,6 +5,8 @@ import { useCart } from "@/lib/cart";
 import { formatCordobas } from "@/lib/format";
 import { useResolvedCart } from "@/components/site/CartDrawer";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
+import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
+import { useLoyalty } from "@/lib/loyalty-query";
 
 export const Route = createFileRoute("/carrito")({
   head: () => ({
@@ -25,6 +27,7 @@ export const Route = createFileRoute("/carrito")({
 function CartPage() {
   const { setQty, remove, hydrated } = useCart();
   const cart = useResolvedCart();
+  const loyalty = useLoyalty();
 
   return (
     <div className="mx-auto max-w-5xl px-4 pt-8 md:pt-12">
@@ -63,7 +66,8 @@ function CartPage() {
             <h2 className="font-display text-lg font-bold">Resumen</h2>
             <div className="flex justify-between text-sm"><span className="text-muted-foreground">Artículos</span><span className="tabular-nums">{cart.count}</span></div>
             <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><span>Subtotal de productos</span><span className="tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
-            <p className="text-xs text-muted-foreground">Los precios se verifican al registrar el pedido.</p>
+            <PointsEstimate paid={cart.subtotal} carry={loyalty.data?.carry} />
+            <p className="text-xs text-muted-foreground">Los precios se verifican al registrar el pedido. Puedes usar tus puntos al revisar el pedido.</p>
             <Link to="/pedido" className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90">Revisar pedido</Link>
             <Link to="/catalogo" className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-border text-sm font-semibold hover:border-primary">Seguir comprando</Link>
           </aside>

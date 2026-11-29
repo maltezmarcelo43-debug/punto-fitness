@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { loadStorefront, publicClient } from "./storefront.server";
 import { orderInputSchema } from "./order-schema";
+import { ORDER_ERRORS as ERRORS } from "./order-errors";
 
 export const getStorefront = createServerFn({ method: "GET" }).handler(async () => loadStorefront());
 
@@ -8,16 +9,7 @@ export type PlaceOrderResult =
   | { ok: true; code: string; subtotal: number }
   | { ok: false; error: string };
 
-const ERRORS: Record<string, string> = {
-  ITEM_UNAVAILABLE: "Uno o más productos ya no están disponibles. Revisa tu carrito.",
-  OUT_OF_STOCK: "No hay suficiente inventario para una de las cantidades solicitadas.",
-  INVALID_QUANTITY: "Revisa las cantidades del carrito (de 1 a 20).",
-  INVALID_CUSTOMER: "Revisa los datos del formulario.",
-  INVALID_ITEMS: "El carrito está vacío o tiene demasiados productos.",
-  DUPLICATE_ITEMS: "El carrito tiene productos repetidos. Revisa tu carrito.",
-  RATE_LIMIT_PHONE: "Ya registramos varios pedidos con este teléfono en la última hora. Espera un poco o contáctanos.",
-  RATE_LIMIT_GLOBAL: "Estamos recibiendo muchos pedidos. Inténtalo de nuevo en unos minutos.",
-};
+
 
 export const placeOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => orderInputSchema.parse(d))

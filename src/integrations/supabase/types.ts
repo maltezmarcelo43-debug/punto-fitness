@@ -145,6 +145,77 @@ export type Database = {
         }
         Relationships: []
       }
+      loyalty_accounts: {
+        Row: {
+          balance: number
+          carry: number
+          lifetime_earned: number
+          reserved: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          carry?: number
+          lifetime_earned?: number
+          reserved?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          carry?: number
+          lifetime_earned?: number
+          reserved?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      loyalty_ledger: {
+        Row: {
+          actor: string | null
+          amount: number
+          carry_after: number | null
+          created_at: string
+          id: string
+          kind: string
+          order_id: string
+          points: number
+          user_id: string
+        }
+        Insert: {
+          actor?: string | null
+          amount?: number
+          carry_after?: number | null
+          created_at?: string
+          id?: string
+          kind: string
+          order_id: string
+          points: number
+          user_id: string
+        }
+        Update: {
+          actor?: string | null
+          amount?: number
+          carry_after?: number | null
+          created_at?: string
+          id?: string
+          kind?: string
+          order_id?: string
+          points?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loyalty_ledger_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           id: string
@@ -196,6 +267,9 @@ export type Database = {
       orders: {
         Row: {
           address: string
+          cancelled_at: string | null
+          closed_at: string | null
+          closed_by: string | null
           code: string
           contact_method: string
           created_at: string
@@ -203,15 +277,24 @@ export type Database = {
           dedupe_hash: string | null
           email: string | null
           id: string
+          linked_at: string | null
+          linked_by: string | null
           municipality: string
           notes: string | null
           phone: string
+          points_discount: number
+          points_earned: number | null
+          points_redeemed: number
           shipping_note: string
           status: string
           subtotal: number
+          user_id: string | null
         }
         Insert: {
           address: string
+          cancelled_at?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
           code: string
           contact_method: string
           created_at?: string
@@ -219,15 +302,24 @@ export type Database = {
           dedupe_hash?: string | null
           email?: string | null
           id?: string
+          linked_at?: string | null
+          linked_by?: string | null
           municipality: string
           notes?: string | null
           phone: string
+          points_discount?: number
+          points_earned?: number | null
+          points_redeemed?: number
           shipping_note?: string
           status?: string
           subtotal: number
+          user_id?: string | null
         }
         Update: {
           address?: string
+          cancelled_at?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
           code?: string
           contact_method?: string
           created_at?: string
@@ -235,12 +327,18 @@ export type Database = {
           dedupe_hash?: string | null
           email?: string | null
           id?: string
+          linked_at?: string | null
+          linked_by?: string | null
           municipality?: string
           notes?: string | null
           phone?: string
+          points_discount?: number
+          points_earned?: number | null
+          points_redeemed?: number
           shipping_note?: string
           status?: string
           subtotal?: number
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -396,7 +494,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _place_order_core: {
+        Args: {
+          _address: string
+          _contact_method: string
+          _customer_name: string
+          _email: string
+          _items: Json
+          _municipality: string
+          _notes: string
+          _phone: string
+          _user_id: string
+        }
+        Returns: Json
+      }
+      admin_cancel_order: { Args: { _order_id: string }; Returns: Json }
+      admin_close_sale: { Args: { _order_id: string }; Returns: Json }
       admin_exists: { Args: never; Returns: boolean }
+      admin_link_order_account: {
+        Args: { _email: string; _order_id: string }
+        Returns: Json
+      }
       can_claim_admin: { Args: never; Returns: boolean }
       claim_first_admin: { Args: never; Returns: boolean }
       has_role: {
@@ -405,6 +523,21 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      my_loyalty: { Args: never; Returns: Json }
+      place_member_order: {
+        Args: {
+          _address: string
+          _contact_method: string
+          _customer_name: string
+          _email: string
+          _items: Json
+          _municipality: string
+          _notes: string
+          _phone: string
+          _redeem_points: number
+        }
+        Returns: Json
       }
       place_order: {
         Args: {

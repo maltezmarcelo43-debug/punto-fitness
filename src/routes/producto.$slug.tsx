@@ -7,6 +7,7 @@ import { formatCordobas } from "@/lib/format";
 import { clampQty } from "@/lib/cart-logic";
 import { ProductCard, ProductImage, useAddToCart } from "@/components/site/ProductCard";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
+import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 import { cn } from "@/lib/utils";
 import { Button } from '@/components/ui/button';
 
@@ -108,6 +109,7 @@ function ProductPage() {
               {outOfStock ? "Agotado" : "Agregar al carrito"}
             </button>
           </div>
+          {variant && <PointsEstimate className="mt-4" paid={variant.price * qty} />}
           <p className="mt-3 text-xs text-muted-foreground">Envío por coordinar. Confirmamos disponibilidad al recibir tu pedido.</p>
 
           <div className="mt-8 border-t border-border pt-6">

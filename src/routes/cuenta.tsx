@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, MapPin, MessageCircle, CircleUser } from "lucide-react";
+import { Award, ArrowRight, MapPin, MessageCircle, CircleUser } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { storefrontQuery } from "@/lib/queries";
 import { channelHref, CHANNEL_LABELS } from "@/lib/channels";
@@ -64,6 +64,11 @@ function AccountPage() {
                 <ArrowRight />
               </Link>
             </Button>
+          </section>
+          <section className="py-6">
+            <h2 className="flex items-center gap-2 text-lg font-bold"><Award className="h-5 w-5 text-primary" aria-hidden="true" />Mis puntos</h2>
+            <p className="mt-3 text-sm text-muted-foreground">Saldo, pedidos pendientes y recompensas.</p>
+            <Button asChild variant="outline" className="mt-4"><Link to="/puntos">Ver mis puntos <ArrowRight /></Link></Button>
           </section>
           <section className="py-6">
             <h2 className="flex items-center gap-2 text-lg font-bold">
