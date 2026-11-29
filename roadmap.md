@@ -1,3 +1,8 @@
+# Banda de marcas
+- [x] Persistir tamaño 80–220% por marca y añadir ajuste con vista previa fiel; guardado y conservación de referencias cubiertos por pruebas.
+- [x] ON 220%, Dragon 180%, USN 220%, Metabolic/EC 100%; 40 logos cargados, pausa/bucle y movimiento reducido verificados a 360px/1440px; 92 pruebas y compilación/tipos automáticos correctos, sin publicar.
+- [ ] Guardado real desde una sesión administradora: bloqueado porque no hay cuenta disponible para la sesión del solicitante; control real probado aislado con Playwright y guardado cubierto con mocks, sin crear usuarios ni modificar roles.
+
 # Cuenta y direcciones
 - [x] Barra móvil exactamente Inicio / Explorar / Cuenta; retirar favoritos sin borrar almacenamiento existente.
 - [x] Cuenta invitada y autenticada, registro y recuperación; direcciones privadas con límite y predeterminada; selección en pedido.

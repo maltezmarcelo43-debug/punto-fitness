@@ -43,6 +43,13 @@
       "when": 1795927043396,
       "tag": "0005_restrict_customer_address_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795928626777,
+      "tag": "0006_brand_logo_scale",
+      "breakpoints": true
     }
   ]
 }

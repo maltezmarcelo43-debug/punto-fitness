@@ -32,6 +32,14 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 describe("published-only storefront", () => {
+  it('propagates persisted per-brand logo scale with safe defaults', async () => {
+    database.rows['brands'] = [
+      { id: 'on', name: 'Optimum Nutrition', logo_url: '/on.webp', logo_scale: 220 },
+      { id: 'dragon', name: 'Dragon Pharma', logo_url: '/dragon.webp', logo_scale: 140 },
+      { id: 'default', name: 'Owner brand', logo_url: null },
+    ];
+    expect((await loadStorefront()).brands.map(brand => brand.logoScale)).toEqual([220, 140, 100]);
+  });
   it("returns zero products and no prototype categories when the catalog is empty", async () => {
     const result = await loadStorefront();
     expect(result.products).toEqual([]);

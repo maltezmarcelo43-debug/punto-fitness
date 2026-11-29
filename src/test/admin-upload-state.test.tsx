@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // Retain the callback that existed when upload started, just like MediaUpload's
 // asynchronous operation, and complete it after other form fields have changed.
 const pending = vi.hoisted(() => new Map<string, (value: string) => void>());
-vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: '/test-logo.webp' } }) }) } } }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: [], isPending: false, error: null }) }));
 vi.mock('@/components/admin/hooks', () => ({ useAdminDirty: () => {}, useAdminSaved: () => vi.fn(), reportError: vi.fn() }));
 vi.mock('@/components/admin/CategoriesPanel', () => ({ useAdminCategories: () => ({ data: [] }) }));
@@ -63,9 +63,11 @@ describe('async admin photo updates', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start Logo de la marca' }));
     fireEvent.change(screen.getByLabelText('Nombre de la marca'), { target: { value: 'Marca editada durante la subida' } });
     fireEvent.change(screen.getByLabelText('Descripción'), { target: { value: 'Descripción aprobada' } });
+    fireEvent.change(screen.getByLabelText('Tamaño del logo en la banda'), { target: { value: '180' } });
     complete('Logo de la marca', 'brand-photo');
     expect(screen.getByLabelText('Nombre de la marca')).toHaveValue('Marca editada durante la subida');
     expect(screen.getByLabelText('Descripción')).toHaveValue('Descripción aprobada');
+    expect(screen.getByLabelText('Tamaño del logo en la banda')).toHaveValue('180');
     expect(screen.getByLabelText('Logo de la marca reference')).toHaveValue('brand-photo');
   });
 

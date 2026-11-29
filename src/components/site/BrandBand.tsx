@@ -3,27 +3,28 @@ import { Pause, Play } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import type { Brand } from "@/lib/types";
+import { BrandLogo } from './BrandLogo';
 
 export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durationSeconds: number }) {
   const [paused, setPaused] = useState(false);
+  const [loaded, setLoaded] = useState<Record<string, boolean>>({});
   if (brands.length === 0) return null;
   const base = brands;
+  const ready = base.every(brand => !brand.logo || loaded[brand.logo]);
   // Repeat so one group is wider than the viewport, then duplicate it for a seamless loop.
-  const group = Array.from({ length: Math.max(1, Math.ceil(8 / base.length)) }, () => base).flat();
+  const group = Array.from({ length: Math.max(1, Math.ceil(16 / base.length)) }, () => base).flat();
 
   const renderGroup = (hidden: boolean) => (
     <ul className="flex shrink-0 items-center gap-3 pr-3" aria-hidden={hidden || undefined}>
       {group.map((b, i) => (
         <li
           key={`${b.id}-${i}`}
-          className="flex h-14 min-w-40 items-center justify-center rounded-lg border border-border bg-card text-sm font-semibold text-muted-foreground"
+          aria-hidden={hidden || i >= base.length || undefined}
+          className="pf-brand-card"
         >
-          <Link to="/marcas" hash={`marca-${b.id}`} tabIndex={hidden || i >= base.length ? -1 : 0} className="flex h-full w-full items-center justify-center px-5 focus-visible:outline-2 focus-visible:outline-ring" aria-label={b.name}>
-          {b.logo ? (
-            <img src={b.logo} alt={hidden ? "" : b.name} className="max-h-8 w-auto max-w-32 object-contain" loading="lazy" />
-          ) : (
-            <span className="font-display tracking-wide">{b.name}</span>
-          )}
+          <Link to="/marcas" hash={`marca-${b.id}`} tabIndex={hidden || i >= base.length ? -1 : 0} className="flex h-full w-full items-center justify-center focus-visible:outline-2 focus-visible:outline-ring" aria-label={b.name}>
+          <BrandLogo src={b.logo} name={b.name} scale={b.logoScale ?? 100} hidden={hidden || i >= base.length}
+            onReady={() => { if (b.logo) setLoaded(current => current[b.logo ?? ''] ? current : { ...current, [b.logo ?? '']: true }); }}/>
           </Link>
         </li>
       ))}
@@ -52,6 +53,7 @@ export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durati
       <div
         className="pf-marquee relative overflow-hidden motion-reduce:overflow-x-auto"
         data-paused={paused}
+        data-ready={ready}
         style={{ ["--pf-marquee-duration" as string]: `${durationSeconds}s` }}
       >
         <div className="pf-marquee-track flex w-max">

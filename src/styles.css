@@ -42,9 +42,12 @@
   --color-nav-surface: var(--nav-surface);
   --color-nav-inactive: var(--nav-inactive);
   --color-product-stage: var(--product-stage);
+  --color-brand-ink: var(--brand-ink);
 }
 
 :root {
+  --brand-stage: oklch(0.985 0 0);
+  --brand-ink: oklch(0.2 0.012 285);
   --radius: 0.75rem;
   --background: oklch(0.166 0.008 285.5);
   --foreground: oklch(0.985 0 0);
@@ -194,6 +197,9 @@ html[data-theme="light"] .pf-theme-moon { opacity: 1; transform: none; }
 }
 
 /* Brand band: two identical groups move by -50% */
+.pf-brand-card { display: flex; flex: 0 0 160px; width: 160px; height: 64px; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 8px; background: var(--brand-stage); }
+.pf-brand-stage { position: relative; display: flex; width: 160px; height: 64px; flex-shrink: 0; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px; }
+.pf-brand-logo { position: absolute; max-width: none; object-fit: contain; }
 @keyframes pf-marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -201,6 +207,7 @@ html[data-theme="light"] .pf-theme-moon { opacity: 1; transform: none; }
 .pf-marquee-track { animation: pf-marquee var(--pf-marquee-duration, 30s) linear infinite; }
 .pf-marquee:hover .pf-marquee-track,
 .pf-marquee:focus-within .pf-marquee-track,
+.pf-marquee[data-ready="false"] .pf-marquee-track,
 .pf-marquee[data-paused="true"] .pf-marquee-track { animation-play-state: paused; }
 
 @keyframes pf-reveal {

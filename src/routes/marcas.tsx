@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Tags } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from '@/components/site/BrandLogo';
 
 export const Route = createFileRoute("/marcas")({
   head: () => ({
@@ -38,7 +39,7 @@ function BrandsPage() {
             const count = data.products.filter((p) => !p.preview && p.brand === brand.name).length;
             return (
               <li key={brand.id} id={`marca-${brand.id}`} className="grid scroll-mt-24 gap-5 py-8 sm:grid-cols-[160px_1fr]">
-                {brand.logo ? <img src={brand.logo} alt={brand.name} loading="lazy" className="h-24 w-40 object-contain" /> : <Tags aria-hidden="true" className="h-10 w-10 text-muted-foreground" />}
+                {brand.logo ? <div className="pf-brand-card"><BrandLogo src={brand.logo} name={brand.name} scale={brand.logoScale ?? 100}/></div> : <Tags aria-hidden="true" className="h-10 w-10 text-muted-foreground" />}
                 <div className="min-w-0">
                   <h2 className="break-words font-display text-xl font-bold">{brand.name}</h2>
                   {brand.description && <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground">{brand.description}</p>}
