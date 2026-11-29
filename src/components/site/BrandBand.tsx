@@ -1,14 +1,19 @@
 import { useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type { Brand } from "@/lib/types";
-import { PreviewBadge } from "./PreviewNotice";
-
-const PLACEHOLDERS = Array.from({ length: 6 }, (_, i) => ({ id: `ph-${i}`, name: "Marca por confirmar", logo: null }));
 
 export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durationSeconds: number }) {
   const [paused, setPaused] = useState(false);
-  const isPlaceholder = brands.length === 0;
-  const base = isPlaceholder ? PLACEHOLDERS : brands;
+  if (brands.length === 0) {
+    return (
+      <section aria-label="Marcas" className="border-y border-border bg-background py-4">
+        <p className="mx-auto max-w-7xl px-4 text-center text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+          Próximamente: nuestras marcas
+        </p>
+      </section>
+    );
+  }
+  const base = brands;
   // Repeat so one group is wider than the viewport, then duplicate it for a seamless loop.
   const group = Array.from({ length: Math.max(1, Math.ceil(8 / base.length)) }, () => base).flat();
 
@@ -36,7 +41,6 @@ export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durati
           <h2 id="brands-title" className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
             Marcas
           </h2>
-          {isPlaceholder && <PreviewBadge />}
         </div>
         <button
           type="button"

@@ -32,7 +32,7 @@ function Home() {
     <>
       <section className="mx-auto max-w-7xl px-4 pb-10 pt-10 md:pb-14 md:pt-16">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Suplementos · Nicaragua</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Suplementos en Nicaragua</p>
           <h1 className="mt-3 text-3xl font-extrabold leading-tight md:text-5xl">
             Lo que necesitas para entrenar, en un solo punto.
           </h1>
