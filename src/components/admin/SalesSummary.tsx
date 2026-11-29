@@ -10,16 +10,15 @@ export function SalesSummary() {
   const query = useQuery({
     queryKey: ["admin", "summary", "sales"],
     queryFn: async () => {
-      const [closed, pending] = await Promise.all([
-        supabase
-          .from("orders")
-          .select("closed_at,cancelled_at,subtotal,points_discount,phone,customer_name,order_items(product_name,variant_label,quantity,line_total)")
-          .not("closed_at", "is", null)
-          .is("cancelled_at", null)
-          .order("closed_at", { ascending: false })
-          .limit(LIMIT),
+      const base = "closed_at,cancelled_at,subtotal,points_discount,phone,customer_name,order_items(product_name,variant_label,quantity,line_total)";
+      const fetchClosed = (cols: string) =>
+        supabase.from("orders").select(cols).not("closed_at", "is", null).is("cancelled_at", null).order("closed_at", { ascending: false }).limit(LIMIT);
+      const [withDiscounts, pending] = await Promise.all([
+        fetchClosed(`${base},code_discount,bundle_discount`),
         supabase.from("orders").select("id", { count: "exact", head: true }).is("closed_at", null).is("cancelled_at", null),
       ]);
+      // Before the discount migrations exist those columns are missing: fall back to the basic query.
+      const closed = withDiscounts.error ? await fetchClosed(base) : withDiscounts;
       if (closed.error) throw closed.error;
       if (pending.error) throw pending.error;
       return { orders: (closed.data ?? []) as unknown as SaleOrder[], pending: pending.count ?? 0 };
@@ -37,7 +36,7 @@ export function SalesSummary() {
     <section className="border-t border-border pt-6" aria-labelledby="sales-title">
       <h3 id="sales-title" className="font-display text-lg font-bold">Ventas del mes</h3>
       <p className="mt-1 text-xs text-muted-foreground">
-        Solo cuentan los pedidos cerrados como venta y no cancelados. Los puntos canjeados se restan.
+        Solo cuentan los pedidos cerrados como venta y no cancelados. Los puntos, códigos y combos se restan.
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Metric label="Vendido este mes" value={formatCordobas(summary.monthRevenue)} hint={change === null ? "Sin mes anterior para comparar" : `${change >= 0 ? "+" : ""}${change}% vs. mes anterior`} />
