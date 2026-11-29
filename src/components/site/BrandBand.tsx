@@ -6,15 +6,7 @@ import type { Brand } from "@/lib/types";
 
 export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durationSeconds: number }) {
   const [paused, setPaused] = useState(false);
-  if (brands.length === 0) {
-    return (
-      <section aria-label="Marcas" className="border-y border-border bg-background py-4">
-        <Link to="/marcas" className="mx-auto block max-w-7xl px-4 text-center text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring">
-          Próximamente: nuestras marcas
-        </Link>
-      </section>
-    );
-  }
+  if (brands.length === 0) return null;
   const base = brands;
   // Repeat so one group is wider than the viewport, then duplicate it for a seamless loop.
   const group = Array.from({ length: Math.max(1, Math.ceil(8 / base.length)) }, () => base).flat();

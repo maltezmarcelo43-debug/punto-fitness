@@ -1,7 +1,7 @@
 export const MOBILE_DESTINATIONS = [
   { to: "/", label: "Inicio" },
   { to: "/catalogo", label: "Buscar" },
-  { to: "/recomendaciones", label: "Recomendaciones" },
+  { to: "/favoritos", label: "Favoritos" },
   { to: "/contacto", label: "Contacto" },
   { to: "/carrito", label: "Carrito" },
 ] as const;

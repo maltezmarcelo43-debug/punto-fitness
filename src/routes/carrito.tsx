@@ -5,7 +5,6 @@ import { useCart } from "@/lib/cart";
 import { formatCordobas } from "@/lib/format";
 import { useResolvedCart } from "@/components/site/CartDrawer";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
-import { PreviewBadge } from "@/components/site/PreviewNotice";
 
 export const Route = createFileRoute("/carrito")({
   head: () => ({
@@ -47,17 +46,15 @@ function CartPage() {
                   {l.image && <img src={l.image} alt="" className="h-full w-full object-cover" loading="lazy" />}
                 </Link>
                 <div className="min-w-0">
-                  <Link to="/producto/$slug" params={{ slug: l.productSlug }} className="line-clamp-2 text-sm font-semibold hover:text-primary">{l.name}</Link>
-                  <p className="truncate text-xs text-muted-foreground">{l.variantLabel} · {formatCordobas(l.unitPrice)} c/u</p>
-                  {l.preview && <PreviewBadge className="mt-1" />}
-                  {!l.available && <p className="mt-1 text-xs text-destructive">Ya no está disponible; quítalo para continuar.</p>}
-                  <div className="mt-3"><QuantityStepper size="sm" value={l.quantity} onChange={(n) => setQty(l.variantId, n)} label={`Cantidad de ${l.name}`} /></div>
+                  {l.available ? <Link to="/producto/$slug" params={{ slug: l.productSlug }} className="line-clamp-2 text-sm font-semibold hover:text-primary">{l.name}</Link> : <p className="text-sm font-semibold">{l.name}</p>}
+                  {l.available && <p className="truncate text-xs text-muted-foreground">{l.variantLabel} · {formatCordobas(l.unitPrice)} c/u</p>}
+                  {l.available && <div className="mt-3"><QuantityStepper size="sm" value={l.quantity} onChange={(n) => setQty(l.variantId, n)} label={`Cantidad de ${l.name}`} /></div>}
                 </div>
                 <div className="flex flex-col items-end justify-between">
                   <button type="button" onClick={() => remove(l.variantId)} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:text-destructive" aria-label={`Quitar ${l.name}`}>
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <span className="text-sm font-bold tabular-nums">{formatCordobas(l.lineTotal)}</span>
+                  {l.available && <span className="text-sm font-bold tabular-nums">{formatCordobas(l.lineTotal)}</span>}
                 </div>
               </li>
             ))}

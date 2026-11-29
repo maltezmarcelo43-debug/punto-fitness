@@ -7,7 +7,6 @@ import { formatCordobas } from "@/lib/format";
 import { clampQty } from "@/lib/cart-logic";
 import { FavoriteButton, ProductCard, ProductImage, useAddToCart } from "@/components/site/ProductCard";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
-import { PreviewBadge, PreviewNotice } from "@/components/site/PreviewNotice";
 import { cn } from "@/lib/utils";
 import { Button } from '@/components/ui/button';
 
@@ -19,7 +18,7 @@ export const Route = createFileRoute("/producto/$slug")({
     return { name: product.name, brand: product.brand, image: product.image };
   },
   head: ({ loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Producto · Punto Fitness" }, { name: "robots", content: "noindex" }] };
+    if (!loaderData) return { meta: [{ title: "Producto no disponible · Punto Fitness" }, { name: "description", content: "Este producto no está publicado en Punto Fitness." }, { property: "og:title", content: "Producto no disponible · Punto Fitness" }, { property: "og:description", content: "Consulta los productos publicados en el catálogo de Punto Fitness." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] };
     const title = `${loaderData.name} · Punto Fitness`;
     const desc = `${loaderData.name}${loaderData.brand ? ` de ${loaderData.brand}` : ""}. Agrégalo a tu pedido en Punto Fitness.`;
     const meta = [
@@ -73,7 +72,6 @@ function ProductPage() {
         <div>
         <div className="relative overflow-hidden rounded-3xl border border-border bg-product-stage">
           <ProductImage product={{...product,image:photo ?? product.image}} eager className="aspect-square w-full object-contain p-6" />
-          {product.preview && <PreviewBadge className="absolute left-3 top-3 bg-background/80" />}
           <FavoriteButton product={product} className="absolute right-3 top-3" />
         </div>
         {(product.gallery?.length ?? 0)>0 && <div className="mt-3 flex flex-wrap gap-2" aria-label="Fotos del producto">{[product.image,...(product.gallery??[])].filter((v):v is string=>!!v).map((url,i)=><Button key={url} variant="outline" className="h-16 w-16 p-1" aria-label={`Ver foto ${i+1}`} aria-pressed={(photo??product.image)===url} onClick={()=>setPhoto(url)}><img src={url} alt="" className="h-full w-full object-contain"/></Button>)}</div>}
@@ -119,7 +117,6 @@ function ProductPage() {
               {product.description || "Descripción pendiente de publicar."}
             </p>
           </div>
-          {product.preview && <PreviewNotice className="mt-6" />}
         </div>
       </div>
 

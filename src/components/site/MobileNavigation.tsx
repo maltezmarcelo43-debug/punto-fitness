@@ -1,10 +1,10 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, Search, Sparkles, MessageCircle, ShoppingBag } from "lucide-react";
+import { Home, Search, Heart, MessageCircle, ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { MOBILE_DESTINATIONS, mobileActiveIndex } from "@/lib/mobile-navigation";
 import { useResolvedCart } from "./CartDrawer";
 
-const icons = [Home, Search, Sparkles, MessageCircle, ShoppingBag] as const;
+const icons = [Home, Search, Heart, MessageCircle, ShoppingBag] as const;
 
 export function MobileNavigation() {
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -37,7 +37,7 @@ export function MobileNavigation() {
           >
             <Icon className="pf-mobile-icon" strokeWidth={1.7} aria-hidden="true" />
             {cartCount > 0 && <span className="pf-mobile-count" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>}
-            {selected && <span className="pf-mobile-label" aria-hidden="true">{index === 2 ? "Para ti" : destination.label}</span>}
+            {selected && <span className="pf-mobile-label" aria-hidden="true">{destination.label}</span>}
           </Link>
         );
       })}

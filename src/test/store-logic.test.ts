@@ -36,7 +36,7 @@ describe("cart", () => {
   it("totals use current catalog prices and skip vanished items", () => {
     const p0 = PREVIEW_PRODUCTS[0]!;
     const items = [line({ unitPrice: 1, quantity: 2 }), line({ variantId: "gone", quantity: 4 })];
-    const r = resolveCart(items, PREVIEW_PRODUCTS);
+    const r = resolveCart(items, PREVIEW_PRODUCTS.map(p => ({ ...p, preview: false })));
     expect(r.subtotal).toBe(p0.variants[0]!.price * 2);
     expect(r.count).toBe(2);
     expect(r.hasUnavailable).toBe(true);

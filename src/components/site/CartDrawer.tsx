@@ -7,7 +7,6 @@ import { resolveCart } from "@/lib/cart-logic";
 import { formatCordobas } from "@/lib/format";
 import { storefrontQuery } from "@/lib/queries";
 import { QuantityStepper } from "./QuantityStepper";
-import { PreviewBadge } from "./PreviewNotice";
 
 export function useResolvedCart() {
   const { items } = useCart();
@@ -44,12 +43,10 @@ export function CartDrawer() {
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-semibold">{l.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{l.variantLabel}</p>
-                    {l.preview && <PreviewBadge className="mt-1" />}
-                    {!l.available && <p className="mt-1 text-xs text-destructive">Ya no está disponible</p>}
-                    <div className="mt-2 flex items-center justify-between gap-2">
+                    {l.available && <div className="mt-2 flex items-center justify-between gap-2">
                       <QuantityStepper size="sm" value={l.quantity} onChange={(n) => setQty(l.variantId, n)} label={`Cantidad de ${l.name}`} />
                       <span className="text-sm font-bold tabular-nums">{formatCordobas(l.lineTotal)}</span>
-                    </div>
+                    </div>}
                   </div>
                   <button type="button" onClick={() => remove(l.variantId)} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-destructive" aria-label={`Quitar ${l.name}`}>
                     <Trash2 className="h-4 w-4" aria-hidden="true" />

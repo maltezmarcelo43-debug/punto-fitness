@@ -12,7 +12,6 @@ const NAV = [
   { to: "/", label: "Inicio" },
   { to: "/catalogo", label: "Catálogo" },
   { to: "/marcas", label: "Marcas" },
-  { to: "/recomendaciones", label: "Recomendaciones" },
   { to: "/contacto", label: "Contacto y ayuda" },
 ] as const;
 
@@ -89,7 +88,7 @@ export function Header() {
         <ThemeToggle className="ml-auto md:ml-0" />
         <Link
           to="/favoritos"
-          className="relative inline-flex h-11 w-11 items-center justify-center rounded-full text-foreground transition-colors hover:text-primary"
+          className="relative hidden h-11 w-11 items-center justify-center rounded-full text-foreground transition-colors hover:text-primary md:inline-flex"
           aria-label={`Favoritos, ${favorites.items.length} guardados`}
           activeProps={{ "aria-current": "page", className: "text-primary" }}
         >

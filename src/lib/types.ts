@@ -37,7 +37,7 @@ export type ChannelKey = "whatsapp" | "instagram" | "facebook" | "tiktok" | "ema
 export type Channel = { key: ChannelKey; value: string; enabled: boolean };
 
 export type Storefront = {
-  /** live = published products from the database; preview = design demo content */
+  /** Public storefronts always use published database products, including empty results. */
   source: "live" | "preview";
   backendOk: boolean;
   products: Product[];

@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import type { Product } from "@/lib/types";
 import { formatCordobas, minPrice } from "@/lib/format";
 import { useCart } from "@/lib/cart";
-import { PreviewBadge } from "./PreviewNotice";
 
 export function ProductImage({ product, className, eager }: { product: Product; className?: string; eager?: boolean | undefined }) {
   if (!product.image) {
@@ -78,7 +77,6 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
           {/* object-contain keeps the whole photo: no destructive crop of packaged products. */}
           <ProductImage product={product} eager={eager} className="pf-card-img h-full w-full object-contain p-2 sm:p-3" />
         </Link>
-        {product.preview && <PreviewBadge className="absolute left-2 top-2 bg-background/80" />}
         <FavoriteButton product={product} className="absolute right-1.5 top-1.5" />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">

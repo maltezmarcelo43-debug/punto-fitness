@@ -8,14 +8,14 @@ describe("mobile navigation destinations", () => {
     }
   });
   it("keeps navigation and its reserved space on public routes", () => {
-    for (const path of ["/", "/catalogo", "/recomendaciones", "/contacto", "/carrito", "/producto/proteina-whey", "/pedido", "/privacidad"]) {
+    for (const path of ["/", "/catalogo", "/favoritos", "/contacto", "/carrito", "/producto/proteina-whey", "/pedido", "/privacidad"]) {
       expect(mobileNavigationVisible(path)).toBe(true);
     }
   });
   it("contains exactly the five requested routes in order", () => {
-    expect(MOBILE_DESTINATIONS.map(({ to }) => to)).toEqual(["/", "/catalogo", "/recomendaciones", "/contacto", "/carrito"]);
+    expect(MOBILE_DESTINATIONS.map(({ to }) => to)).toEqual(["/", "/catalogo", "/favoritos", "/contacto", "/carrito"]);
   });
-  it.each([["/", 0], ["/catalogo", 1], ["/recomendaciones", 2], ["/contacto", 3], ["/carrito", 4]] as const)("selects the destination for %s", (path, index) => {
+  it.each([["/", 0], ["/catalogo", 1], ["/favoritos", 2], ["/contacto", 3], ["/carrito", 4]] as const)("selects the destination for %s", (path, index) => {
     expect(mobileActiveIndex(path)).toBe(index);
     expect(mobileActiveIndex(path === "/" ? "/" : `${path}/`)).toBe(index);
   });

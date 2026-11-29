@@ -1,6 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { PREVIEW_CATEGORIES, PREVIEW_PRODUCTS } from "./preview-data";
 import type { Brand, Category, Channel, ChannelKey, Product, Storefront } from "./types";
 import { parseHomeContent } from './home-content';
 
@@ -19,10 +18,10 @@ function emptyChannels(): Channel[] {
 
 export async function loadStorefront(): Promise<Storefront> {
   const base: Storefront = {
-    source: "preview",
+    source: "live",
     backendOk: false,
-    products: PREVIEW_PRODUCTS,
-    categories: PREVIEW_CATEGORIES,
+    products: [],
+    categories: [],
     brands: [],
     channels: emptyChannels(),
     band: { enabled: true, durationSeconds: 30 },
@@ -37,6 +36,7 @@ export async function loadStorefront(): Promise<Storefront> {
       sb
         .from("products")
         .select("id, slug, name, description, image_url, gallery, featured, sort_order, brand_id, category_id, subcategory_id, product_variants(id, label, price, stock, active, sort_order)")
+        .eq("published", true)
         .order("sort_order")
         .limit(1000),
       sb.from("contact_channels").select("key, value, enabled").order("sort_order"),
@@ -93,10 +93,10 @@ export async function loadStorefront(): Promise<Storefront> {
     const pageSize = Number(catalog?.["page_size"]);
 
     return {
-      source: live.length > 0 ? "live" : "preview",
+      source: "live",
       backendOk: true,
-      products: live.length > 0 ? live : PREVIEW_PRODUCTS,
-      categories: live.length > 0 || categories.length > 0 ? categories : PREVIEW_CATEGORIES,
+      products: live,
+      categories,
       brands: brandList,
       channels: chan,
       home: parseHomeContent(setting('home')),

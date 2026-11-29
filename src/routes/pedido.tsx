@@ -11,7 +11,6 @@ import { placeOrder } from "@/lib/storefront.functions";
 import { buildOrderSummary } from "@/lib/order-summary";
 import { whatsappMessageHref } from "@/lib/channels";
 import { useResolvedCart } from "@/components/site/CartDrawer";
-import { PreviewBadge } from "@/components/site/PreviewNotice";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/pedido")({
@@ -52,9 +51,7 @@ function OrderPage() {
   const canConfirm = data.backendOk && !cart.hasPreview && !cart.hasUnavailable && cart.count > 0;
   const blockReason = !data.backendOk
     ? "La tienda no está conectada a su base de datos en este momento, así que el pedido no puede registrarse. Puedes copiar el resumen y enviarlo por un canal de contacto."
-    : cart.hasPreview
-      ? "Tu carrito tiene productos de vista previa (demostración). No pueden registrarse como pedido real hasta que se publique el catálogo verificado. Puedes copiar el resumen."
-      : cart.hasUnavailable
+    : cart.hasUnavailable
         ? "Quita del carrito los productos que ya no están disponibles para continuar."
         : "";
 
@@ -212,10 +209,8 @@ function OrderPage() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{l.quantity} × {l.name}</p>
                   <p className="truncate text-xs text-muted-foreground">{l.variantLabel}</p>
-                  {l.preview && <PreviewBadge className="mt-1" />}
-                  {!l.available && <p className="text-xs text-destructive">No disponible</p>}
                 </div>
-                <span className="tabular-nums">{formatCordobas(l.lineTotal)}</span>
+                {l.available && <span className="tabular-nums">{formatCordobas(l.lineTotal)}</span>}
               </li>
             ))}
           </ul>

@@ -29,7 +29,7 @@ function BrandsPage() {
       </header>
       {data.brands.length === 0 ? (
         <section className="pt-6">
-          <h2 className="text-sm font-semibold text-muted-foreground">Próximamente: nuestras marcas</h2>
+          <p className="text-sm text-muted-foreground">Estamos preparando el catálogo.</p>
           <Button asChild variant="outline" className="mt-3 min-h-11"><Link to="/catalogo">Ver catálogo <ArrowRight aria-hidden="true" /></Link></Button>
         </section>
       ) : (
@@ -41,7 +41,7 @@ function BrandsPage() {
                 {brand.logo ? <img src={brand.logo} alt={brand.name} loading="lazy" className="h-24 w-40 object-contain" /> : <Tags aria-hidden="true" className="h-10 w-10 text-muted-foreground" />}
                 <div className="min-w-0">
                   <h2 className="break-words font-display text-xl font-bold">{brand.name}</h2>
-                  <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground">{brand.description || "Descripción pendiente de configurar."}</p>
+                  {brand.description && <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground">{brand.description}</p>}
                   <p className="mt-3 text-xs text-muted-foreground">{count > 0 ? `${count} ${count === 1 ? "producto publicado" : "productos publicados"}` : "Sin productos publicados por ahora."}</p>
                   <Button asChild variant="link" className="mt-2 px-0"><Link to="/catalogo" search={{ brand: brand.name, q: "", cat: "", sub: "", sort: "destacados", page: 1 }}>Ver productos <ArrowRight aria-hidden="true" /></Link></Button>
                 </div>

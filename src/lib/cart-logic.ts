@@ -75,13 +75,15 @@ export type ResolvedLine = CartLine & { available: boolean; lineTotal: number };
 /** Uses current catalog prices; lines whose variant disappeared are marked unavailable and excluded from totals. */
 export function resolveCart(items: CartLine[], products: Product[]) {
   const lines: ResolvedLine[] = items.map((l) => {
-    const product = products.find((p) => p.variants.some((v) => v.id === l.variantId));
+    const product = products.find((p) => !p.preview && p.variants.some((v) => v.id === l.variantId));
     const variant = product?.variants.find((v) => v.id === l.variantId);
-    if (!product || !variant) return { ...l, available: false, lineTotal: 0 };
+    if (!product || !variant) return { ...l, name: "Este producto ya no está disponible", variantLabel: "", image: null, unitPrice: 0, preview: false, available: false, lineTotal: 0 };
     const unitPrice = variant.price;
     return {
       ...l,
       name: product.name,
+      image: product.image,
+      productSlug: product.slug,
       variantLabel: variant.label,
       unitPrice,
       preview: product.preview,

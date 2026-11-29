@@ -1,7 +1,7 @@
 import type { Category, Product } from "./types";
 
 // Design-only demo content from the Stitch prototype (products.json). Unverified:
-// shown with a "Vista previa" label, never orderable, never stored as inventory.
+// Internal test fixtures only: never served to visitors or stored as inventory.
 export const PREVIEW_CATEGORIES: Category[] = [
   { id: "pc-1", slug: "proteinas", name: "Proteínas", parentSlug: null },
   { id: "pc-2", slug: "creatinas", name: "Creatinas", parentSlug: null },

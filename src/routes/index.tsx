@@ -4,7 +4,6 @@ import { ArrowRight } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { BrandBand } from "@/components/site/BrandBand";
 import { FeaturedRail } from "@/components/site/FeaturedRail";
-import { PreviewNotice } from "@/components/site/PreviewNotice";
 import { sortProducts } from "@/lib/catalog-logic";
 import { HOME_DEFAULTS } from '@/lib/home-content';
 import { Button } from '@/components/ui/button';
@@ -29,7 +28,7 @@ export const Route = createFileRoute("/")({
 function Home() {
   const { data } = useSuspenseQuery(storefrontQuery);
   const home = data.home ?? HOME_DEFAULTS;
-  const ctaDestination = home.ctaDestination === 'contacto' ? '/contacto' : home.ctaDestination === 'recomendaciones' ? '/recomendaciones' : home.ctaDestination === 'marcas' ? '/marcas' : '/catalogo';
+  const ctaDestination = home.ctaDestination === 'contacto' ? '/contacto' : home.ctaDestination === 'marcas' ? '/marcas' : '/catalogo';
   const featured = sortProducts(data.products, "destacados").slice(0, 10);
   const suggested = data.categories.find((c) => c.slug === "proteinas" && !c.parentSlug) ?? data.categories.find((c) => !c.parentSlug);
 
@@ -69,20 +68,19 @@ function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="featured-title" className="mx-auto max-w-7xl pt-10 md:pt-14">
+      {featured.length > 0 && <section aria-labelledby="featured-title" className="mx-auto max-w-7xl pt-10 md:pt-14">
         <div className="mb-5 flex items-end justify-between gap-3 px-4">
           <div className="min-w-0">
             <h2 id="featured-title" className="text-2xl font-extrabold md:text-3xl">Destacados</h2>
-            {data.source === "preview" && <PreviewNotice className="mt-3" />}
           </div>
           <Link to="/catalogo" className="inline-flex h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline md:mr-28">
             Ver todo <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
         <FeaturedRail products={featured} labelledBy="featured-title" />
-      </section>
+      </section>}
 
-      {data.band.enabled && <div className="mt-8 md:mt-12"><BrandBand brands={data.brands} durationSeconds={data.band.durationSeconds} /></div>}
+      {data.band.enabled && data.brands.length > 0 && <div className="mt-8 md:mt-12"><BrandBand brands={data.brands} durationSeconds={data.band.durationSeconds} /></div>}
     </>
   );
 }

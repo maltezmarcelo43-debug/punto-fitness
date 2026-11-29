@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Search, Sparkles, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { storefrontQuery } from "@/lib/queries";
 import { queryCatalog, SORT_LABELS, type SortKey } from "@/lib/catalog-logic";
 import { ProductCard } from "@/components/site/ProductCard";
 import { Pagination } from "@/components/site/Pagination";
-import { PreviewNotice } from "@/components/site/PreviewNotice";
 import { Reveal } from "@/components/site/Reveal";
 import { cn } from "@/lib/utils";
 
@@ -83,7 +82,6 @@ function Catalog() {
       <header className="mx-auto max-w-2xl text-center">
         <h1 className="text-2xl font-extrabold md:text-4xl">Catálogo</h1>
         <p className="mt-2 text-sm text-muted-foreground md:text-base">Busca por nombre, marca o presentación y filtra por categoría.</p>
-        <Button asChild variant="link" className="mt-2"><Link to="/recomendaciones"><Sparkles aria-hidden="true" /> Recomendaciones para ti</Link></Button>
         <Button asChild variant="link"><Link to="/marcas">Nuestras marcas</Link></Button>
       </header>
 
@@ -151,14 +149,17 @@ function Catalog() {
         )}
       </div>
 
-      {data.source === "preview" && <PreviewNotice className="mt-5" />}
-
-      <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
+      {data.products.length > 0 && <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
         {result.total === 0 ? "Sin resultados" : `${result.total} ${result.total === 1 ? "producto" : "productos"} · página ${result.page} de ${result.totalPages}`}
-      </p>
+      </p>}
 
-      {result.total === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-border p-10 text-center">
+      {data.products.length === 0 ? (
+        <div className="py-8 text-center" role="status">
+          <p className="font-semibold">Estamos preparando el catálogo</p>
+          <p className="mt-2 text-sm text-muted-foreground">Pronto podrás explorar los productos.</p>
+        </div>
+      ) : result.total === 0 ? (
+        <div className="py-8 text-center">
           <p className="font-semibold">No encontramos productos con esos filtros.</p>
           <Link to="/catalogo" search={{ q: "", cat: "", sub: "", brand: "", sort: "destacados", page: 1 }} className="mt-4 inline-flex h-11 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:border-primary">
             Limpiar filtros

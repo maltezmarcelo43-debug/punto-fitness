@@ -1,3 +1,8 @@
+# Limpieza pública
+- [x] Servir exclusivamente productos publicados, retirar demos y mensajes pendientes, y resolver artículos guardados sin fotos/precios obsoletos.
+- [x] Retirar asistente y recomendaciones públicas, redirigir la ruta antigua y sustituir el tercer destino móvil por Favoritos.
+- [x] Validar estados vacíos, navegación, contactos y compra sin publicados a 360px/escritorio; 70 pruebas, compilación automática correcta, sin publicar ni cambiar datos.
+
 # Pie de página compacto
 - [x] Compactar el pie y Marcas vacía, retirar enlaces legales de borrador y mostrar solo canales validados.
 - [x] Verificar 360/390px y escritorio, acceso táctil de 44px, 33 pruebas y comprobaciones automáticas correctas; sin publicar.
@@ -13,7 +18,7 @@
 - [x] Crear /marcas con descripciones administrables y enlaces filtrados al catálogo; conectar la banda y verificar.
 - [ ] Poblar las marcas y sus descripciones: pendiente de datos oficiales del propietario.
 - [x] Integrar AI Gateway con catálogo leído en el servidor y respuestas verificadas.
-- [x] Añadir formulario y resultados accesibles en la tienda.
+- [x] Formulario y resultados retirados de la tienda; ruta antigua redirige al catálogo.
 - [x] Probar recomendaciones reales, navegación y reglas; mantener sin publicar.
 
 # Navegación inferior móvil
@@ -21,4 +26,4 @@
 - [x] Reservar espacio inferior, respetar movimiento reducido y colocar la barra debajo de overlays.
 - [x] Verificar rutas, filtros, contador, foco y contenido final a 360–390px; ejecutar pruebas y revisar comprobaciones automáticas.
 - [x] Rediseño inspirado en el reel: tema claro/oscuro, portada editorial, carrusel de destacados, tarjetas nuevas y favoritos.
-- [ ] Pendiente (técnico): pasar al navegador los datos ya cargados en el servidor para evitar la recarga breve del contenido al entrar.
+- Fuera del alcance de esta limpieza: pasar al navegador los datos ya cargados en el servidor para evitar la recarga breve del contenido al entrar.
