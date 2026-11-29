@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Heart, Menu, Search, ShoppingBag } from "lucide-react";
+import { CircleUser, Menu, Search, ShoppingBag } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
-import { useFavorites } from "@/lib/favorites";
+import { useCustomerAuth } from "@/lib/customer-auth";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useCart } from "@/lib/cart";
 import { LogoImage, LogoLink } from "./Logo";
@@ -10,7 +10,7 @@ import { useResolvedCart } from "./CartDrawer";
 
 const NAV = [
   { to: "/", label: "Inicio" },
-  { to: "/catalogo", label: "Catálogo" },
+  { to: "/catalogo", label: "Explorar" },
   { to: "/marcas", label: "Marcas" },
   { to: "/contacto", label: "Contacto y ayuda" },
 ] as const;
@@ -47,7 +47,7 @@ export function Header() {
   const { setDrawerOpen, hydrated } = useCart();
   const { count } = useResolvedCart();
   const [menuOpen, setMenuOpen] = useState(false);
-  const favorites = useFavorites();
+  const { user } = useCustomerAuth();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
@@ -87,17 +87,12 @@ export function Header() {
         </Link>
         <ThemeToggle className="ml-auto md:ml-0" />
         <Link
-          to="/favoritos"
-          className="relative hidden h-11 w-11 items-center justify-center rounded-full text-foreground transition-colors hover:text-primary md:inline-flex"
-          aria-label={`Favoritos, ${favorites.items.length} guardados`}
+          to="/cuenta"
+          className="relative hidden h-11 items-center justify-center gap-2 rounded-full px-3 text-foreground transition-colors hover:text-primary md:inline-flex"
+          aria-label={user ? "Mi cuenta, sesión iniciada" : "Cuenta"}
           activeProps={{ "aria-current": "page", className: "text-primary" }}
         >
-          <Heart className="h-5 w-5" aria-hidden="true" />
-          {favorites.items.length > 0 && (
-            <span className="absolute right-1 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground tabular-nums">
-              {favorites.items.length}
-            </span>
-          )}
+          <CircleUser className="h-5 w-5" aria-hidden="true" /><span className="text-sm font-semibold">Cuenta</span>
         </Link>
         <button
           type="button"
@@ -125,7 +120,7 @@ export function Header() {
           </SheetHeader>
           <SearchForm id="menu-search" onDone={() => setMenuOpen(false)} />
           <nav aria-label="Menú móvil" className="flex flex-col">
-            {[...NAV, { to: "/carrito", label: "Carrito" } as const, { to: "/pedido", label: "Revisar pedido" } as const, { to: "/favoritos", label: "Favoritos" } as const].map((n) => (
+            {[...NAV, { to: "/carrito", label: "Carrito" } as const, { to: "/pedido", label: "Revisar pedido" } as const, { to: "/cuenta", label: "Cuenta" } as const].map((n) => (
               <Link
                 key={n.to}
                 to={n.to}

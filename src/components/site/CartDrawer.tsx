@@ -56,7 +56,6 @@ export function CartDrawer() {
             </ul>
             <div className="space-y-3 border-t border-border p-5">
               <div className="flex justify-between text-sm"><span className="text-muted-foreground">Subtotal</span><span className="font-bold tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
-              <div className="flex justify-between text-sm"><span className="text-muted-foreground">Envío</span><span>Por coordinar</span></div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <Link to="/carrito" onClick={() => setDrawerOpen(false)} className="inline-flex h-11 items-center justify-center rounded-lg border border-border text-sm font-semibold hover:border-primary">
                   Ver carrito

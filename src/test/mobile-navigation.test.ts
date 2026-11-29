@@ -1,31 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { MOBILE_DESTINATIONS, mobileActiveIndex, mobileNavigationVisible } from "@/lib/mobile-navigation";
-
-describe("mobile navigation destinations", () => {
-  it("hides navigation and its reserved space throughout administration", () => {
-    for (const path of ["/admin", "/admin/", "/admin/login", "/admin/productos/editar"]) {
-      expect(mobileNavigationVisible(path)).toBe(false);
-    }
+import {
+  MOBILE_DESTINATIONS,
+  mobileActiveIndex,
+  mobileNavigationVisible,
+} from "@/lib/mobile-navigation";
+describe("three-destination mobile navigation", () => {
+  it("has exactly Inicio, Explorar and Cuenta, in order", () => {
+    expect(MOBILE_DESTINATIONS).toEqual([
+      { to: "/", label: "Inicio" },
+      { to: "/catalogo", label: "Explorar" },
+      { to: "/cuenta", label: "Cuenta" },
+    ]);
   });
-  it("keeps navigation and its reserved space on public routes", () => {
-    for (const path of ["/", "/catalogo", "/favoritos", "/contacto", "/carrito", "/producto/proteina-whey", "/pedido", "/privacidad"]) {
-      expect(mobileNavigationVisible(path)).toBe(true);
-    }
-  });
-  it("contains exactly the five requested routes in order", () => {
-    expect(MOBILE_DESTINATIONS.map(({ to }) => to)).toEqual(["/", "/catalogo", "/favoritos", "/contacto", "/carrito"]);
-  });
-  it.each([["/", 0], ["/catalogo", 1], ["/favoritos", 2], ["/contacto", 3], ["/carrito", 4]] as const)("selects the destination for %s", (path, index) => {
+  it.each([
+    ["/", 0],
+    ["/catalogo", 1],
+    ["/cuenta", 2],
+    ["/producto/whey", 1],
+    ["/carrito", 2],
+    ["/pedido", 2],
+    ["/contacto", 2],
+    ["/direcciones", 2],
+  ] as const)("selects %s", (path, index) => {
     expect(mobileActiveIndex(path)).toBe(index);
-    expect(mobileActiveIndex(path === "/" ? "/" : `${path}/`)).toBe(index);
+    expect(mobileActiveIndex(path + "/")).toBe(index);
+    expect(mobileNavigationVisible(path)).toBe(true);
   });
-  it("assigns product detail to catalog", () => {
-    expect(mobileActiveIndex("/producto/proteina-whey")).toBe(1);
-  });
-  it("assigns order review to cart", () => {
-    expect(mobileActiveIndex("/pedido")).toBe(4);
-  });
-  it.each(["/politicas", "/privacidad", "/terminos", "/admin"])("leaves %s unselected", (path) => {
-    expect(mobileActiveIndex(path)).toBeNull();
-  });
+  it.each(["/admin", "/admin/", "/admin/products/edit"])("hides navigation on %s", (path) =>
+    expect(mobileNavigationVisible(path)).toBe(false),
+  );
+  it.each(["/politicas", "/privacidad", "/terminos", "/admin"])("leaves %s unselected", (path) =>
+    expect(mobileActiveIndex(path)).toBeNull(),
+  );
 });

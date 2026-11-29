@@ -103,6 +103,45 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_addresses: {
+        Row: {
+          address: string
+          created_at: string
+          id: string
+          is_default: boolean
+          label: string
+          municipality: string
+          phone: string
+          recipient: string
+          reference: string
+          user_id: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label: string
+          municipality: string
+          phone: string
+          recipient: string
+          reference?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          municipality?: string
+          phone?: string
+          recipient?: string
+          reference?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           id: string
@@ -379,6 +418,19 @@ export type Database = {
       }
       save_admin_product: {
         Args: { _product: Json; _variants: Json }
+        Returns: string
+      }
+      save_customer_address: {
+        Args: {
+          _address: string
+          _id: string
+          _is_default: boolean
+          _label: string
+          _municipality: string
+          _phone: string
+          _recipient: string
+          _reference: string
+        }
         Returns: string
       }
     }

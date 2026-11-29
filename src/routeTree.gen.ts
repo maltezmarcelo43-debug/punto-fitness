@@ -14,12 +14,15 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CarritoRouteImport } from './routes/carrito'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as CuentaRouteImport } from './routes/cuenta'
+import { Route as DireccionesRouteImport } from './routes/direcciones'
 import { Route as FavoritosRouteImport } from './routes/favoritos'
 import { Route as MarcasRouteImport } from './routes/marcas'
 import { Route as PedidoRouteImport } from './routes/pedido'
 import { Route as PoliticasRouteImport } from './routes/politicas'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as RecomendacionesRouteImport } from './routes/recomendaciones'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ProductoSlugRouteImport } from './routes/producto.$slug'
 import { Route as ApiPublicMediaRouteImport } from './routes/api/public/media'
@@ -47,6 +50,16 @@ const CatalogoRoute = CatalogoRouteImport.update({
 const ContactoRoute = ContactoRouteImport.update({
   id: '/contacto',
   path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CuentaRoute = CuentaRouteImport.update({
+  id: '/cuenta',
+  path: '/cuenta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DireccionesRoute = DireccionesRouteImport.update({
+  id: '/direcciones',
+  path: '/direcciones',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavoritosRoute = FavoritosRouteImport.update({
@@ -79,6 +92,11 @@ const RecomendacionesRoute = RecomendacionesRouteImport.update({
   path: '/recomendaciones',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TerminosRoute = TerminosRouteImport.update({
   id: '/terminos',
   path: '/terminos',
@@ -101,12 +119,15 @@ export interface FileRoutesByFullPath {
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
   '/contacto': typeof ContactoRoute
+  '/cuenta': typeof CuentaRoute
+  '/direcciones': typeof DireccionesRoute
   '/favoritos': typeof FavoritosRoute
   '/marcas': typeof MarcasRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
   '/recomendaciones': typeof RecomendacionesRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/media': typeof ApiPublicMediaRoute
@@ -117,12 +138,15 @@ export interface FileRoutesByTo {
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
   '/contacto': typeof ContactoRoute
+  '/cuenta': typeof CuentaRoute
+  '/direcciones': typeof DireccionesRoute
   '/favoritos': typeof FavoritosRoute
   '/marcas': typeof MarcasRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
   '/recomendaciones': typeof RecomendacionesRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/media': typeof ApiPublicMediaRoute
@@ -134,12 +158,15 @@ export interface FileRoutesById {
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
   '/contacto': typeof ContactoRoute
+  '/cuenta': typeof CuentaRoute
+  '/direcciones': typeof DireccionesRoute
   '/favoritos': typeof FavoritosRoute
   '/marcas': typeof MarcasRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
   '/recomendaciones': typeof RecomendacionesRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/media': typeof ApiPublicMediaRoute
@@ -152,12 +179,15 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/catalogo'
     | '/contacto'
+    | '/cuenta'
+    | '/direcciones'
     | '/favoritos'
     | '/marcas'
     | '/pedido'
     | '/politicas'
     | '/privacidad'
     | '/recomendaciones'
+    | '/reset-password'
     | '/terminos'
     | '/producto/$slug'
     | '/api/public/media'
@@ -168,12 +198,15 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/catalogo'
     | '/contacto'
+    | '/cuenta'
+    | '/direcciones'
     | '/favoritos'
     | '/marcas'
     | '/pedido'
     | '/politicas'
     | '/privacidad'
     | '/recomendaciones'
+    | '/reset-password'
     | '/terminos'
     | '/producto/$slug'
     | '/api/public/media'
@@ -184,12 +217,15 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/catalogo'
     | '/contacto'
+    | '/cuenta'
+    | '/direcciones'
     | '/favoritos'
     | '/marcas'
     | '/pedido'
     | '/politicas'
     | '/privacidad'
     | '/recomendaciones'
+    | '/reset-password'
     | '/terminos'
     | '/producto/$slug'
     | '/api/public/media'
@@ -201,12 +237,15 @@ export interface RootRouteChildren {
   CarritoRoute: typeof CarritoRoute
   CatalogoRoute: typeof CatalogoRoute
   ContactoRoute: typeof ContactoRoute
+  CuentaRoute: typeof CuentaRoute
+  DireccionesRoute: typeof DireccionesRoute
   FavoritosRoute: typeof FavoritosRoute
   MarcasRoute: typeof MarcasRoute
   PedidoRoute: typeof PedidoRoute
   PoliticasRoute: typeof PoliticasRoute
   PrivacidadRoute: typeof PrivacidadRoute
   RecomendacionesRoute: typeof RecomendacionesRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   TerminosRoute: typeof TerminosRoute
   ProductoSlugRoute: typeof ProductoSlugRoute
   ApiPublicMediaRoute: typeof ApiPublicMediaRoute
@@ -247,6 +286,20 @@ declare module '@tanstack/react-router' {
       path: '/contacto'
       fullPath: '/contacto'
       preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cuenta': {
+      id: '/cuenta'
+      path: '/cuenta'
+      fullPath: '/cuenta'
+      preLoaderRoute: typeof CuentaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/direcciones': {
+      id: '/direcciones'
+      path: '/direcciones'
+      fullPath: '/direcciones'
+      preLoaderRoute: typeof DireccionesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favoritos': {
@@ -291,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecomendacionesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terminos': {
       id: '/terminos'
       path: '/terminos'
@@ -321,12 +381,15 @@ const rootRouteChildren: RootRouteChildren = {
   CarritoRoute: CarritoRoute,
   CatalogoRoute: CatalogoRoute,
   ContactoRoute: ContactoRoute,
+  CuentaRoute: CuentaRoute,
+  DireccionesRoute: DireccionesRoute,
   FavoritosRoute: FavoritosRoute,
   MarcasRoute: MarcasRoute,
   PedidoRoute: PedidoRoute,
   PoliticasRoute: PoliticasRoute,
   PrivacidadRoute: PrivacidadRoute,
   RecomendacionesRoute: RecomendacionesRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   TerminosRoute: TerminosRoute,
   ProductoSlugRoute: ProductoSlugRoute,
   ApiPublicMediaRoute: ApiPublicMediaRoute,

@@ -62,10 +62,8 @@ function CartPage() {
           <aside className="h-fit space-y-3 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-24">
             <h2 className="font-display text-lg font-bold">Resumen</h2>
             <div className="flex justify-between text-sm"><span className="text-muted-foreground">Artículos</span><span className="tabular-nums">{cart.count}</span></div>
-            <div className="flex justify-between text-sm"><span className="text-muted-foreground">Subtotal</span><span className="font-bold tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
-            <div className="flex justify-between text-sm"><span className="text-muted-foreground">Envío</span><span>Por coordinar</span></div>
-            <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><span>Total estimado</span><span className="tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
-            <p className="text-xs text-muted-foreground">El total final se confirma con precios vigentes al registrar el pedido. El costo de envío se coordina contigo.</p>
+            <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><span>Subtotal de productos</span><span className="tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
+            <p className="text-xs text-muted-foreground">Los precios se verifican al registrar el pedido.</p>
             <Link to="/pedido" className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90">Revisar pedido</Link>
             <Link to="/catalogo" className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-border text-sm font-semibold hover:border-primary">Seguir comprando</Link>
           </aside>

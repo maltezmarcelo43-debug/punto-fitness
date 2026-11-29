@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, ImageOff, Plus } from "lucide-react";
-import { useFavorites } from "@/lib/favorites";
+import { ImageOff, Plus } from "lucide-react";
 import { toast } from "sonner";
 import type { Product } from "@/lib/types";
 import { formatCordobas, minPrice } from "@/lib/format";
@@ -50,22 +49,6 @@ export function useAddToCart() {
   };
 }
 
-export function FavoriteButton({ product, className = "" }: { product: Product; className?: string }) {
-  const { has, toggle } = useFavorites();
-  const active = has(product.slug);
-  return (
-    <button
-      type="button"
-      onClick={() => toggle(product.slug)}
-      aria-pressed={active}
-      aria-label={active ? `Quitar ${product.name} de favoritos` : `Guardar ${product.name} en favoritos`}
-      className={`z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-card/85 text-foreground backdrop-blur-sm transition-colors hover:text-primary ${className}`}
-    >
-      <Heart className={`h-5 w-5 transition-transform duration-200 ${active ? "scale-110 fill-primary text-primary" : ""}`} aria-hidden="true" />
-    </button>
-  );
-}
-
 export function ProductCard({ product, eager }: { product: Product; eager?: boolean | undefined }) {
   const addToCart = useAddToCart();
   const price = minPrice(product.variants);
@@ -77,7 +60,6 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
           {/* object-contain keeps the whole photo: no destructive crop of packaged products. */}
           <ProductImage product={product} eager={eager} className="pf-card-img h-full w-full object-contain p-2 sm:p-3" />
         </Link>
-        <FavoriteButton product={product} className="absolute right-1.5 top-1.5" />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
         {product.brand && <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{product.brand}</p>}

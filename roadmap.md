@@ -1,3 +1,9 @@
+# Cuenta y direcciones
+- [x] Barra móvil exactamente Inicio / Explorar / Cuenta; retirar favoritos sin borrar almacenamiento existente.
+- [x] Cuenta invitada y autenticada, registro y recuperación; direcciones privadas con límite y predeterminada; selección en pedido.
+- [x] Validar permisos SQL y denegación anónima real, 86 pruebas y recorridos invitado a 360px/escritorio; compilación/tipos automáticos correctos; preservar admin y productos, no publicar.
+- [ ] Validación autenticada real de login, recuperación por correo, dirección CRUD/aislamiento entre cuentas y selección en checkout: bloqueada por falta de una cuenta disponible para la sesión del solicitante; cubierta con mocks, sin crear usuarios ni modificar roles.
+
 # Limpieza pública
 - [x] Servir exclusivamente productos publicados, retirar demos y mensajes pendientes, y resolver artículos guardados sin fotos/precios obsoletos.
 - [x] Retirar asistente y recomendaciones públicas, redirigir la ruta antigua y sustituir el tercer destino móvil por Favoritos.

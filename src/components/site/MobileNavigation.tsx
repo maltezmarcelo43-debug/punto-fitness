@@ -1,16 +1,14 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, Search, Heart, MessageCircle, ShoppingBag } from "lucide-react";
+import { Home, Compass, CircleUser } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { MOBILE_DESTINATIONS, mobileActiveIndex } from "@/lib/mobile-navigation";
-import { useResolvedCart } from "./CartDrawer";
 
-const icons = [Home, Search, Heart, MessageCircle, ShoppingBag] as const;
+const icons = [Home, Compass, CircleUser] as const;
 
 export function MobileNavigation() {
   const pathname = useLocation({ select: (location) => location.pathname });
   const active = mobileActiveIndex(pathname);
-  const { hydrated, drawerOpen } = useCart();
-  const { count } = useResolvedCart();
+  const { drawerOpen } = useCart();
 
   return (
     <nav aria-label="Navegación inferior" className="pf-mobile-nav md:hidden" data-active={active ?? "none"} hidden={drawerOpen}>
@@ -19,7 +17,6 @@ export function MobileNavigation() {
         const Icon = icons[index];
         if (!Icon) return null;
         const selected = active === index;
-        const cartCount = index === 4 && hydrated ? count : 0;
         return (
           <Link
             key={destination.to}
@@ -30,13 +27,12 @@ export function MobileNavigation() {
                 document.getElementById("catalog-search")?.focus({ preventScroll: true });
               }
             }}
-            aria-label={cartCount > 0 ? `Carrito, ${cartCount} artículos` : destination.label}
+            aria-label={destination.label}
             aria-current={selected ? "page" : undefined}
             className="pf-mobile-link"
             data-selected={selected}
           >
             <Icon className="pf-mobile-icon" strokeWidth={1.7} aria-hidden="true" />
-            {cartCount > 0 && <span className="pf-mobile-count" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>}
             {selected && <span className="pf-mobile-label" aria-hidden="true">{destination.label}</span>}
           </Link>
         );

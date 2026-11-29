@@ -1,9 +1,7 @@
 export const MOBILE_DESTINATIONS = [
   { to: "/", label: "Inicio" },
-  { to: "/catalogo", label: "Buscar" },
-  { to: "/favoritos", label: "Favoritos" },
-  { to: "/contacto", label: "Contacto" },
-  { to: "/carrito", label: "Carrito" },
+  { to: "/catalogo", label: "Explorar" },
+  { to: "/cuenta", label: "Cuenta" },
 ] as const;
 
 export function mobileNavigationVisible(pathname: string): boolean {
@@ -14,7 +12,7 @@ export function mobileNavigationVisible(pathname: string): boolean {
 export function mobileActiveIndex(pathname: string): number | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path.startsWith("/producto/")) return 1;
-  if (path === "/pedido") return 4;
+  if (["/carrito", "/pedido", "/contacto", "/direcciones", "/reset-password"].includes(path)) return 2;
   const index = MOBILE_DESTINATIONS.findIndex(({ to }) => to === path);
   return index < 0 ? null : index;
 }

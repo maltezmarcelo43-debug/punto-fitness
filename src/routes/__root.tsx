@@ -20,6 +20,7 @@ import { CartDrawer } from "@/components/site/CartDrawer";
 import { MobileNavigation } from "@/components/site/MobileNavigation";
 import { mobileNavigationVisible } from "@/lib/mobile-navigation";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { CustomerAuthProvider } from "@/lib/customer-auth";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -140,6 +141,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <CustomerAuthProvider>
       <CartProvider>
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
           Saltar al contenido
@@ -156,6 +158,7 @@ function RootComponent() {
         {showMobileNavigation && <MobileNavigation />}
         <Toaster position="bottom-center" />
       </CartProvider>
+      </CustomerAuthProvider>
     </QueryClientProvider>
   );
 }

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { resolveTheme } from "@/lib/theme";
-import { parseFavorites, toggleFavorite } from "@/lib/favorites";
 
 describe("theme", () => {
   it("defaults to dark without a choice or system light preference", () =>
@@ -11,15 +10,6 @@ describe("theme", () => {
   it("ignores garbage stored values", () => expect(resolveTheme("blue", false)).toBe("dark"));
 });
 
-describe("favorites", () => {
-  it("keeps only valid unique slugs", () =>
-    expect(
-      parseFavorites(JSON.stringify({ version: 1, items: ["whey-1", "whey-1", "<x>", 3] })),
-    ).toEqual(["whey-1"]));
-  it("rejects malformed storage", () => expect(parseFavorites("{oops")).toEqual([]));
-  it("toggles a slug on and off", () =>
-    expect(toggleFavorite(toggleFavorite([], "a"), "a")).toEqual([]));
-});
 
 import { readPreference } from "@/lib/theme";
 describe("theme preference", () => {

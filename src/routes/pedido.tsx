@@ -12,6 +12,8 @@ import { buildOrderSummary } from "@/lib/order-summary";
 import { whatsappMessageHref } from "@/lib/channels";
 import { useResolvedCart } from "@/components/site/CartDrawer";
 import { cn } from "@/lib/utils";
+import { SavedAddressPicker } from "@/components/account/SavedAddressPicker";
+import { addressToCustomer } from "@/lib/customer-addresses";
 
 export const Route = createFileRoute("/pedido")({
   head: () => ({
@@ -174,6 +176,7 @@ function OrderPage() {
       <form onSubmit={onSubmit} noValidate className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-5 rounded-xl border border-border bg-card p-5 md:p-6">
           <h2 className="font-display text-lg font-bold">Tus datos</h2>
+          <SavedAddressPicker onSelect={address => { setForm(current => addressToCustomer(current, address)); setErrors({}); }} />
           <div className="grid gap-4 sm:grid-cols-2">
             {field("name", "Nombre completo", { autoComplete: "name", maxLength: 100 })}
             {field("phone", "Teléfono", { autoComplete: "tel", inputMode: "tel", placeholder: "8888 8888", maxLength: 16 })}
