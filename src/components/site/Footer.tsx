@@ -33,6 +33,7 @@ export function Footer() {
         <nav aria-label="Pie de página" className="flex items-center gap-5 text-xs text-muted-foreground md:justify-center">
           <Link to="/catalogo" className="inline-flex min-h-11 items-center hover:text-foreground">Catálogo</Link>
           <Link to="/marcas" className="inline-flex min-h-11 items-center hover:text-foreground">Marcas</Link>
+          <Link to="/guias" className="inline-flex min-h-11 items-center hover:text-foreground">Guías</Link>
           <Link to="/contacto" className="inline-flex min-h-11 items-center hover:text-foreground">Contacto</Link>
         </nav>
         {contacts.length > 0 && (
