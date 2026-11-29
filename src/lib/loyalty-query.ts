@@ -2,6 +2,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomerAuth } from "./customer-auth";
 import { orderErrorMessage } from "./order-errors";
+import { untypedRpc } from "./untyped-rpc";
 
 export type LoyaltySummary = {
   balance: number;
@@ -37,7 +38,7 @@ export function useLoyalty() {
 }
 
 export type MemberOrderResult =
-  | { ok: true; code: string; subtotal: number; discount: number; pointsRedeemed: number }
+  | { ok: true; code: string; subtotal: number; discount: number; pointsRedeemed: number; codeDiscount: number }
   | { ok: false; error: string };
 
 /** Signed-in checkout: links the order to the verified account and reserves points atomically. */
@@ -45,8 +46,9 @@ export async function placeMemberOrder(
   customer: { name: string; phone: string; email: string; municipality: string; address: string; notes: string; contactMethod: string },
   items: { variant_id: string; quantity: number }[],
   redeemPoints: number,
+  discountCode = "",
 ): Promise<MemberOrderResult> {
-  const { data, error } = await supabase.rpc("place_member_order", {
+  const args = {
     _customer_name: customer.name,
     _phone: customer.phone,
     _email: (customer.email || null) as string,
@@ -56,9 +58,13 @@ export async function placeMemberOrder(
     _contact_method: customer.contactMethod,
     _items: items,
     _redeem_points: redeemPoints,
-  });
+  };
+  const { data, error } = discountCode
+    ? await untypedRpc(supabase, "place_member_order_with_code", { ...args, _code: discountCode })
+    : await supabase.rpc("place_member_order", args);
   if (error) return { ok: false, error: orderErrorMessage(error.message) ?? "No pudimos registrar el pedido. Inténtalo de nuevo." };
-  const r = data as { code?: unknown; subtotal?: unknown; points_discount?: unknown; points_redeemed?: unknown } | null;
+  const r = data as { code?: unknown; subtotal?: unknown; points_discount?: unknown; points_redeemed?: unknown; code_discount?: unknown; code_error?: unknown } | null;
+  if (r && typeof r.code_error === "string") return { ok: false, error: r.code_error };
   if (!r || typeof r.code !== "string") return { ok: false, error: "No recibimos confirmación del pedido." };
-  return { ok: true, code: r.code, subtotal: Number(r.subtotal), discount: Number(r.points_discount ?? 0), pointsRedeemed: Number(r.points_redeemed ?? 0) };
+  return { ok: true, code: r.code, subtotal: Number(r.subtotal), discount: Number(r.points_discount ?? 0), pointsRedeemed: Number(r.points_redeemed ?? 0), codeDiscount: Number(r.code_discount ?? 0) };
 }
