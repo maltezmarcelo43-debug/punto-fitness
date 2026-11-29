@@ -71,8 +71,8 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
         <p className="truncate text-xs text-muted-foreground">
           {single ? single.label : `${product.variants.length} presentaciones`}
         </p>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-          <p className="min-w-0 whitespace-nowrap font-display text-base font-extrabold tabular-nums sm:text-xl">
+        <div className="mt-auto flex flex-col items-stretch gap-3 pt-3">
+          <p className="min-w-0 font-display text-base font-extrabold leading-tight tabular-nums [overflow-wrap:anywhere] sm:text-xl">
             {!single && <span className="mr-1 block text-[11px] font-medium text-muted-foreground">Desde</span>}
             {price !== null ? formatCordobas(price) : "—"}
           </p>
@@ -80,17 +80,17 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
             <button
               type="button"
               onClick={() => addToCart(product, single.id, 1)}
-              className="pf-card-reveal relative z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto sm:gap-1.5 sm:px-4"
+              className="pf-card-reveal relative z-10 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-primary-foreground transition-colors hover:bg-primary/90"
               aria-label={`Agregar ${product.name} al carrito`}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden text-sm font-semibold sm:inline">Agregar</span>
+              <span className="text-sm font-semibold">Agregar</span>
             </button>
           ) : (
             <Link
               to="/producto/$slug"
               params={{ slug: product.slug }}
-              className="pf-card-reveal relative z-10 inline-flex h-11 shrink-0 items-center rounded-full border border-border px-4 text-sm font-semibold hover:border-primary"
+              className="pf-card-reveal relative z-10 inline-flex h-11 w-full items-center justify-center rounded-full border border-border px-3 text-sm font-semibold hover:border-primary"
               aria-label={`Elegir presentación de ${product.name}`}
             >
               Elegir
