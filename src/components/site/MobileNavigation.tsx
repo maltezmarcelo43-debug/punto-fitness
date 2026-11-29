@@ -1,14 +1,16 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, Compass, CircleUser } from "lucide-react";
+import { Home, Compass, ShoppingBag, CircleUser } from "lucide-react";
 import { useCart } from "@/lib/cart";
+import { useResolvedCart } from "./CartDrawer";
 import { MOBILE_DESTINATIONS, mobileActiveIndex } from "@/lib/mobile-navigation";
 
-const icons = [Home, Compass, CircleUser] as const;
+const icons = [Home, Compass, ShoppingBag, CircleUser] as const;
 
 export function MobileNavigation() {
   const pathname = useLocation({ select: (location) => location.pathname });
   const active = mobileActiveIndex(pathname);
-  const { drawerOpen } = useCart();
+  const { drawerOpen, hydrated } = useCart();
+  const { count } = useResolvedCart();
 
   return (
     <nav aria-label="Navegación inferior" className="pf-mobile-nav md:hidden" data-active={active ?? "none"} hidden={drawerOpen}>
@@ -27,12 +29,17 @@ export function MobileNavigation() {
                 document.getElementById("catalog-search")?.focus({ preventScroll: true });
               }
             }}
-            aria-label={destination.label}
+            aria-label={destination.to === "/carrito" ? `Carrito, ${hydrated ? count : 0} artículos` : destination.label}
             aria-current={selected ? "page" : undefined}
             className="pf-mobile-link"
             data-selected={selected}
           >
             <Icon className="pf-mobile-icon" strokeWidth={1.7} aria-hidden="true" />
+            {destination.to === "/carrito" && hydrated && count > 0 && (
+              <span className="absolute left-1/2 top-0 inline-flex h-5 min-w-5 translate-x-2 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground tabular-nums" aria-hidden="true">
+                {count > 99 ? "99+" : count}
+              </span>
+            )}
             {selected && <span className="pf-mobile-label" aria-hidden="true">{destination.label}</span>}
           </Link>
         );
