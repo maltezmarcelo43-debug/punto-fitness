@@ -1,4 +1,6 @@
 # Recomendaciones del catálogo
+- [x] Confirmar y retirar únicamente cinco fotos de prueba sin referencias mediante Storage API; contenido idéntico al archivo sintético y bucket vacío verificados.
+- [x] Corregir actualizaciones asíncronas de fotos en productos, marcas e inicio y probar que conservan otros campos, incluidas subidas de galería concurrentes.
 - [x] Cerrar validación sin crear usuarios ni alterar roles; inspeccionar políticas y probar denegaciones con mocks y acceso público.
 - [x] Medios privados con subida administradora y entrega pública condicionada; quitar referencias conservando archivos compartidos.
 - [x] Panel adaptable con resumen, edición de productos y marcas, validación y duplicación.
