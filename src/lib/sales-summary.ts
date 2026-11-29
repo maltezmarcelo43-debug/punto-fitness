@@ -4,6 +4,8 @@ export type SaleOrder = {
   cancelled_at: string | null;
   subtotal: number;
   points_discount: number;
+  code_discount?: number | null;
+  bundle_discount?: number | null;
   phone: string;
   customer_name: string;
   order_items: SaleItem[] | null;
@@ -31,7 +33,7 @@ export function isCountedSale(o: SaleOrder): boolean {
 }
 
 export function paidAmount(o: SaleOrder): number {
-  return Math.max(0, Number(o.subtotal) - Number(o.points_discount || 0));
+  return Math.max(0, Number(o.subtotal) - Number(o.points_discount || 0) - Number(o.code_discount || 0) - Number(o.bundle_discount || 0));
 }
 
 const monthKey = (d: Date) => d.getFullYear() * 12 + d.getMonth();
