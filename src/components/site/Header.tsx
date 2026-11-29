@@ -77,7 +77,7 @@ export function Header() {
         </div>
         <Link
           to="/catalogo"
-          className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground lg:hidden"
+          className="ml-auto hidden h-11 w-11 items-center justify-center rounded-lg text-foreground md:inline-flex lg:hidden"
           aria-label="Buscar en el catálogo"
         >
           <Search className="h-5 w-5" aria-hidden="true" />
@@ -85,7 +85,7 @@ export function Header() {
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
-          className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:border-primary"
+          className="relative hidden h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:border-primary md:inline-flex"
           aria-label={`Abrir carrito, ${hydrated ? count : 0} artículos`}
         >
           <ShoppingBag className="h-5 w-5" aria-hidden="true" />

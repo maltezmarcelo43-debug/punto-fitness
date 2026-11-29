@@ -16,6 +16,7 @@ import { CartProvider } from "@/lib/cart";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CartDrawer } from "@/components/site/CartDrawer";
+import { MobileNavigation } from "@/components/site/MobileNavigation";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -137,7 +138,7 @@ function RootComponent() {
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
           Saltar al contenido
         </a>
-        <div className="flex min-h-dvh flex-col">
+        <div className="pf-site-shell flex min-h-dvh flex-col">
           <Header />
           <main id="contenido" className="flex-1">
             {/* Required: nested routes render here. */}
@@ -146,6 +147,7 @@ function RootComponent() {
           <Footer />
         </div>
         <CartDrawer />
+        <MobileNavigation />
         <Toaster position="bottom-center" />
       </CartProvider>
     </QueryClientProvider>

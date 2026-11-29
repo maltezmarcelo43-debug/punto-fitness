@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,6 +52,11 @@ function Catalog() {
   const sort: SortKey = (Object.keys(SORT_LABELS) as SortKey[]).includes(search.sort as SortKey) ? (search.sort as SortKey) : "destacados";
   const [text, setText] = useState(search.q);
   const topRef = useRef<HTMLDivElement>(null);
+  const hash = useLocation({ select: (location) => location.hash });
+
+  useEffect(() => {
+    if (hash === "catalog-search") document.getElementById("catalog-search")?.focus({ preventScroll: true });
+  }, [hash]);
 
   useEffect(() => setText(search.q), [search.q]);
   useEffect(() => {
