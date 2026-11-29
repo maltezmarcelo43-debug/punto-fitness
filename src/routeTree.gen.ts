@@ -17,6 +17,7 @@ import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as CuentaRouteImport } from './routes/cuenta'
 import { Route as DireccionesRouteImport } from './routes/direcciones'
 import { Route as FavoritosRouteImport } from './routes/favoritos'
+import { Route as GuiasRouteImport } from './routes/guias'
 import { Route as MarcasRouteImport } from './routes/marcas'
 import { Route as PedidoRouteImport } from './routes/pedido'
 import { Route as PoliticasRouteImport } from './routes/politicas'
@@ -66,6 +67,11 @@ const DireccionesRoute = DireccionesRouteImport.update({
 const FavoritosRoute = FavoritosRouteImport.update({
   id: '/favoritos',
   path: '/favoritos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiasRoute = GuiasRouteImport.update({
+  id: '/guias',
+  path: '/guias',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarcasRoute = MarcasRouteImport.update({
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/cuenta': typeof CuentaRoute
   '/direcciones': typeof DireccionesRoute
   '/favoritos': typeof FavoritosRoute
+  '/guias': typeof GuiasRoute
   '/marcas': typeof MarcasRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/cuenta': typeof CuentaRoute
   '/direcciones': typeof DireccionesRoute
   '/favoritos': typeof FavoritosRoute
+  '/guias': typeof GuiasRoute
   '/marcas': typeof MarcasRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/cuenta': typeof CuentaRoute
   '/direcciones': typeof DireccionesRoute
   '/favoritos': typeof FavoritosRoute
+  '/guias': typeof GuiasRoute
   '/marcas': typeof MarcasRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
@@ -191,6 +200,7 @@ export interface FileRouteTypes {
     | '/cuenta'
     | '/direcciones'
     | '/favoritos'
+    | '/guias'
     | '/marcas'
     | '/pedido'
     | '/politicas'
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/cuenta'
     | '/direcciones'
     | '/favoritos'
+    | '/guias'
     | '/marcas'
     | '/pedido'
     | '/politicas'
@@ -231,6 +242,7 @@ export interface FileRouteTypes {
     | '/cuenta'
     | '/direcciones'
     | '/favoritos'
+    | '/guias'
     | '/marcas'
     | '/pedido'
     | '/politicas'
@@ -252,6 +264,7 @@ export interface RootRouteChildren {
   CuentaRoute: typeof CuentaRoute
   DireccionesRoute: typeof DireccionesRoute
   FavoritosRoute: typeof FavoritosRoute
+  GuiasRoute: typeof GuiasRoute
   MarcasRoute: typeof MarcasRoute
   PedidoRoute: typeof PedidoRoute
   PoliticasRoute: typeof PoliticasRoute
@@ -320,6 +333,13 @@ declare module '@tanstack/react-router' {
       path: '/favoritos'
       fullPath: '/favoritos'
       preLoaderRoute: typeof FavoritosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guias': {
+      id: '/guias'
+      path: '/guias'
+      fullPath: '/guias'
+      preLoaderRoute: typeof GuiasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/marcas': {
@@ -404,6 +424,7 @@ const rootRouteChildren: RootRouteChildren = {
   CuentaRoute: CuentaRoute,
   DireccionesRoute: DireccionesRoute,
   FavoritosRoute: FavoritosRoute,
+  GuiasRoute: GuiasRoute,
   MarcasRoute: MarcasRoute,
   PedidoRoute: PedidoRoute,
   PoliticasRoute: PoliticasRoute,
