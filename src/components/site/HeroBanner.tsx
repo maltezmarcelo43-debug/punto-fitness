@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { Category, Product } from "@/lib/types";
 import type { HomeContent } from "@/lib/home-content";
@@ -18,14 +18,6 @@ const SLOTS = [
 // Position of the "VER TODAS LAS OFERTAS" button painted in the home banner image, in % of the image.
 const OFFERS_BUTTON = { left: 31.2, top: 54.4, width: 37.5, height: 13.1 } as const;
 
-function scrollToOffers(e: React.MouseEvent<HTMLAnchorElement>) {
-  const target = document.getElementById("ofertas");
-  if (!target) return;
-  e.preventDefault();
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-}
-
 export function HeroBanner({
   home,
   destination,
@@ -37,6 +29,18 @@ export function HeroBanner({
   suggested?: Category;
   products: Product[];
 }) {
+  const navigate = useNavigate();
+  // Scroll to the offers section; if it is hidden (no active combos), open the catalog instead.
+  const goToOffers = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const target = document.getElementById("ofertas");
+    if (target && target.getClientRects().length > 0) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    } else {
+      void navigate({ to: "/catalogo", search: { q: "", cat: "", sub: "", sort: "destacados", page: 1 } });
+    }
+  };
   if (home.image) {
     return (
       <div className="relative overflow-hidden rounded-3xl border border-border bg-black">
@@ -44,9 +48,9 @@ export function HeroBanner({
         <img src={home.image} alt="" fetchPriority="high" width={1683} height={935} className="block h-auto w-full" />
         <a
           href="#ofertas"
-          onClick={scrollToOffers}
+          onClick={goToOffers}
           style={{ left: `${OFFERS_BUTTON.left}%`, top: `${OFFERS_BUTTON.top}%`, width: `${OFFERS_BUTTON.width}%`, height: `${OFFERS_BUTTON.height}%` }}
-          className="absolute rounded-[0.6vw] outline-offset-2 ring-2 ring-transparent transition hover:ring-white/70 focus-visible:ring-white active:scale-95 before:absolute before:-inset-2 before:content-['']"
+          className="absolute rounded-[0.6vw] outline-offset-2 ring-2 ring-white/40 animate-pulse transition hover:ring-white/80 focus-visible:ring-white active:scale-95 before:absolute before:-inset-2 before:content-['']"
         >
           <span className="sr-only">Ver todas las ofertas</span>
         </a>
