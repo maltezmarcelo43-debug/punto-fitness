@@ -18,6 +18,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { CartDrawer } from "@/components/site/CartDrawer";
 import { MobileNavigation } from "@/components/site/MobileNavigation";
+import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { mobileNavigationVisible } from "@/lib/mobile-navigation";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { CustomerAuthProvider } from "@/lib/customer-auth";
@@ -156,6 +157,7 @@ function RootComponent() {
         </div>
         <CartDrawer />
         {showMobileNavigation && <MobileNavigation />}
+        <WhatsAppFloat />
         <Toaster position="bottom-center" />
       </CartProvider>
       </CustomerAuthProvider>
