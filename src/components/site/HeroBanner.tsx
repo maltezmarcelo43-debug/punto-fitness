@@ -19,6 +19,9 @@ const SLOTS = [
 // Position of the "VER TODAS LAS OFERTAS" button painted in the home banner image, in % of the image.
 const OFFERS_BUTTON = { left: 31.2, top: 54.4, width: 37.5, height: 13.1 } as const;
 
+// Position of the "VER MIS PUNTOS" button painted in the second banner image (points promo), in % of the image.
+const POINTS_BUTTON = { left: 30.6, top: 43, width: 38.8, height: 9.3 } as const;
+
 export function HeroBanner({
   home,
   slides = [],
@@ -46,7 +49,19 @@ export function HeroBanner({
   };
   if (home.image && slides.length > 0) {
     return (
-      <HeroCarousel title={home.title} images={[home.image, ...slides]}>
+      <HeroCarousel
+        title={home.title}
+        images={[home.image, ...slides]}
+        secondOverlay={
+          <Link
+            to="/puntos"
+            style={{ left: `${POINTS_BUTTON.left}%`, top: `${POINTS_BUTTON.top}%`, width: `${POINTS_BUTTON.width}%`, height: `${POINTS_BUTTON.height}%` }}
+            className="absolute rounded-[0.6vw] outline-offset-2 ring-2 ring-white/40 animate-pulse transition hover:ring-white/80 focus-visible:ring-white active:scale-95 before:absolute before:-inset-2 before:content-['']"
+          >
+            <span className="sr-only">Ver mis puntos</span>
+          </Link>
+        }
+      >
         <a
           href="#ofertas"
           onClick={goToOffers}
@@ -121,8 +136,8 @@ export function HeroBanner({
   );
 }
 
-// Swipeable banner: native scroll-snap (touch and trackpad), dots, and arrows on larger screens. The main image keeps the "offers" hit area.
-function HeroCarousel({ title, images, children }: { title: string; images: string[]; children: React.ReactNode }) {
+// Swipeable banner: native scroll-snap (touch and trackpad), dots, and arrows on larger screens. The main image keeps the "offers" hit area and the second one the "Ver mis puntos" link.
+function HeroCarousel({ title, images, children, secondOverlay }: { title: string; images: string[]; children: React.ReactNode; secondOverlay?: React.ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const goTo = (i: number) => {
@@ -152,6 +167,7 @@ function HeroCarousel({ title, images, children }: { title: string; images: stri
               className="block aspect-[1683/935] w-full object-cover"
             />
             {i === 0 && children}
+            {i === 1 && secondOverlay}
           </div>
         ))}
       </div>

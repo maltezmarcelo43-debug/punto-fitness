@@ -13,12 +13,14 @@ export const Route = createFileRoute('/api/public/media')({
     const [products,brands,home] = await Promise.all([
       sb.from('products').select('image_url,gallery').eq('published',true).limit(1000),
       sb.from('brands').select('logo_url').eq('published',true).limit(1000),
-      sb.from('store_settings').select('value').eq('key','home').maybeSingle(),
+      sb.from('store_settings').select('key,value').in('key',['home','home_slides']),
     ]);
     if (products.error || brands.error || home.error) return new Response(null,{status:503});
-    const homeValue = home.data?.value;
+    const homeRow = (home.data ?? []).find(r=>r.key==='home');
+    const homeValue = homeRow?.value;
+    const homeSlides = (home.data ?? []).find(r=>r.key==='home_slides')?.value;
     const homeImage = homeValue && typeof homeValue === 'object' && !Array.isArray(homeValue) ? homeValue['image'] : null;
-    const allowed = publicMediaAllowed(path,(products.data??[]).map(p=>({published:true,image:p.image_url,gallery:Array.isArray(p.gallery)?p.gallery.filter((v):v is string=>typeof v==='string'):[]})),(brands.data??[]).map(b=>({published:true,image:b.logo_url})),homeImage);
+    const allowed = publicMediaAllowed(path,(products.data??[]).map(p=>({published:true,image:p.image_url,gallery:Array.isArray(p.gallery)?p.gallery.filter((v):v is string=>typeof v==='string'):[]})),(brands.data??[]).map(b=>({published:true,image:b.logo_url})),homeImage,homeSlides);
     if (!allowed) return new Response(null,{status:404});
     // The public caller has been authorized against publicly visible entity references above.
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
