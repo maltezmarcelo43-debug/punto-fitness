@@ -44,7 +44,7 @@ function CartPage() {
     window.setTimeout(() => {
       remove(id);
       setLeaving((cur) => cur.filter((x) => x !== id));
-    }, 240);
+    }, 320);
   };
 
   return (
@@ -64,7 +64,8 @@ function CartPage() {
           <FreeShippingBar units={cart.count} />
           <ul className="space-y-3">
             {cart.lines.map((l, i) => (
-              <li key={l.variantId} style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }} className={`${leaving.includes(l.variantId) ? "pf-item-out" : "pf-item-in"} flex gap-3 rounded-2xl border border-border bg-card p-3`}>
+              <li key={l.variantId} style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }} className={`${leaving.includes(l.variantId) ? "pf-item-out" : "pf-item-in"} grid`}>
+                <div className="flex min-h-0 gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3">
                 <Link to="/producto/$slug" params={{ slug: l.productSlug }} className="block h-[72px] w-[72px] shrink-0 overflow-hidden rounded-xl bg-product-stage sm:h-24 sm:w-24" tabIndex={-1} aria-hidden="true">
                   {l.image && <img src={l.image} alt="" className="h-full w-full object-contain p-1" loading="lazy" />}
                 </Link>
@@ -84,6 +85,7 @@ function CartPage() {
                       <span key={l.lineTotal} className="pf-bump whitespace-nowrap text-base font-bold tabular-nums">{formatCordobas(l.lineTotal)}</span>
                     </div>
                   )}
+                </div>
                 </div>
               </li>
             ))}
