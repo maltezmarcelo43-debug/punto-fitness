@@ -34,6 +34,7 @@ export function Footer() {
           <Link to="/catalogo" className="inline-flex min-h-11 items-center hover:text-foreground">Catálogo</Link>
           <Link to="/marcas" className="inline-flex min-h-11 items-center hover:text-foreground">Marcas</Link>
           <Link to="/guias" className="inline-flex min-h-11 items-center hover:text-foreground">Guías</Link>
+          <Link to="/acerca" className="inline-flex min-h-11 items-center hover:text-foreground">Acerca de nosotros</Link>
           <Link to="/contacto" className="inline-flex min-h-11 items-center hover:text-foreground">Contacto</Link>
           <Link to="/terminos" className="inline-flex min-h-11 items-center hover:text-foreground">Términos y condiciones</Link>
         </nav>
