@@ -30,11 +30,12 @@ export function Footer() {
           <LogoImage className="h-8 w-8 shrink-0" />
           <p className="font-display text-xs font-bold">Punto Fitness</p>
         </div>
-        <nav aria-label="Pie de página" className="flex items-center gap-5 text-xs text-muted-foreground md:justify-center">
+        <nav aria-label="Pie de página" className="flex flex-wrap items-center gap-x-5 text-xs text-muted-foreground md:justify-center">
           <Link to="/catalogo" className="inline-flex min-h-11 items-center hover:text-foreground">Catálogo</Link>
           <Link to="/marcas" className="inline-flex min-h-11 items-center hover:text-foreground">Marcas</Link>
           <Link to="/guias" className="inline-flex min-h-11 items-center hover:text-foreground">Guías</Link>
           <Link to="/contacto" className="inline-flex min-h-11 items-center hover:text-foreground">Contacto</Link>
+          <Link to="/terminos" className="inline-flex min-h-11 items-center hover:text-foreground">Términos y condiciones</Link>
         </nav>
         {contacts.length > 0 && (
           <nav aria-label="Canales de contacto" className="flex flex-wrap items-center gap-1">
