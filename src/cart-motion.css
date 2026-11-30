@@ -1,0 +1,18 @@
+/* Cart & checkout motion (CSS only; disabled under prefers-reduced-motion) */
+@keyframes pf-item-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes pf-bar-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pf-bump { 0% { transform: scale(1); } 40% { transform: scale(1.12); color: var(--color-primary); } 100% { transform: scale(1); } }
+@keyframes pf-pop { 0% { opacity: 0; transform: scale(0.4); } 60% { transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes pf-fall { 0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0); } 100% { opacity: 0; transform: translate3d(calc((var(--i) - 7) * 16px), 260px, 0) rotate(calc(var(--i) * 70deg)); } }
+.pf-item-in { animation: pf-item-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pf-bar-up { animation: pf-bar-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
+.pf-bump { display: inline-block; animation: pf-bump 300ms ease-out; }
+.pf-pop { animation: pf-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.pf-confetti { position: absolute; top: 40px; left: 50%; width: 0; height: 0; pointer-events: none; }
+.pf-confetti i { position: absolute; width: 8px; height: 14px; border-radius: 2px; background: var(--color-primary); animation: pf-fall 1500ms ease-out calc(var(--i) * 40ms) both; }
+.pf-confetti i:nth-child(3n) { background: var(--color-success); }
+.pf-confetti i:nth-child(3n+1) { background: oklch(0.85 0.17 95); }
+@media (prefers-reduced-motion: reduce) {
+  .pf-item-in, .pf-bar-up, .pf-bump, .pf-pop { animation: none !important; }
+  .pf-confetti { display: none; }
+}

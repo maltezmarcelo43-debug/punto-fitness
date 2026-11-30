@@ -1,3 +1,4 @@
+import "@/cart-motion.css";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -146,8 +147,11 @@ function OrderPage() {
   if (done) {
     const wa = whatsappMessageHref(whatsapp, done.summary);
     return (
-      <div className="mx-auto max-w-xl px-4 pb-40 pt-12 text-center md:py-20">
-        <span className="mx-auto inline-flex h-20 w-20 items-center justify-center rounded-full bg-success/15"><CheckCircle2 className="h-12 w-12 text-success" aria-hidden="true" /></span>
+      <div className="relative mx-auto max-w-xl px-4 pb-40 pt-12 text-center md:py-20">
+        <div className="pf-confetti" aria-hidden="true">
+          {Array.from({ length: 14 }, (_, i) => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}
+        </div>
+        <span className="pf-pop mx-auto inline-flex h-20 w-20 items-center justify-center rounded-full bg-success/15"><CheckCircle2 className="h-12 w-12 text-success" aria-hidden="true" /></span>
         <h1 className="mt-4 text-2xl font-extrabold md:text-3xl">Pedido registrado</h1>
         <p className="mt-2 text-muted-foreground">Tu número de pedido es</p>
         <p className="mx-auto mt-2 w-fit rounded-full bg-primary-soft px-5 py-2 font-display text-2xl font-bold tracking-wider text-primary" data-testid="order-code">{done.code}</p>
@@ -214,7 +218,7 @@ function OrderPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-44 pt-6 md:pt-12 lg:pb-0">
+    <div className="mx-auto max-w-6xl px-4 pb-52 pt-6 md:pt-12 lg:pb-0">
       <h1 className="text-2xl font-extrabold md:text-3xl">Revisar pedido</h1>
       <p className="mt-2 text-sm text-muted-foreground">Sin cuenta y sin pago en línea. Registramos tu pedido y te contactamos para coordinar entrega y pago.</p>
 
@@ -254,7 +258,7 @@ function OrderPage() {
           <FreeShippingBar units={cart.count} />
           <ul className="space-y-3">
             {cart.lines.map((l) => (
-              <li key={l.variantId} className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+              <li key={l.variantId} className="pf-item-in grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 text-sm">
                 <span className="relative block h-12 w-12 rounded-lg bg-product-stage">
                   {l.image && <img src={l.image} alt="" className="h-full w-full rounded-lg object-contain p-0.5" loading="lazy" />}
                   <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground tabular-nums">{l.quantity}</span>
@@ -263,17 +267,17 @@ function OrderPage() {
                   <p className="truncate font-semibold">{l.name}</p>
                   <p className="truncate text-xs text-muted-foreground">{l.variantLabel}</p>
                 </div>
-                {l.available && <span className="tabular-nums">{formatCordobas(l.lineTotal)}</span>}
+                {l.available && <span className="whitespace-nowrap font-semibold tabular-nums">{formatCordobas(l.lineTotal)}</span>}
               </li>
             ))}
           </ul>
           <div className="space-y-2 border-t border-border pt-3 text-sm">
-            <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-bold tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">Envío</span><span className={freeShipping ? "font-semibold text-success" : undefined}>{freeShipping ? <>Gratis · <FreeShippingNote /></> : "Por coordinar"}</span></div>
-            {preview.discount > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Descuento con puntos</span><span className="tabular-nums text-success">−{formatCordobas(preview.discount)}</span></div>}
-            {bundleOff > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Combo{bundlePreview.names.length ? ` ${bundlePreview.names.join(", ")}` : ""}</span><span className="tabular-nums text-success">−{formatCordobas(bundleOff)}</span></div>}
-            {codeOff > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Código {appliedCode?.code}</span><span className="tabular-nums text-success">−{formatCordobas(codeOff)}</span></div>}
-            <div className="flex justify-between pt-1 text-base font-bold"><span>Productos a pagar</span><span className="tabular-nums">{formatCordobas(afterBundle - codeOff)}</span></div>
+            <div className="flex items-baseline justify-between gap-3"><span className="text-muted-foreground">Subtotal</span><span className="whitespace-nowrap font-bold tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
+            <div className="flex items-baseline justify-between gap-3"><span className="text-muted-foreground">Envío</span><span className={freeShipping ? "text-right font-semibold text-success" : "text-right"}>{freeShipping ? <>Gratis · <FreeShippingNote /></> : "Por coordinar"}</span></div>
+            {preview.discount > 0 && <div className="flex items-baseline justify-between gap-3"><span className="text-muted-foreground">Descuento con puntos</span><span className="shrink-0 whitespace-nowrap tabular-nums text-success">−{formatCordobas(preview.discount)}</span></div>}
+            {bundleOff > 0 && <div className="flex items-baseline justify-between gap-3"><span className="min-w-0 text-muted-foreground">Combo{bundlePreview.names.length ? ` ${bundlePreview.names.join(", ")}` : ""}</span><span className="shrink-0 whitespace-nowrap tabular-nums text-success">−{formatCordobas(bundleOff)}</span></div>}
+            {codeOff > 0 && <div className="flex items-baseline justify-between gap-3"><span className="min-w-0 text-muted-foreground">Código {appliedCode?.code}</span><span className="shrink-0 whitespace-nowrap tabular-nums text-success">−{formatCordobas(codeOff)}</span></div>}
+            <div className="flex items-baseline justify-between gap-3 pt-1 text-base font-bold"><span className="min-w-0">Productos a pagar</span><span key={afterBundle - codeOff} className="pf-bump whitespace-nowrap tabular-nums">{formatCordobas(afterBundle - codeOff)}</span></div>
           </div>
           <PointsPanel loyalty={loyalty} max={maxPoints} redeem={redeemNow} onRedeem={setRedeem} />
           <DiscountCodeBox base={afterBundle} applied={appliedCode} onChange={setAppliedCode} disabled={status === "sending"} />
@@ -287,8 +291,8 @@ function OrderPage() {
           )}
           {status === "error" && <p role="alert" className="rounded-lg border border-destructive/40 p-3 text-sm text-destructive">{serverError}</p>}
 
-          <div className="fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-30 flex items-center gap-3 rounded-2xl border border-border bg-card/95 p-3 shadow-lg backdrop-blur-md lg:static lg:block lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
-            <p className="min-w-0 shrink-0 font-display text-lg font-extrabold tabular-nums lg:hidden" aria-hidden="true">{formatCordobas(afterBundle - codeOff)}</p>
+          <div className="pf-bar-up fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-30 flex items-center gap-3 rounded-2xl border border-border bg-card/95 p-3 shadow-lg backdrop-blur-md lg:static lg:block lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
+            <p className="shrink-0 whitespace-nowrap font-display text-lg font-extrabold tabular-nums lg:hidden" aria-hidden="true">{formatCordobas(afterBundle - codeOff)}</p>
             <button type="submit" disabled={!canConfirm || status === "sending"}
               className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 lg:w-full">
               {status === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
