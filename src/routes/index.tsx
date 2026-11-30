@@ -45,12 +45,12 @@ function Home() {
 
       <CategoryTiles categories={data.categories} />
 
-      <div className="mx-auto max-w-7xl px-4 empty:hidden">
+      <OffersGrid products={featured} title="Destacados" id="featured-title" />
+
+      <div id="ofertas" className="mx-auto max-w-7xl scroll-mt-24 px-4 empty:hidden">
         <RestockReminder />
         <CombosSection />
       </div>
-
-      <OffersGrid products={featured} title="Destacados" id="featured-title" />
 
       {data.band.enabled && data.brands.length > 0 && <div className="mt-8 md:mt-12"><BrandBand brands={data.brands} durationSeconds={data.band.durationSeconds} /></div>}
     </>

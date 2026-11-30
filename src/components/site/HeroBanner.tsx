@@ -15,6 +15,17 @@ const SLOTS = [
   "hidden md:block md:right-[30%] md:-bottom-8 md:-rotate-6",
 ] as const;
 
+// Position of the "VER TODAS LAS OFERTAS" button painted in the home banner image, in % of the image.
+const OFFERS_BUTTON = { left: 31.2, top: 54.4, width: 37.5, height: 13.1 } as const;
+
+function scrollToOffers(e: React.MouseEvent<HTMLAnchorElement>) {
+  const target = document.getElementById("ofertas");
+  if (!target) return;
+  e.preventDefault();
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
+
 export function HeroBanner({
   home,
   destination,
@@ -26,23 +37,32 @@ export function HeroBanner({
   suggested?: Category;
   products: Product[];
 }) {
-  const tiles = home.image ? [] : products.filter((p) => p.image).slice(0, SLOTS.length);
+  if (home.image) {
+    return (
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-black">
+        <h1 className="sr-only">{home.title}</h1>
+        <img src={home.image} alt="" fetchPriority="high" width={1683} height={935} className="block h-auto w-full" />
+        <a
+          href="#ofertas"
+          onClick={scrollToOffers}
+          style={{ left: `${OFFERS_BUTTON.left}%`, top: `${OFFERS_BUTTON.top}%`, width: `${OFFERS_BUTTON.width}%`, height: `${OFFERS_BUTTON.height}%` }}
+          className="absolute rounded-[0.6vw] outline-offset-2 ring-2 ring-transparent transition hover:ring-white/70 focus-visible:ring-white active:scale-95 before:absolute before:-inset-2 before:content-['']"
+        >
+          <span className="sr-only">Ver todas las ofertas</span>
+        </a>
+      </div>
+    );
+  }
+  const tiles = products.filter((p) => p.image).slice(0, SLOTS.length);
   return (
     <div
       className="relative isolate overflow-hidden rounded-3xl border border-white/10 text-white"
       style={{ background: "linear-gradient(135deg, oklch(0.27 0.1 292) 0%, oklch(0.16 0.04 288) 55%, oklch(0.12 0.015 285) 100%)" }}
     >
-      {home.image ? (
-        <>
-          <img src={home.image} alt="" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" width={1600} height={900} />
-          <div className="absolute inset-0 -z-10 bg-black/60" aria-hidden="true" />
-        </>
-      ) : (
-        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-          <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/40 blur-3xl md:h-[28rem] md:w-[28rem]" />
-          <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "repeating-linear-gradient(135deg, #fff 0 1px, transparent 1px 14px)" }} />
-        </div>
-      )}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/40 blur-3xl md:h-[28rem] md:w-[28rem]" />
+        <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "repeating-linear-gradient(135deg, #fff 0 1px, transparent 1px 14px)" }} />
+      </div>
 
       {tiles.map((p, i) => (
         <Link
