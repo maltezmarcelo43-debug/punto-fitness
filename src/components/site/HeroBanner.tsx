@@ -22,15 +22,20 @@ const OFFERS_BUTTON = { left: 31.2, top: 54.4, width: 37.5, height: 13.1 } as co
 // Position of the "VER MIS PUNTOS" button painted in the second banner image (points promo), in % of the image.
 const POINTS_BUTTON = { left: 30.6, top: 43, width: 38.8, height: 9.3 } as const;
 
+// Position of the "CONTACTAR POR WHATSAPP" button painted in the third banner image, in % of the image.
+const WHATSAPP_BUTTON = { left: 4.5, top: 59.9, width: 42, height: 18.6 } as const;
+
 export function HeroBanner({
   home,
   slides = [],
+  whatsappHref = null,
   destination,
   suggested,
   products,
 }: {
   home: HomeContent;
   slides?: string[];
+  whatsappHref?: string | null;
   destination: Destination;
   suggested?: Category;
   products: Product[];
@@ -52,7 +57,8 @@ export function HeroBanner({
       <HeroCarousel
         title={home.title}
         images={[home.image, ...slides]}
-        secondOverlay={
+        overlays={{
+          1: (
           <Link
             to="/puntos"
             style={{ left: `${POINTS_BUTTON.left}%`, top: `${POINTS_BUTTON.top}%`, width: `${POINTS_BUTTON.width}%`, height: `${POINTS_BUTTON.height}%` }}
@@ -60,7 +66,19 @@ export function HeroBanner({
           >
             <span className="sr-only">Ver mis puntos</span>
           </Link>
-        }
+          ),
+          ...(whatsappHref ? { 2: (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ left: `${WHATSAPP_BUTTON.left}%`, top: `${WHATSAPP_BUTTON.top}%`, width: `${WHATSAPP_BUTTON.width}%`, height: `${WHATSAPP_BUTTON.height}%` }}
+              className="absolute rounded-[0.6vw] outline-offset-2 ring-2 ring-white/40 animate-pulse transition hover:ring-white/80 focus-visible:ring-white active:scale-95 before:absolute before:-inset-2 before:content-['']"
+            >
+              <span className="sr-only">Contactar por WhatsApp</span>
+            </a>
+          ) } : {}),
+        }}
       >
         <a
           href="#ofertas"
@@ -136,8 +154,8 @@ export function HeroBanner({
   );
 }
 
-// Swipeable banner: native scroll-snap (touch and trackpad), dots, and arrows on larger screens. The main image keeps the "offers" hit area and the second one the "Ver mis puntos" link.
-function HeroCarousel({ title, images, children, secondOverlay }: { title: string; images: string[]; children: React.ReactNode; secondOverlay?: React.ReactNode }) {
+// Swipeable banner: native scroll-snap (touch and trackpad), dots, and arrows on larger screens. The main image keeps the "offers" hit area and the second one the "Ver mis puntos" link and the third one the WhatsApp contact link.
+function HeroCarousel({ title, images, children, overlays = {} }: { title: string; images: string[]; children: React.ReactNode; overlays?: Record<number, React.ReactNode> }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const goTo = (i: number) => {
@@ -167,7 +185,7 @@ function HeroCarousel({ title, images, children, secondOverlay }: { title: strin
               className="block aspect-[1683/935] w-full object-cover"
             />
             {i === 0 && children}
-            {i === 1 && secondOverlay}
+            {i > 0 && overlays[i]}
           </div>
         ))}
       </div>
