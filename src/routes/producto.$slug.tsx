@@ -11,6 +11,7 @@ import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 import { cn } from "@/lib/utils";
 import { Button } from '@/components/ui/button';
 import { ShareButton } from "@/components/site/ShareButton";
+import { FreeShippingNote } from "@/components/site/FreeShippingNote";
 import { FavoriteButton } from "@/components/site/FavoriteButton";
 import { productPath } from "@/lib/share";
 import { complementaryProducts, similarProducts } from "@/lib/related-products";
@@ -115,7 +116,7 @@ function ProductPage() {
             </button>
           </div>
           {variant && <PointsEstimate className="mt-4" paid={variant.price * qty} />}
-          <p className="mt-3 text-xs text-muted-foreground">Envío por coordinar, gratis al llevar 3 o más productos. Confirmamos disponibilidad al recibir tu pedido.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Envío por coordinar. Gratis al llevar 3 o más productos: <FreeShippingNote />. Confirmamos disponibilidad al recibir tu pedido.</p>
           <div className="mt-4 flex items-start gap-2"><FavoriteButton slug={product.slug} name={product.name} className="border border-border bg-card" /><ShareButton path={productPath(product.slug)} label={`${product.name} en Punto Fitness`} /></div>
 
           <div className="mt-8 border-t border-border pt-6">

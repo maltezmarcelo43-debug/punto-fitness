@@ -8,6 +8,7 @@ import { QuantityStepper } from "@/components/site/QuantityStepper";
 import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 import { useLoyalty } from "@/lib/loyalty-query";
 import { FreeShippingBar } from "@/components/site/FreeShippingBar";
+import { FreeShippingNote } from "@/components/site/FreeShippingNote";
 import { freeShippingProgress } from "@/lib/shipping";
 import { useBundlePreview } from "@/components/checkout/useBundlePreview";
 
@@ -77,7 +78,7 @@ function CartPage() {
             <div className="flex justify-between text-sm"><span className="text-muted-foreground">Artículos</span><span className="tabular-nums">{cart.count}</span></div>
             <div className="flex justify-between text-sm"><span className="text-muted-foreground">Subtotal</span><span className="tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
             {bundleOff > 0 && <div className="flex justify-between text-sm"><span className="text-muted-foreground">Ahorro en combo{bundle.names.length ? ` ${bundle.names.join(", ")}` : ""}</span><span className="tabular-nums text-success">−{formatCordobas(bundleOff)}</span></div>}
-            <div className="flex justify-between text-sm"><span className="text-muted-foreground">Envío</span><span className={freeShipping ? "font-semibold text-success" : undefined}>{freeShipping ? "Gratis" : "Se coordina contigo"}</span></div>
+            <div className="flex justify-between text-sm"><span className="text-muted-foreground">Envío</span><span className={freeShipping ? "font-semibold text-success" : undefined}>{freeShipping ? <>Gratis · <FreeShippingNote /></> : "Se coordina contigo"}</span></div>
             <div className="flex justify-between border-t border-border pt-3 text-base font-bold"><span>Total de productos</span><span className="tabular-nums">{formatCordobas(total)}</span></div>
             <PointsEstimate paid={total} carry={loyalty.data?.carry} />
             <p className="text-xs text-muted-foreground">Los precios se verifican al registrar el pedido. Puedes usar tus puntos y un código de descuento al revisar el pedido.</p>
