@@ -1,5 +1,6 @@
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Category, Product } from "@/lib/types";
 import type { HomeContent } from "@/lib/home-content";
 
@@ -20,11 +21,13 @@ const OFFERS_BUTTON = { left: 31.2, top: 54.4, width: 37.5, height: 13.1 } as co
 
 export function HeroBanner({
   home,
+  slides = [],
   destination,
   suggested,
   products,
 }: {
   home: HomeContent;
+  slides?: string[];
   destination: Destination;
   suggested?: Category;
   products: Product[];
@@ -41,6 +44,20 @@ export function HeroBanner({
       void navigate({ to: "/catalogo", search: { q: "", cat: "", sub: "", sort: "destacados", page: 1 } });
     }
   };
+  if (home.image && slides.length > 0) {
+    return (
+      <HeroCarousel title={home.title} images={[home.image, ...slides]}>
+        <a
+          href="#ofertas"
+          onClick={goToOffers}
+          style={{ left: `${OFFERS_BUTTON.left}%`, top: `${OFFERS_BUTTON.top}%`, width: `${OFFERS_BUTTON.width}%`, height: `${OFFERS_BUTTON.height}%` }}
+          className="absolute rounded-[0.6vw] outline-offset-2 ring-2 ring-white/40 animate-pulse transition hover:ring-white/80 focus-visible:ring-white active:scale-95 before:absolute before:-inset-2 before:content-['']"
+        >
+          <span className="sr-only">Ver todas las ofertas</span>
+        </a>
+      </HeroCarousel>
+    );
+  }
   if (home.image) {
     return (
       <div className="relative overflow-hidden rounded-3xl border border-border bg-black">
@@ -99,6 +116,57 @@ export function HeroBanner({
             </Link>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+// Swipeable banner: native scroll-snap (touch and trackpad), dots, and arrows on larger screens. The main image keeps the "offers" hit area.
+function HeroCarousel({ title, images, children }: { title: string; images: string[]; children: React.ReactNode }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const goTo = (i: number) => {
+    const el = scroller.current;
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const next = Math.max(0, Math.min(images.length - 1, i));
+    el.scrollTo({ left: next * el.clientWidth, behavior: reduce ? "auto" : "smooth" });
+  };
+  const arrow = "absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur transition hover:bg-black/70 disabled:pointer-events-none disabled:opacity-0 md:inline-flex";
+  return (
+    <div className="relative overflow-hidden rounded-3xl border border-border bg-black" role="region" aria-roledescription="carrusel" aria-label="Promociones">
+      <h1 className="sr-only">{title}</h1>
+      <div
+        ref={scroller}
+        onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
+        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {images.map((src, i) => (
+          <div key={src} role="group" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${images.length}`} className="relative w-full shrink-0 snap-center">
+            <img
+              src={src}
+              alt=""
+              width={1683}
+              height={935}
+              {...(i === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
+              className="block aspect-[1683/935] w-full object-cover"
+            />
+            {i === 0 && children}
+          </div>
+        ))}
+      </div>
+      <button type="button" aria-label="Imagen anterior" disabled={index === 0} onClick={() => goTo(index - 1)} className={`${arrow} left-3`}>
+        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+      </button>
+      <button type="button" aria-label="Imagen siguiente" disabled={index === images.length - 1} onClick={() => goTo(index + 1)} className={`${arrow} right-3`}>
+        <ChevronRight className="h-5 w-5" aria-hidden="true" />
+      </button>
+      <div className="absolute inset-x-0 bottom-0 z-10 flex justify-center">
+        {images.map((_, i) => (
+          <button key={i} type="button" aria-label={`Ir a la imagen ${i + 1}`} aria-current={i === index ? "true" : undefined} onClick={() => goTo(i)} className="flex h-6 w-6 items-center justify-center">
+            <span className={`block h-1.5 rounded-full bg-white shadow transition-all ${i === index ? "w-4 opacity-100" : "w-1.5 opacity-60"}`} />
+          </button>
+        ))}
       </div>
     </div>
   );

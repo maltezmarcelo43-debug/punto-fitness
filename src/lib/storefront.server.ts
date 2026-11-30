@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { Brand, Category, Channel, ChannelKey, Product, Storefront } from "./types";
 import { parseHomeContent } from './home-content';
+import { parseHomeSlides } from './home-slides';
 import { sanitizeLogoScale } from './brand-logo';
 import { parseCategoryPhotos } from './category-photos';
 import { parseAllExtras } from './product-extras';
@@ -120,6 +121,7 @@ export async function loadStorefront(): Promise<Storefront> {
       brands: brandList,
       channels: chan,
       home: parseHomeContent(setting('home')),
+      homeSlides: parseHomeSlides((settings.data ?? []).find((r) => r.key === 'home_slides')?.value),
       categoryPhotos,
       band: {
         enabled: band?.["enabled"] !== false,

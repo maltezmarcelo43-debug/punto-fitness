@@ -53,6 +53,8 @@ export type Storefront = {
   band: { enabled: boolean; durationSeconds: number };
   pageSize: number;
   home?: import('./home-content').HomeContent;
+  /** Extra home banner images shown after the main one (carousel). */
+  homeSlides?: string[];
   /** Category slug -> photo URL chosen in the admin (Personalizar tienda). */
   categoryPhotos?: Record<string, string>;
 };
