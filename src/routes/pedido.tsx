@@ -20,6 +20,7 @@ import { checkoutPreview, maxRedeemable } from "@/lib/loyalty";
 import { DiscountCodeBox, type AppliedCode } from "@/components/checkout/DiscountCodeBox";
 import { useBundlePreview } from "@/components/checkout/useBundlePreview";
 import { FreeShippingBar } from "@/components/site/FreeShippingBar";
+import { FreeShippingNote } from "@/components/site/FreeShippingNote";
 import { freeShippingProgress } from "@/lib/shipping";
 import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 import { rememberPlacedOrder } from "@/lib/order-history-store";
@@ -268,7 +269,7 @@ function OrderPage() {
           </ul>
           <div className="space-y-2 border-t border-border pt-3 text-sm">
             <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-bold tabular-nums">{formatCordobas(cart.subtotal)}</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">Envío</span><span className={freeShipping ? "font-semibold text-success" : undefined}>{freeShipping ? "Gratis" : "Por coordinar"}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Envío</span><span className={freeShipping ? "font-semibold text-success" : undefined}>{freeShipping ? <>Gratis · <FreeShippingNote /></> : "Por coordinar"}</span></div>
             {preview.discount > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Descuento con puntos</span><span className="tabular-nums text-success">−{formatCordobas(preview.discount)}</span></div>}
             {bundleOff > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Combo{bundlePreview.names.length ? ` ${bundlePreview.names.join(", ")}` : ""}</span><span className="tabular-nums text-success">−{formatCordobas(bundleOff)}</span></div>}
             {codeOff > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Código {appliedCode?.code}</span><span className="tabular-nums text-success">−{formatCordobas(codeOff)}</span></div>}
