@@ -1,4 +1,5 @@
 import { Truck } from "lucide-react";
+import { FreeShippingNote } from "./FreeShippingNote";
 import { freeShippingProgress, FREE_SHIPPING_MIN_ITEMS } from "@/lib/shipping";
 
 export function FreeShippingBar({ units }: { units: number }) {
@@ -14,6 +15,7 @@ export function FreeShippingBar({ units }: { units: number }) {
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={FREE_SHIPPING_MIN_ITEMS} aria-valuenow={Math.min(units, FREE_SHIPPING_MIN_ITEMS)} aria-label="Progreso hacia envío gratis">
         <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${Math.round(p.ratio * 100)}%` }} />
       </div>
+      <p className="mt-2 text-xs text-muted-foreground"><FreeShippingNote /></p>
     </div>
   );
 }

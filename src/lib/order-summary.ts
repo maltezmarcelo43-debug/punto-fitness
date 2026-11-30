@@ -13,7 +13,7 @@ export function buildOrderSummary(lines: ResolvedLine[], subtotal: number, custo
   if (codeDiscount > 0) out.push(`Código ${discountCode}: -${formatCordobas(codeDiscount)}`);
   if (discount > 0 || codeDiscount > 0 || bundleDiscount > 0) out.push(`Productos a pagar: ${formatCordobas(subtotal - discount - codeDiscount - bundleDiscount)}`);
   const units = lines.filter((l) => l.available).reduce((n, l) => n + l.quantity, 0);
-  out.push(freeShippingProgress(units).qualifies ? "Envío: gratis (3 o más productos)" : "Envío: por coordinar");
+  out.push(freeShippingProgress(units).qualifies ? "Envío: gratis con 3 o más productos (solo casco urbano de Managua; no aplica a CargoTrans)" : "Envío: por coordinar");
   if (customer) {
     out.push("", `Nombre: ${customer.name}`, `Teléfono: ${customer.phone}`);
     if (customer.email) out.push(`Correo: ${customer.email}`);
