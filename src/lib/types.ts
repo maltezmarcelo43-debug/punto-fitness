@@ -3,6 +3,8 @@ export type Variant = {
   label: string;
   price: number;
   stock: number | null;
+  /** Previous price set in the admin; only present when higher than price. */
+  compareAt?: number;
 };
 
 export type Product = {
@@ -20,6 +22,10 @@ export type Product = {
   featured: boolean;
   sortOrder: number;
   variants: Variant[];
+  badges?: string[];
+  benefits?: string[];
+  usage?: string;
+  warnings?: string;
   /** Demo content from the design prototype; never orderable. */
   preview: boolean;
 };

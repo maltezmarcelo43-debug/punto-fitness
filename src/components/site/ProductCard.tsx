@@ -3,6 +3,7 @@ import { ImageOff, Plus } from "lucide-react";
 import { toast } from "sonner";
 import type { Product } from "@/lib/types";
 import { formatCordobas, minPrice } from "@/lib/format";
+import { discountPercent } from "@/lib/product-extras";
 import { useCart } from "@/lib/cart";
 import { FavoriteButton } from "./FavoriteButton";
 
@@ -54,6 +55,8 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
   const addToCart = useAddToCart();
   const price = minPrice(product.variants);
   const single = product.variants.length === 1 ? product.variants[0] : undefined;
+  const cheapest = product.variants.find((v) => v.price === price);
+  const pct = cheapest ? discountPercent(cheapest.price, cheapest.compareAt) : null;
   return (
     <article className="pf-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <div className="relative aspect-square overflow-hidden bg-product-stage">
@@ -62,6 +65,12 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
           <ProductImage product={product} eager={eager} className="pf-card-img h-full w-full object-contain p-2 sm:p-3" />
         </Link>
         <FavoriteButton slug={product.slug} name={product.name} className="absolute left-2 top-2" />
+        {(!!pct || (product.badges?.length ?? 0) > 0) && (
+          <div className="pointer-events-none absolute right-2 top-2 flex flex-col items-end gap-1">
+            {pct && <span className="rounded-full bg-destructive px-2 py-0.5 text-[11px] font-bold text-white">-{pct}%</span>}
+            {product.badges?.slice(0, 2).map((b) => <span key={b} className="rounded-full bg-highlight px-2 py-0.5 text-[11px] font-bold text-foreground">{b}</span>)}
+          </div>
+        )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
         {product.brand && <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{product.brand}</p>}
@@ -77,6 +86,7 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
           <p className="min-w-0 font-display text-base font-extrabold leading-tight tabular-nums [overflow-wrap:anywhere] sm:text-xl">
             {!single && <span className="mr-1 block text-[11px] font-medium text-muted-foreground">Desde</span>}
             {price !== null ? formatCordobas(price) : "—"}
+            {pct && cheapest?.compareAt && <span className="ml-1.5 text-[11px] font-medium text-muted-foreground line-through sm:text-xs">{formatCordobas(cheapest.compareAt)}</span>}
           </p>
           {single ? (
             <button

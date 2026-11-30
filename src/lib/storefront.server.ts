@@ -4,6 +4,7 @@ import type { Brand, Category, Channel, ChannelKey, Product, Storefront } from "
 import { parseHomeContent } from './home-content';
 import { sanitizeLogoScale } from './brand-logo';
 import { parseCategoryPhotos } from './category-photos';
+import { parseAllExtras } from './product-extras';
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -56,10 +57,12 @@ export async function loadStorefront(): Promise<Storefront> {
       parentSlug: catRows.find((p) => p.id === c.parent_id)?.slug ?? null,
     }));
     const brandList: Brand[] = (brands.data ?? []).map((b) => ({ id: b.id, name: b.name, logo: b.logo_url, logoScale: sanitizeLogoScale(b.logo_scale), description: b.description }));
+    const extrasById = parseAllExtras((settings.data ?? []).find((s) => s.key === 'product_extras')?.value);
     const live: Product[] = (products.data ?? [])
       .map((p) => {
         const cat = catRows.find((c) => c.id === p.category_id);
         const sub = catRows.find((c) => c.id === p.subcategory_id);
+        const ex = extrasById[p.id];
         return {
           id: p.id,
           slug: p.slug,
@@ -75,10 +78,18 @@ export async function loadStorefront(): Promise<Storefront> {
           featured: p.featured,
           sortOrder: p.sort_order,
           preview: false,
+          ...(ex?.badges.length ? { badges: ex.badges } : {}),
+          ...(ex?.benefits.length ? { benefits: ex.benefits } : {}),
+          ...(ex?.usage ? { usage: ex.usage } : {}),
+          ...(ex?.warnings ? { warnings: ex.warnings } : {}),
           variants: (p.product_variants ?? [])
             .filter((v) => v.active)
             .sort((a, b) => a.sort_order - b.sort_order)
-            .map((v) => ({ id: v.id, label: v.label, price: Number(v.price), stock: v.stock })),
+            .map((v) => {
+              const price = Number(v.price);
+              const prev = ex?.compare[v.label];
+              return { id: v.id, label: v.label, price, stock: v.stock, ...(prev && prev > price ? { compareAt: prev } : {}) };
+            }),
         };
       })
       .filter((p) => p.variants.length > 0);

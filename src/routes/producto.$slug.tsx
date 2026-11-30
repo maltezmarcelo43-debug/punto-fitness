@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ChevronLeft, ShoppingBag } from "lucide-react";
+import { Check, ChevronLeft, ShoppingBag, TriangleAlert } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { formatCordobas } from "@/lib/format";
 import { clampQty } from "@/lib/cart-logic";
@@ -14,6 +14,7 @@ import { ShareButton } from "@/components/site/ShareButton";
 import { FreeShippingNote } from "@/components/site/FreeShippingNote";
 import { FavoriteButton } from "@/components/site/FavoriteButton";
 import { productPath } from "@/lib/share";
+import { discountPercent } from "@/lib/product-extras";
 import { complementaryProducts, similarProducts } from "@/lib/related-products";
 
 export const Route = createFileRoute("/producto/$slug")({
@@ -69,6 +70,7 @@ function ProductPage() {
   const related = similarProducts(product, data.products);
   const complements = complementaryProducts(product, data.products);
   const outOfStock = variant?.stock === 0;
+  const pct = variant ? discountPercent(variant.price, variant.compareAt) : null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 md:pt-10">
@@ -84,11 +86,18 @@ function ProductPage() {
         </div>
         <div className="flex flex-col">
           {product.brand && <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">{product.brand}</p>}
+          {(product.badges?.length ?? 0) > 0 && <ul className="mt-3 flex flex-wrap gap-2" aria-label="Etiquetas">{product.badges?.map((b) => <li key={b} className="rounded-full bg-highlight px-3 py-1 text-xs font-bold text-foreground">{b}</li>)}</ul>}
           <h1 className="mt-2 text-2xl font-extrabold leading-tight md:text-4xl">{product.name}</h1>
           {(product.categoryName || product.subName) && (
             <p className="mt-2 text-sm text-muted-foreground">{[product.categoryName, product.subName].filter(Boolean).join(" · ")}</p>
           )}
-          <p className="mt-5 font-display text-3xl font-bold tabular-nums">{variant ? formatCordobas(variant.price) : "—"}</p>
+          <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-3xl font-bold tabular-nums">
+            {variant ? formatCordobas(variant.price) : "—"}
+            {pct && variant?.compareAt && <>
+              <span className="text-lg font-medium text-muted-foreground line-through">{formatCordobas(variant.compareAt)}</span>
+              <span className="rounded-full bg-destructive px-2.5 py-0.5 text-sm font-bold text-white">-{pct}%</span>
+            </>}
+          </p>
 
           <fieldset className="mt-6">
             <legend className="mb-2 text-sm font-semibold">Presentación</legend>
@@ -125,6 +134,27 @@ function ProductPage() {
               {product.description || "Descripción pendiente de publicar."}
             </p>
           </div>
+
+          {(product.benefits?.length ?? 0) > 0 && (
+            <div className="mt-6 border-t border-border pt-6">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Beneficios</h2>
+              <ul className="mt-3 space-y-2">
+                {product.benefits?.map((b) => <li key={b} className="flex items-start gap-2 text-sm"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span>{b}</span></li>)}
+              </ul>
+            </div>
+          )}
+          {product.usage && (
+            <div className="mt-6 border-t border-border pt-6">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Modo de uso</h2>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{product.usage}</p>
+            </div>
+          )}
+          {product.warnings && (
+            <div className="mt-6 rounded-xl border border-border bg-muted/50 p-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider"><TriangleAlert className="h-4 w-4" aria-hidden="true" /> Advertencias</h2>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{product.warnings}</p>
+            </div>
+          )}
         </div>
       </div>
 
