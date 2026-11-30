@@ -43,7 +43,7 @@ function Home() {
         <HeroBanner home={home} destination={ctaDestination} suggested={suggested} products={featured} />
       </section>
 
-      <CategoryTiles categories={data.categories} />
+      {data.band.enabled && data.brands.length > 0 && <div className="mt-6 md:mt-8"><BrandBand brands={data.brands} durationSeconds={data.band.durationSeconds} /></div>}
 
       <OffersGrid products={featured} title="Destacados" id="featured-title" />
 
@@ -52,7 +52,7 @@ function Home() {
         <CombosSection />
       </div>
 
-      {data.band.enabled && data.brands.length > 0 && <div className="mt-8 md:mt-12"><BrandBand brands={data.brands} durationSeconds={data.band.durationSeconds} /></div>}
+      <CategoryTiles categories={data.categories} />
     </>
   );
 }
