@@ -45,6 +45,8 @@ function Home() {
 
       {data.band.enabled && data.brands.length > 0 && <div className="mt-6 md:mt-8"><BrandBand brands={data.brands} durationSeconds={data.band.durationSeconds} /></div>}
 
+      <CategoryTiles categories={data.categories} products={data.products} />
+
       <OffersGrid products={featured} title="Destacados" id="featured-title" />
 
       <div id="ofertas" className="mx-auto max-w-7xl scroll-mt-24 px-4 empty:hidden">
@@ -52,7 +54,6 @@ function Home() {
         <CombosSection />
       </div>
 
-      <CategoryTiles categories={data.categories} />
     </>
   );
 }

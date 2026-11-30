@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Dumbbell, Flame, FlaskConical, Layers, Zap, type LucideIcon } from "lucide-react";
-import type { Category } from "@/lib/types";
+import { ArrowRight, Dumbbell, Flame, FlaskConical, Layers, Zap, type LucideIcon } from "lucide-react";
+import type { Category, Product } from "@/lib/types";
 
 const ICONS: Record<string, LucideIcon> = {
   proteinas: Dumbbell,
@@ -9,8 +9,16 @@ const ICONS: Record<string, LucideIcon> = {
   quemadores: Flame,
 };
 
-/** Rounded category tiles: top-level categories only, icon by slug with a neutral fallback. */
-export function CategoryTiles({ categories }: { categories: Category[] }) {
+// Brand-violet family: each category gets its own shade so the row feels alive but on-palette.
+const GRADIENTS = [
+  "linear-gradient(135deg, oklch(0.52 0.23 293), oklch(0.29 0.12 290))",
+  "linear-gradient(135deg, oklch(0.56 0.22 330), oklch(0.31 0.12 320))",
+  "linear-gradient(135deg, oklch(0.5 0.2 265), oklch(0.27 0.1 270))",
+  "linear-gradient(135deg, oklch(0.54 0.2 310), oklch(0.3 0.1 300))",
+];
+
+/** Category cards: top-level categories only, each with a real product photo and its own gradient. */
+export function CategoryTiles({ categories, products }: { categories: Category[]; products: Product[] }) {
   const top = categories.filter((c) => !c.parentSlug);
   if (top.length === 0) return null;
   return (
@@ -19,20 +27,32 @@ export function CategoryTiles({ categories }: { categories: Category[] }) {
         <h2 id="home-cats" className="text-lg font-extrabold md:text-2xl">Categorías</h2>
         <Link to="/catalogo" className="inline-flex h-11 items-center text-sm font-semibold text-primary hover:underline">Ver todo</Link>
       </div>
-      <ul className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] md:grid md:grid-cols-4 lg:grid-cols-6 [&::-webkit-scrollbar]:hidden">
-        {top.map((c) => {
+      <ul className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] md:grid md:grid-cols-4 lg:grid-cols-6 [&::-webkit-scrollbar]:hidden">
+        {top.map((c, i) => {
           const Icon = ICONS[c.slug] ?? Layers;
+          const photo = products.find((p) => p.categorySlug === c.slug && p.image)?.image ?? null;
           return (
-            <li key={c.id} className="w-24 shrink-0 md:w-auto">
+            <li key={c.id} className="w-36 shrink-0 md:w-auto">
               <Link
                 to="/catalogo"
                 search={{ q: "", cat: c.slug, sub: "", sort: "destacados", page: 1 }}
-                className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-3 text-center transition-colors hover:border-primary"
+                style={{ background: GRADIENTS[i % GRADIENTS.length] }}
+                className="group relative flex h-32 flex-col justify-between overflow-hidden rounded-2xl p-3 text-white shadow-md transition-transform duration-200 active:scale-95 md:h-36 md:hover:-translate-y-1"
               >
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft text-primary">
-                  <Icon className="h-6 w-6" aria-hidden="true" />
+                <span className="line-clamp-2 max-w-[68%] text-sm font-extrabold leading-tight md:text-base">{c.name}</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/20 transition-transform group-hover:translate-x-1">
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span className="line-clamp-2 text-xs font-semibold leading-tight">{c.name}</span>
+                {photo ? (
+                  <img
+                    src={photo}
+                    alt=""
+                    loading="lazy"
+                    className="absolute -bottom-3 -right-3 h-20 w-20 rotate-12 rounded-xl bg-white object-contain p-1 shadow-xl transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110 md:h-24 md:w-24"
+                  />
+                ) : (
+                  <Icon className="absolute -bottom-2 -right-2 h-20 w-20 rotate-12 text-white/25" aria-hidden="true" />
+                )}
               </Link>
             </li>
           );
