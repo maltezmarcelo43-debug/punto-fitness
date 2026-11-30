@@ -1,30 +1,24 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Copy, ArrowLeft, Trash2, Save, Search } from 'lucide-react';
+import { Plus, Copy, ArrowLeft, Trash2, Save, Search, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { formatCordobas, slugify } from '@/lib/format';
 import { newProduct, productError, type ProductDraft, type VariantDraft } from '@/lib/admin-product';
 import { validImageReference } from '@/lib/media';
-import { BADGE_SUGGESTIONS, emptyExtras, parseAllExtras, parseExtras, type ProductExtras } from '@/lib/product-extras';
+import { BADGE_SUGGESTIONS, emptyExtras, parseExtras, type ProductExtras } from '@/lib/product-extras';
 import { Field, inputCls, Panel, Toggle } from './ui';
 import { useAdminDirty, useAdminSaved } from './hooks';
 import { useAdminCategories } from './CategoriesPanel';
 import { AdminImage, MediaUpload } from './MediaUpload';
+import { readAllExtras, writeExtras } from './extras-store';
+import { ProductImport } from './ProductImport';
 
 export function useAdminProducts() {
   return useQuery({queryKey:['admin','products'],queryFn:async()=>{
     const {data,error}=await supabase.from('products').select('*, product_variants(*)').order('sort_order').order('name').limit(1000);
     if(error)throw error;return data;
   }});
-}
-
-async function readAllExtras(){const {data,error}=await supabase.from('store_settings').select('value').eq('key','product_extras').maybeSingle();if(error)throw error;return parseAllExtras(data?.value);}
-async function writeExtras(id:string,ex:ProductExtras|null){
-  const all=await readAllExtras();
-  const empty=!ex||(!ex.badges.length&&!ex.benefits.length&&!ex.usage&&!ex.warnings&&!Object.keys(ex.compare).length);
-  if(empty)delete all[id];else all[id]=ex;
-  const {error}=await supabase.from('store_settings').upsert([{key:'product_extras',value:all}]);if(error)throw error;
 }
 
 export function ProductsPanel() {
@@ -34,8 +28,9 @@ export function ProductsPanel() {
   const brands=useQuery({queryKey:['admin','brands'],queryFn:async()=>{const {data,error}=await supabase.from('brands').select('*').order('sort_order').limit(1000);if(error)throw error;return data;}});
   const extras=useQuery({queryKey:['admin','product_extras'],queryFn:readAllExtras});
   const [editing,setEditing]=useState<ProductDraft|null>(null);
-  const [isExisting,setIsExisting]=useState(false);
+  const [isExisting,setIsExisting]=useState(false);const [importing,setImporting]=useState(false);
   const [q,setQ]=useState('');const [state,setState]=useState('all');const [category,setCategory]=useState('');
+  if(importing)return <ProductImport ctx={{cats:cats??[],brands:brands.data??[],existingSlugs:(products.data??[]).map(p=>p.slug)}} onCancel={()=>setImporting(false)} onDone={()=>{setImporting(false);saved([['admin','products'],['admin','summary'],['admin','product_extras']]);}}/>;
   if(editing&&extras.isPending)return <p>Cargando…</p>;
   if(editing)return <ProductForm key={editing.id} initial={editing} initialExtras={extras.data?.[editing.id]??emptyExtras()} existing={isExisting} cats={cats??[]} brands={brands.data??[]} onCancel={()=>setEditing(null)} onDone={()=>{setEditing(null);saved([['admin','products'],['admin','summary'],['admin','product_extras']]);}}/>;
   const list=(products.data??[]).filter(p=>p.name.toLocaleLowerCase('es').includes(q.toLocaleLowerCase('es'))&&(state==='all'||p.published===(state==='published'))&&(!category||p.category_id===category));
@@ -43,7 +38,7 @@ export function ProductsPanel() {
     setIsExisting(!duplicate);
     setEditing({id:duplicate?crypto.randomUUID():p.id,name:duplicate?`${p.name} (copia)`:p.name,slug:duplicate?`${p.slug}-copia-${crypto.randomUUID().slice(0,6)}`:p.slug,description:p.description??'',brand_id:p.brand_id??'',category_id:p.category_id??'',subcategory_id:p.subcategory_id??'',image_url:p.image_url??'',gallery:Array.isArray(p.gallery)?p.gallery.filter((v):v is string=>typeof v==='string'):[],published:duplicate?false:p.published,featured:duplicate?false:p.featured,sort_order:p.sort_order,variants:p.product_variants.map(v=>({...(!duplicate?{id:v.id}:{}),label:v.label,price:String(v.price),stock:v.stock===null?'':String(v.stock),active:v.active}))});
   };
-  return <Panel title="Productos" actions={<Button onClick={()=>{setIsExisting(false);setEditing(newProduct());}}><Plus/> Nuevo producto</Button>}>
+  return <Panel title="Productos" actions={<div className="flex flex-wrap gap-2"><Button variant="outline" onClick={()=>setImporting(true)}><Upload/> Importar</Button><Button onClick={()=>{setIsExisting(false);setEditing(newProduct());}}><Plus/> Nuevo producto</Button></div>}>
     <div className="mb-6 grid gap-3 sm:grid-cols-3"><Field label="Buscar productos" htmlFor="admin-search"><div className="relative"><Search className="absolute left-3 top-3 h-5 w-5 text-muted-foreground"/><input id="admin-search" value={q} onChange={e=>setQ(e.target.value)} className={`${inputCls} pl-10`}/></div></Field><Field label="Estado" htmlFor="admin-state"><select id="admin-state" value={state} onChange={e=>setState(e.target.value)} className={inputCls}><option value="all">Todos</option><option value="published">Publicados</option><option value="draft">Borradores</option></select></Field><Field label="Categoría" htmlFor="admin-category"><select id="admin-category" value={category} onChange={e=>setCategory(e.target.value)} className={inputCls}><option value="">Todas</option>{(cats??[]).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></Field></div>
     {products.isPending?<p>Cargando productos…</p>:products.error?<p role="alert" className="text-destructive">{products.error.message}</p>:list.length===0?<p className="py-8 text-center text-muted-foreground">Sin productos con estos filtros.</p>:<ul className="divide-y divide-border">{list.map(p=><li key={p.id} className="flex flex-wrap items-center gap-3 py-4"><div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg bg-muted"><AdminImage value={p.image_url??''} className="h-full w-full object-contain"/></div><div className="min-w-0 flex-1"><p className="break-words font-semibold">{p.name}</p><p className="mt-1 text-xs text-muted-foreground"><span className={p.published?'text-primary':''}>{p.published?'Publicado':'Borrador'}</span> · {p.product_variants.length} presentaciones{p.product_variants.length?` · desde ${formatCordobas(Math.min(...p.product_variants.map(v=>Number(v.price))))}`:''}</p></div><div className="flex gap-2"><Button variant="outline" onClick={()=>open(p)}>Editar</Button><Button variant="ghost" size="icon" aria-label={`Duplicar ${p.name}`} onClick={()=>open(p,true)}><Copy/></Button></div></li>)}</ul>}
   </Panel>;
