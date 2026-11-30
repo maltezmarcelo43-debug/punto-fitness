@@ -3,6 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import type { Brand, Category, Channel, ChannelKey, Product, Storefront } from "./types";
 import { parseHomeContent } from './home-content';
 import { sanitizeLogoScale } from './brand-logo';
+import { parseCategoryPhotos } from './category-photos';
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -93,6 +94,13 @@ export async function loadStorefront(): Promise<Storefront> {
     const duration = Number(band?.["duration_seconds"]);
     const pageSize = Number(catalog?.["page_size"]);
 
+    const photoIds = parseCategoryPhotos(setting('category_photos'));
+    const categoryPhotos: Record<string, string> = {};
+    for (const [slug, id] of Object.entries(photoIds)) {
+      const image = live.find((p) => p.id === id)?.image;
+      if (image) categoryPhotos[slug] = image;
+    }
+
     return {
       source: "live",
       backendOk: true,
@@ -101,6 +109,7 @@ export async function loadStorefront(): Promise<Storefront> {
       brands: brandList,
       channels: chan,
       home: parseHomeContent(setting('home')),
+      categoryPhotos,
       band: {
         enabled: band?.["enabled"] !== false,
         durationSeconds: Number.isFinite(duration) && duration >= 8 && duration <= 120 ? duration : 30,

@@ -47,4 +47,6 @@ export type Storefront = {
   band: { enabled: boolean; durationSeconds: number };
   pageSize: number;
   home?: import('./home-content').HomeContent;
+  /** Category slug -> photo URL chosen in the admin (Personalizar tienda). */
+  categoryPhotos?: Record<string, string>;
 };
