@@ -162,7 +162,8 @@ function Catalog() {
         </div>
       ) : result.total === 0 ? (
         <div className="py-8 text-center">
-          <p className="font-semibold">No encontramos productos con esos filtros.</p>
+          <p className="font-semibold">{search.q ? `No encontramos resultados para “${search.q}”.` : "No encontramos productos con esos filtros."}</p>
+          {search.q && <p className="mt-2 text-sm text-muted-foreground">Revisa la escritura, prueba otra palabra o <Link to="/contacto" className="font-semibold text-primary hover:underline">escríbenos</Link> y te ayudamos.</p>}
           <Link to="/catalogo" search={{ q: "", cat: "", sub: "", brand: "", sort: "destacados", page: 1 }} className="mt-4 inline-flex h-11 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:border-primary">
             Limpiar filtros
           </Link>
