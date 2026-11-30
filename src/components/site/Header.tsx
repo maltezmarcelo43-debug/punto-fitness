@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CircleUser, Heart, Menu, Search, ShoppingBag } from "lucide-react";
-import { ThemeToggle } from "./ThemeToggle";
 import { useCustomerAuth } from "@/lib/customer-auth";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useCart } from "@/lib/cart";
@@ -89,7 +88,6 @@ export function Header() {
         >
           <Search className="h-5 w-5" aria-hidden="true" />
         </Link>
-        <ThemeToggle className="ml-auto md:ml-0" />
         <Link
           to="/favoritos"
           className="relative hidden h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors hover:text-primary md:inline-flex"
