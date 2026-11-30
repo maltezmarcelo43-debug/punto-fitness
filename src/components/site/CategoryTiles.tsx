@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Dumbbell, Flame, FlaskConical, Layers, Zap, type LucideIcon } from "lucide-react";
-import type { Category, Product } from "@/lib/types";
+import type { Category } from "@/lib/types";
 
 const ICONS: Record<string, LucideIcon> = {
   proteinas: Dumbbell,
@@ -17,8 +17,8 @@ const GRADIENTS = [
   "linear-gradient(135deg, oklch(0.54 0.2 310), oklch(0.3 0.1 300))",
 ];
 
-/** Category cards: top-level categories only, each with a real product photo and its own gradient. */
-export function CategoryTiles({ categories, products }: { categories: Category[]; products: Product[] }) {
+/** Category cards: top-level categories only, each with the photo chosen in the admin (or an icon) and its own gradient. */
+export function CategoryTiles({ categories, photos }: { categories: Category[]; photos: Record<string, string> }) {
   const top = categories.filter((c) => !c.parentSlug);
   if (top.length === 0) return null;
   return (
@@ -30,7 +30,7 @@ export function CategoryTiles({ categories, products }: { categories: Category[]
       <ul className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] md:grid md:grid-cols-4 lg:grid-cols-6 [&::-webkit-scrollbar]:hidden">
         {top.map((c, i) => {
           const Icon = ICONS[c.slug] ?? Layers;
-          const photo = products.find((p) => p.categorySlug === c.slug && p.image)?.image ?? null;
+          const photo = photos[c.slug] ?? null;
           return (
             <li key={c.id} className="w-36 shrink-0 md:w-auto">
               <Link
