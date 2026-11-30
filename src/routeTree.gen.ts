@@ -16,6 +16,7 @@ import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as CuentaRouteImport } from './routes/cuenta'
 import { Route as DireccionesRouteImport } from './routes/direcciones'
+import { Route as EnvioGratisRouteImport } from './routes/envio-gratis'
 import { Route as FavoritosRouteImport } from './routes/favoritos'
 import { Route as GuiasRouteImport } from './routes/guias'
 import { Route as MarcasRouteImport } from './routes/marcas'
@@ -62,6 +63,11 @@ const CuentaRoute = CuentaRouteImport.update({
 const DireccionesRoute = DireccionesRouteImport.update({
   id: '/direcciones',
   path: '/direcciones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnvioGratisRoute = EnvioGratisRouteImport.update({
+  id: '/envio-gratis',
+  path: '/envio-gratis',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavoritosRoute = FavoritosRouteImport.update({
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/contacto': typeof ContactoRoute
   '/cuenta': typeof CuentaRoute
   '/direcciones': typeof DireccionesRoute
+  '/envio-gratis': typeof EnvioGratisRoute
   '/favoritos': typeof FavoritosRoute
   '/guias': typeof GuiasRoute
   '/marcas': typeof MarcasRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/contacto': typeof ContactoRoute
   '/cuenta': typeof CuentaRoute
   '/direcciones': typeof DireccionesRoute
+  '/envio-gratis': typeof EnvioGratisRoute
   '/favoritos': typeof FavoritosRoute
   '/guias': typeof GuiasRoute
   '/marcas': typeof MarcasRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/contacto': typeof ContactoRoute
   '/cuenta': typeof CuentaRoute
   '/direcciones': typeof DireccionesRoute
+  '/envio-gratis': typeof EnvioGratisRoute
   '/favoritos': typeof FavoritosRoute
   '/guias': typeof GuiasRoute
   '/marcas': typeof MarcasRoute
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/cuenta'
     | '/direcciones'
+    | '/envio-gratis'
     | '/favoritos'
     | '/guias'
     | '/marcas'
@@ -220,6 +230,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/cuenta'
     | '/direcciones'
+    | '/envio-gratis'
     | '/favoritos'
     | '/guias'
     | '/marcas'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/cuenta'
     | '/direcciones'
+    | '/envio-gratis'
     | '/favoritos'
     | '/guias'
     | '/marcas'
@@ -263,6 +275,7 @@ export interface RootRouteChildren {
   ContactoRoute: typeof ContactoRoute
   CuentaRoute: typeof CuentaRoute
   DireccionesRoute: typeof DireccionesRoute
+  EnvioGratisRoute: typeof EnvioGratisRoute
   FavoritosRoute: typeof FavoritosRoute
   GuiasRoute: typeof GuiasRoute
   MarcasRoute: typeof MarcasRoute
@@ -326,6 +339,13 @@ declare module '@tanstack/react-router' {
       path: '/direcciones'
       fullPath: '/direcciones'
       preLoaderRoute: typeof DireccionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/envio-gratis': {
+      id: '/envio-gratis'
+      path: '/envio-gratis'
+      fullPath: '/envio-gratis'
+      preLoaderRoute: typeof EnvioGratisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favoritos': {
@@ -423,6 +443,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactoRoute: ContactoRoute,
   CuentaRoute: CuentaRoute,
   DireccionesRoute: DireccionesRoute,
+  EnvioGratisRoute: EnvioGratisRoute,
   FavoritosRoute: FavoritosRoute,
   GuiasRoute: GuiasRoute,
   MarcasRoute: MarcasRoute,
