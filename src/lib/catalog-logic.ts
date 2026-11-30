@@ -1,5 +1,6 @@
 import type { Product } from "./types";
 import { minPrice } from "./format";
+import { parseQuery, searchScore } from "./search";
 
 export type SortKey = "destacados" | "precio-asc" | "precio-desc" | "nombre";
 
@@ -11,22 +12,18 @@ export const SORT_LABELS: Record<SortKey, string> = {
 };
 
 export function normalize(text: string): string {
-  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 }
 
 export type CatalogQuery = { q: string; cat: string; sub: string; brand?: string; sort: SortKey; page: number; pageSize: number };
 
 export function filterProducts(products: Product[], q: string, cat: string, sub: string, brand = ""): Product[] {
-  const terms = normalize(q).split(/\s+/).filter(Boolean);
+  const terms = parseQuery(q);
   return products.filter((p) => {
     if (brand && (p.preview || p.brand !== brand)) return false;
     if (cat && p.categorySlug !== cat) return false;
     if (sub && p.subSlug !== sub) return false;
-    if (terms.length === 0) return true;
-    const hay = normalize(
-      [p.name, p.brand ?? "", p.categoryName ?? "", p.subName ?? "", ...p.variants.map((v) => v.label)].join(" "),
-    );
-    return terms.every((t) => hay.includes(t));
+    return searchScore(p, terms) > 0;
   });
 }
 
@@ -47,7 +44,15 @@ export function sortProducts(products: Product[], sort: SortKey): Product[] {
 
 /** Filters, sorts, then paginates. Page is clamped into the valid range. */
 export function queryCatalog(products: Product[], query: CatalogQuery) {
-  const filtered = sortProducts(filterProducts(products, query.q, query.cat, query.sub, query.brand), query.sort);
+  const matches = filterProducts(products, query.q, query.cat, query.sub, query.brand);
+  const terms = parseQuery(query.q);
+  // With a search text and the default order, the most relevant products come first (ties keep the store order).
+  const filtered = terms.length > 0 && query.sort === "destacados"
+    ? sortProducts(matches, "destacados")
+        .map((p) => ({ p, s: searchScore(p, terms) }))
+        .sort((a, b) => b.s - a.s)
+        .map((x) => x.p)
+    : sortProducts(matches, query.sort);
   const pageSize = Math.max(1, Math.floor(query.pageSize));
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(Math.max(1, Math.floor(query.page) || 1), totalPages);
