@@ -16,6 +16,8 @@ describe('media permissions',()=>{
   expect(publicMediaAllowed(path,[{published:true,image:null,gallery:[mediaUrl(path)]}],[],null)).toBe(true);
   expect(publicMediaAllowed(path,[],[{published:true,image:mediaUrl(path)}],null)).toBe(true);
   expect(publicMediaAllowed(path,[],[],mediaUrl(path))).toBe(true);
+  expect(publicMediaAllowed(path,[],[],null,[mediaUrl(path)])).toBe(true);
+  expect(publicMediaAllowed(path,[],[],null,['otra'])).toBe(false);
  });
  it('restricts bucket insertion to authenticated admin role in applied policy',()=>{
   const sql=readFileSync('drizzle/migrations/0003_admin_media_and_product_editor.sql','utf8');
