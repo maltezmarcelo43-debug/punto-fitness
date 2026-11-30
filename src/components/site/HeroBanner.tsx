@@ -1,0 +1,81 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import type { Category, Product } from "@/lib/types";
+import type { HomeContent } from "@/lib/home-content";
+
+type Destination = "/catalogo" | "/contacto" | "/marcas";
+
+// Corner positions for the product tiles. The first four show on phones; all six from md up.
+const SLOTS = [
+  "-left-3 top-4 -rotate-12 md:left-8 md:top-6",
+  "-right-3 top-8 rotate-12 md:right-8 md:top-8",
+  "-left-4 bottom-4 rotate-6 md:left-24 md:bottom-4",
+  "-right-3 bottom-6 -rotate-6 md:right-24 md:bottom-6",
+  "hidden md:block md:left-[30%] md:-top-8 md:rotate-6",
+  "hidden md:block md:right-[30%] md:-bottom-8 md:-rotate-6",
+] as const;
+
+export function HeroBanner({
+  home,
+  destination,
+  suggested,
+  products,
+}: {
+  home: HomeContent;
+  destination: Destination;
+  suggested?: Category;
+  products: Product[];
+}) {
+  const tiles = home.image ? [] : products.filter((p) => p.image).slice(0, SLOTS.length);
+  return (
+    <div
+      className="relative isolate overflow-hidden rounded-3xl border border-white/10 text-white"
+      style={{ background: "linear-gradient(135deg, oklch(0.27 0.1 292) 0%, oklch(0.16 0.04 288) 55%, oklch(0.12 0.015 285) 100%)" }}
+    >
+      {home.image ? (
+        <>
+          <img src={home.image} alt="" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" width={1600} height={900} />
+          <div className="absolute inset-0 -z-10 bg-black/60" aria-hidden="true" />
+        </>
+      ) : (
+        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+          <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/40 blur-3xl md:h-[28rem] md:w-[28rem]" />
+          <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "repeating-linear-gradient(135deg, #fff 0 1px, transparent 1px 14px)" }} />
+        </div>
+      )}
+
+      {tiles.map((p, i) => (
+        <Link
+          key={p.id}
+          to="/producto/$slug"
+          params={{ slug: p.slug }}
+          aria-label={p.name}
+          style={{ animationDelay: `${i * 90}ms` }}
+          className={`absolute z-10 w-24 animate-in fade-in zoom-in-75 rounded-2xl bg-white p-1.5 shadow-2xl ring-1 ring-white/30 duration-700 fill-mode-both md:w-36 md:p-2 ${SLOTS[i]}`}
+        >
+          <img src={p.image ?? ""} alt="" loading={i < 2 ? "eager" : "lazy"} className="aspect-square w-full rounded-xl object-contain" />
+        </Link>
+      ))}
+
+      <div className="relative mx-auto flex min-h-[460px] max-w-2xl flex-col items-center justify-center px-6 py-28 text-center md:min-h-[440px] md:py-16">
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-highlight">Punto Fitness</p>
+        <h1 className="mt-3 text-[1.75rem] font-extrabold leading-[1.1] md:text-5xl">{home.title}</h1>
+        <p className="mt-4 hidden max-w-md text-base text-white/75 md:block">{home.subtitle}</p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link to={destination} className="inline-flex h-12 items-center gap-2 rounded-full bg-highlight px-6 text-sm font-bold text-black transition-transform hover:scale-[1.03] active:scale-95">
+            {home.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          {suggested && (
+            <Link
+              to="/catalogo"
+              search={{ q: "", cat: suggested.slug, sub: "", sort: "destacados", page: 1 }}
+              className="inline-flex h-12 items-center rounded-full border border-white/40 bg-white/10 px-5 text-sm font-semibold backdrop-blur transition-colors hover:border-white"
+            >
+              {suggested.name}
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
