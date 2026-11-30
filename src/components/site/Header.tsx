@@ -53,7 +53,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 md:h-[72px]">
+      <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 md:h-[72px]">
         <button
           type="button"
           className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground md:hidden"
@@ -63,7 +63,9 @@ export function Header() {
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
-        <LogoLink />
+        <div className="absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0">
+          <LogoLink />
+        </div>
         <nav aria-label="Principal" className="ml-4 hidden items-center gap-1 md:flex">
           {NAV.map((n) => (
             <Link
