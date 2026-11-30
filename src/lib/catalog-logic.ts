@@ -1,6 +1,6 @@
 import type { Product } from "./types";
 import { minPrice } from "./format";
-import { parseQuery, searchScore } from "./search";
+import { parseQuery, searchScore, stripAccents } from "./search";
 
 export type SortKey = "destacados" | "precio-asc" | "precio-desc" | "nombre";
 
@@ -12,7 +12,7 @@ export const SORT_LABELS: Record<SortKey, string> = {
 };
 
 export function normalize(text: string): string {
-  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  return stripAccents(text).toLowerCase().trim();
 }
 
 export type CatalogQuery = { q: string; cat: string; sub: string; brand?: string; sort: SortKey; page: number; pageSize: number };

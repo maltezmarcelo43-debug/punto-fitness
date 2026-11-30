@@ -5,9 +5,14 @@ import type { Product } from "./types";
  * typo tolerance (edit distance) and relevance scoring. Runs in the browser over the loaded catalog.
  */
 
+/** Removes accents (combining marks U+0300–U+036F after NFD decomposition). */
+export function stripAccents(text: string): string {
+  return Array.from(text.normalize("NFD")).filter((c) => { const code = c.charCodeAt(0); return code < 0x300 || code > 0x36f; }).join("");
+}
+
 /** Lowercase, strip accents and turn punctuation into spaces ("L-Carnitine" → "l carnitine"). */
 export function fold(text: string): string {
-  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return stripAccents(text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 /**
