@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Award, ArrowRight, MapPin, MessageCircle, CircleUser } from "lucide-react";
+import { Award, ArrowRight, MapPin, MessageCircle, CircleUser, ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { storefrontQuery } from "@/lib/queries";
 import { channelHref, CHANNEL_LABELS } from "@/lib/channels";
@@ -51,6 +51,11 @@ function AccountPage() {
       <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
         <div className="divide-y divide-border">
           <ReorderSection />
+          <section className="py-6" aria-labelledby="orders-title">
+            <h2 id="orders-title" className="flex items-center gap-2 text-lg font-bold"><ClipboardList className="h-5 w-5 text-primary" aria-hidden="true" />Mis pedidos y reclamos</h2>
+            <p className="mt-3 text-sm text-muted-foreground">Sigue tus pedidos, pregúntanos por su estado o haz un reclamo.</p>
+            <Button asChild variant="outline" className="mt-4"><Link to="/mis-pedidos">Ver mis pedidos <ArrowRight /></Link></Button>
+          </section>
           <section className="pb-6">
             <h2 className="flex items-center gap-2 text-lg font-bold">
               <MapPin className="h-5 w-5 text-primary" />
