@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { BrandBand } from "@/components/site/BrandBand";
+import { HeroBanner } from "@/components/site/HeroBanner";
 import { HomeSearch } from "@/components/site/HomeSearch";
 import { CategoryTiles } from "@/components/site/CategoryTiles";
 import { OffersGrid } from "@/components/site/OffersGrid";
@@ -10,7 +10,6 @@ import { RestockReminder } from "@/components/account/Reorder";
 import { CombosSection } from "@/components/site/CombosSection";
 import { sortProducts } from "@/lib/catalog-logic";
 import { HOME_DEFAULTS } from '@/lib/home-content';
-import { Button } from '@/components/ui/button';
 import type { Storefront } from '@/lib/types';
 
 export const Route = createFileRoute("/")({
@@ -32,7 +31,7 @@ export const Route = createFileRoute("/")({
 function Home() {
   const { data } = useSuspenseQuery(storefrontQuery);
   const home = data.home ?? HOME_DEFAULTS;
-  const ctaDestination = home.ctaDestination === 'contacto' ? '/contacto' : home.ctaDestination === 'marcas' ? '/marcas' : '/catalogo';
+  const ctaDestination = home.ctaDestination === 'contacto' ? '/contacto' as const : home.ctaDestination === 'marcas' ? '/marcas' as const : '/catalogo' as const;
   const featured = sortProducts(data.products, "destacados").slice(0, 8);
   const suggested = data.categories.find((c) => c.slug === "proteinas" && !c.parentSlug) ?? data.categories.find((c) => !c.parentSlug);
 
@@ -41,36 +40,7 @@ function Home() {
       {home.announcement && <p className="border-b border-border bg-primary-soft px-4 py-2.5 text-center text-sm text-foreground">{home.announcement}</p>}
       <div className="mx-auto max-w-7xl px-4 pt-4 md:hidden"><HomeSearch /></div>
       <section className="mx-auto max-w-7xl px-4 pt-4 md:pt-8">
-        <div className={`relative overflow-hidden rounded-3xl border border-border ${home.image ? "bg-product-stage" : "bg-card"}`}>
-          {home.image ? (
-            <>
-              <img src={home.image} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" width={1600} height={900} />
-              <div className="absolute inset-0 bg-linear-to-r from-background/95 via-background/70 to-transparent" aria-hidden="true" />
-            </>
-          ) : (
-            <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-              <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary-soft blur-3xl md:h-96 md:w-96" />
-              <span className="absolute -bottom-10 right-4 select-none font-display text-[9rem] font-extrabold leading-none text-primary/10 md:text-[15rem]">PF</span>
-            </div>
-          )}
-          <div className="relative max-w-xl px-6 py-10 md:px-12 md:py-20">
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary">Punto Fitness</p>
-            <h1 className="mt-3 text-[1.75rem] font-extrabold leading-[1.1] md:text-5xl">{home.title}</h1>
-            <p className="mt-4 max-w-md text-sm text-muted-foreground md:text-base">{home.subtitle}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Button asChild className="h-12 rounded-full px-6"><Link to={ctaDestination}>{home.cta} <ArrowRight aria-hidden="true" /></Link></Button>
-              {suggested && (
-                <Link
-                  to="/catalogo"
-                  search={{ q: "", cat: suggested.slug, sub: "", sort: "destacados", page: 1 }}
-                  className="inline-flex h-12 items-center rounded-full border border-border bg-background/60 px-5 text-sm font-semibold transition-colors hover:border-primary"
-                >
-                  {suggested.name}
-                </Link>
-              )}
-            </div>
-          </div>
-        </div>
+        <HeroBanner home={home} destination={ctaDestination} suggested={suggested} products={featured} />
       </section>
 
       <CategoryTiles categories={data.categories} />
