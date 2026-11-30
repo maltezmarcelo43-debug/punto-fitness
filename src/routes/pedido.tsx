@@ -172,10 +172,11 @@ function OrderPage() {
             <p className="text-xs text-muted-foreground">Este pedido se registró como invitado y no acumula puntos automáticamente. Si tienes una cuenta verificada, pide por WhatsApp que lo vinculen indicando tu código de pedido y el correo de tu cuenta, antes de que se cierre la venta.</p>
           )}
         </div>
+        <p className="mx-auto mt-5 max-w-md text-sm text-muted-foreground">Nuestro equipo se pondrá en contacto contigo para coordinar la entrega y el pago.{wa ? " Si tienes dudas o quieres avanzar más rápido, escríbenos por WhatsApp con tu código de pedido." : " Solo debes esperar nuestro mensaje."}</p>
         <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
           {wa && (
             <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">
-              <MessageCircle className="h-4 w-4" aria-hidden="true" /> Enviar resumen por WhatsApp
+              <MessageCircle className="h-4 w-4" aria-hidden="true" /> Consultar sobre mi pedido por WhatsApp
             </a>
           )}
           <button type="button" onClick={() => void copy(done.summary)} className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-border px-6 text-sm font-semibold hover:border-primary">
