@@ -1,12 +1,9 @@
 import { useState } from "react";
-import { Pause, Play } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
 import type { Brand } from "@/lib/types";
 import { BrandLogo } from './BrandLogo';
 
 export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durationSeconds: number }) {
-  const [paused, setPaused] = useState(false);
   const [loaded, setLoaded] = useState<Record<string, boolean>>({});
   if (brands.length === 0) return null;
   const base = brands;
@@ -39,20 +36,9 @@ export function BrandBand({ brands, durationSeconds }: { brands: Brand[]; durati
             <Link to="/marcas">Marcas</Link>
           </h2>
         </div>
-        <Button
-          variant="outline"
-          type="button"
-          onClick={() => setPaused((p) => !p)}
-          aria-pressed={paused}
-          className="inline-flex h-11 items-center gap-2 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground motion-reduce:hidden"
-        >
-          {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
-          {paused ? "Reanudar" : "Pausar"}
-        </Button>
       </div>
       <div
         className="pf-marquee relative overflow-hidden motion-reduce:overflow-x-auto"
-        data-paused={paused}
         data-ready={ready}
         style={{ ["--pf-marquee-duration" as string]: `${durationSeconds}s` }}
       >
