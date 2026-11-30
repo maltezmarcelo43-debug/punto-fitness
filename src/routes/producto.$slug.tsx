@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { BrandLogo } from "@/components/site/BrandLogo";
 import { Check, ChevronLeft, ShoppingBag, TriangleAlert } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { formatCordobas } from "@/lib/format";
@@ -70,6 +71,7 @@ function ProductPage() {
   const related = similarProducts(product, data.products);
   const complements = complementaryProducts(product, data.products);
   const outOfStock = variant?.stock === 0;
+  const brand = product.brand ? data.brands.find((b) => b.name === product.brand) : undefined;
   const pct = variant ? discountPercent(variant.price, variant.compareAt) : null;
 
   return (
@@ -85,7 +87,13 @@ function ProductPage() {
         {(product.gallery?.length ?? 0)>0 && <div className="mt-3 flex flex-wrap gap-2" aria-label="Fotos del producto">{[product.image,...(product.gallery??[])].filter((v):v is string=>!!v).map((url,i)=><Button key={url} variant="outline" className="h-16 w-16 p-1" aria-label={`Ver foto ${i+1}`} aria-pressed={(photo??product.image)===url} onClick={()=>setPhoto(url)}><img src={url} alt="" className="h-full w-full object-contain"/></Button>)}</div>}
         </div>
         <div className="flex flex-col">
-          {product.brand && <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">{product.brand}</p>}
+          {product.brand && (brand ? (
+            <div>
+              <Link to="/marcas" hash={`marca-${brand.id}`} aria-label={`Ver la marca ${brand.name}`} className="pf-brand-card transition-colors hover:border-primary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring">
+                {brand.logo ? <BrandLogo src={brand.logo} name={brand.name} scale={brand.logoScale ?? 100} /> : <span className="px-3 text-center font-display text-xs font-semibold">{brand.name}</span>}
+              </Link>
+            </div>
+          ) : <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">{product.brand}</p>)}
           {(product.badges?.length ?? 0) > 0 && <ul className="mt-3 flex flex-wrap gap-2" aria-label="Etiquetas">{product.badges?.map((b) => <li key={b} className="rounded-full bg-highlight px-3 py-1 text-xs font-bold text-foreground">{b}</li>)}</ul>}
           <h1 className="mt-2 text-2xl font-extrabold leading-tight md:text-4xl">{product.name}</h1>
           {(product.categoryName || product.subName) && (
