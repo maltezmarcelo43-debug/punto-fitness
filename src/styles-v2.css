@@ -1,0 +1,57 @@
+/* === REDISEÑO VISUAL v2 (inicio) === */
+/* Todo el CSS del rediseño visual v2 vive en este archivo; sus clases empiezan con pf-v2-. */
+
+/* 1. Rebote del carrito al agregar */
+@keyframes pf-v2-bump { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-8deg); } 60% { transform: scale(0.92) rotate(4deg); } 100% { transform: scale(1); } }
+@keyframes pf-v2-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.pf-v2-bump { animation: pf-v2-bump 520ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pf-v2-pop { animation: pf-v2-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* 2. Footer */
+.pf-v2-footer { position: relative; color: #fff; background: radial-gradient(120% 140% at 0% 0%, oklch(0.5 0.23 293), oklch(0.27 0.12 290) 70%); }
+.pf-v2-footer-slash { height: 10px; background: repeating-linear-gradient(135deg, var(--color-highlight) 0 10px, oklch(0.2 0.05 290) 10px 20px); }
+
+/* 3. Estados vacíos */
+.pf-v2-empty-blob { fill: var(--color-primary-soft); }
+.pf-v2-empty-art { color: var(--color-primary); }
+.pf-v2-empty-spark { fill: var(--color-highlight); }
+@keyframes pf-v2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.pf-v2-float { animation: pf-v2-float 3s ease-in-out infinite; }
+
+/* 4. Página de producto: acordeones */
+.pf-v2-acc > summary { list-style: none; }
+.pf-v2-acc > summary::-webkit-details-marker { display: none; }
+.pf-v2-acc[open] .pf-v2-acc-chevron { transform: rotate(180deg); }
+.pf-v2-acc-chevron { transition: transform 200ms ease; }
+
+/* 5. Insignias tipo cinta */
+.pf-v2-ribbon {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 9px 0 14px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  color: #fff; background: var(--color-primary);
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+}
+.pf-v2-ribbon[data-tone="sale"] { background: var(--color-destructive); }
+.pf-v2-ribbon[data-tone="new"] { background: oklch(0.55 0.16 150); }
+.pf-v2-ribbon[data-tone="best"] { background: var(--color-highlight); color: var(--color-foreground); }
+.pf-v2-ribbon[data-tone="last"] { background: oklch(0.6 0.19 45); }
+
+/* 6. Precios con jerarquía */
+.pf-v2-cur { font-size: 0.6em; font-weight: 700; opacity: 0.7; margin-right: 0.2em; vertical-align: 0.35em; letter-spacing: 0; }
+
+/* 7. Transición suave entre páginas */
+@keyframes pf-v2-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pf-v2-page { animation: pf-v2-page-in 260ms ease-out; }
+
+/* 8. Carrusel: barra de progreso */
+@keyframes pf-v2-fill { from { width: 0; } to { width: 100%; } }
+.pf-v2-dot-fill { animation: pf-v2-fill var(--pf-v2-slide, 5s) linear forwards; }
+
+/* 9. Categorías: entrada animada */
+@keyframes pf-v2-rise { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
+.pf-v2-rise { animation: pf-v2-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-v2-bump, .pf-v2-pop, .pf-v2-float, .pf-v2-page, .pf-v2-dot-fill, .pf-v2-rise { animation: none !important; }
+}
+/* === FIN REDISEÑO VISUAL v2 === */
