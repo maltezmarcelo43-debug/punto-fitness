@@ -26,7 +26,7 @@ export function CartDrawer() {
           <SheetDescription>{cart.count === 0 ? "Aún no agregas productos." : `${cart.count} ${cart.count === 1 ? "artículo" : "artículos"}`}</SheetDescription>
         </SheetHeader>
         {cart.lines.length === 0 ? (
-          <EmptyState compact kind="cart" title="Tu carrito está vacío" text="Tu carrito está esperando su primera proteína 💪">
+          <EmptyState compact kind="cart" title="Tu carrito está vacío" text="Tu carrito está esperando su primera proteína.">
             <Link to="/catalogo" onClick={() => setDrawerOpen(false)} className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">
               Ver catálogo
             </Link>

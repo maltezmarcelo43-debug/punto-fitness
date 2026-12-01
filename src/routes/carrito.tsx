@@ -54,7 +54,7 @@ function CartPage() {
       {!hydrated ? (
         <p className="mt-6 text-sm text-muted-foreground">Cargando carrito…</p>
       ) : cart.lines.length === 0 ? (
-        <EmptyState kind="cart" title="Tu carrito está vacío" text="Tu carrito está esperando su primera proteína 💪">
+        <EmptyState kind="cart" title="Tu carrito está vacío" text="Tu carrito está esperando su primera proteína.">
           <Link to="/catalogo" className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">Ver catálogo</Link>
         </EmptyState>
       ) : (
