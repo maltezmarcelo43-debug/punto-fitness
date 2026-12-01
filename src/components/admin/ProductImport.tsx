@@ -47,9 +47,10 @@ export function ProductImport({ ctx, onCancel, onDone }: { ctx: ImportCtx; onCan
       });
       let published = go;
       let { error } = await save(go);
-      // Sold-out products (price 0) need the 0012 database migration; until it is applied they are kept as drafts.
-      if (error?.message.includes('PUBLICATION_INCOMPLETE') && go) { published = false; ({ error } = await save(false)); if (!error) drafts.push(`${r.name}: quedó como borrador (la base de datos aún no permite publicar agotados).`); }
-      if (error) { failed.push(`${r.name}: ${error.message.includes('duplicate') ? 'el identificador ya existe' : error.message.includes('PUBLICATION_INCOMPLETE') ? 'faltan datos para publicar' : error.message}`); continue; }
+      // Sold-out products (price 0) need migrations 0012 and 0013; until both are applied they are kept as drafts.
+      const soldOutZero = variants.some((v) => v.price <= 0);
+      if (go && soldOutZero && error && /PUBLICATION_INCOMPLETE|INVALID_VARIANT/.test(error.message)) { published = false; ({ error } = await save(false)); if (!error) drafts.push(`${r.name}: quedó como borrador (la base de datos aún no permite publicar agotados con precio 0).`); }
+      if (error) { failed.push(`${r.name}: ${error.message.includes('duplicate') ? 'ya existe un producto con ese nombre' : error.message.includes('PUBLICATION_INCOMPLETE') ? 'faltan datos para publicar' : error.message.includes('INVALID_VARIANT') ? 'una presentación tiene datos no válidos' : error.message.includes('INVALID_CATEGORY') ? 'la categoría no está publicada' : error.message}`); continue; }
       created++; if (published) live++; else if (go) { /* already reported above */ } else if (publish && confirmed && reason) drafts.push(`${r.name}: quedó como borrador (${reason}).`);
       if (r.extras) extras[r.product.id] = r.extras;
     }
@@ -61,7 +62,7 @@ export function ProductImport({ ctx, onCancel, onDone }: { ctx: ImportCtx; onCan
     if (failed.length) toast.error(`${created} creados, ${failed.length} con problemas`);
     else toast.success(live > 0 ? `${live} publicados y destacados${created - live ? ` · ${created - live} borradores` : ''}` : `${created} productos creados como borrador`);
     if (created > 0 && notes.length === 0) onDone();
-    else if (created > 0) { setReport(notes); setRows(null); }
+    else { setReport(notes); if (created > 0) setRows(null); }
   };
 
   const total = ok.length;
