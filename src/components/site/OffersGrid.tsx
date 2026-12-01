@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { minPrice } from "@/lib/format";
+import { productSoldOut, variantSoldOut } from "@/lib/availability";
 import { useCart } from "@/lib/cart";
 import { MAX_QTY } from "@/lib/cart-logic";
 import { ProductImage, useAddToCart } from "./ProductCard";
@@ -14,7 +15,9 @@ function Tile({ product, eager }: { product: Product; eager: boolean }) {
   const { items, setQty, remove } = useCart();
   const single = product.variants.length === 1 ? product.variants[0] : undefined;
   const line = single ? items.find((i) => i.variantId === single.id) : undefined;
-  const price = minPrice(product.variants);
+  const soldOut = productSoldOut(product);
+  const buyable = product.variants.filter((v) => !variantSoldOut(v));
+  const price = minPrice(buyable.length > 0 ? buyable : product.variants);
   return (
     <article className="pf-card relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <div className="relative aspect-square bg-product-stage">
@@ -25,7 +28,8 @@ function Tile({ product, eager }: { product: Product; eager: boolean }) {
             {product.badges?.slice(0, 2).map((b) => <Ribbon key={b} label={b} />)}
           </div>
         )}
-        {single && (
+        {soldOut && <span className="absolute bottom-2 right-2 z-10 rounded-full bg-muted px-3 py-1.5 text-xs font-bold text-muted-foreground">Agotado</span>}
+        {single && !soldOut && (
           <div className="absolute bottom-2 right-2 z-10">
             {line ? (
               <div role="group" aria-label={`Cantidad de ${product.name}`} className="inline-flex items-center rounded-full bg-primary text-primary-foreground shadow-md">
@@ -52,8 +56,8 @@ function Tile({ product, eager }: { product: Product; eager: boolean }) {
         </h3>
         <p className="truncate text-xs text-muted-foreground">{single ? single.label : `${product.variants.length} presentaciones`}</p>
         <p className="mt-auto pt-2 font-display text-base font-extrabold tabular-nums">
-          {!single && <span className="mr-1 text-[11px] font-medium text-muted-foreground">Desde</span>}
-          {price !== null ? <Price value={price} /> : "—"}
+          {!single && !soldOut && <span className="mr-1 text-[11px] font-medium text-muted-foreground">Desde</span>}
+          {soldOut ? "Agotado" : price !== null ? <Price value={price} /> : "—"}
         </p>
       </div>
     </article>

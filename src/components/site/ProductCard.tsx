@@ -4,6 +4,7 @@ import { ImageOff, Plus } from "lucide-react";
 import { toast } from "sonner";
 import type { Product } from "@/lib/types";
 import { formatCordobas, minPrice } from "@/lib/format";
+import { productSoldOut, variantSoldOut } from "@/lib/availability";
 import { discountPercent } from "@/lib/product-extras";
 import { useCart } from "@/lib/cart";
 import { FavoriteButton } from "./FavoriteButton";
@@ -71,7 +72,9 @@ function stageHue(key: string): number {
 
 export function ProductCard({ product, eager }: { product: Product; eager?: boolean | undefined }) {
   const addToCart = useAddToCart();
-  const price = minPrice(product.variants);
+  const soldOut = productSoldOut(product);
+  const buyable = product.variants.filter((v) => !variantSoldOut(v));
+  const price = minPrice(buyable.length > 0 ? buyable : product.variants);
   const single = product.variants.length === 1 ? product.variants[0] : undefined;
   const cheapest = product.variants.find((v) => v.price === price);
   const pct = cheapest ? discountPercent(cheapest.price, cheapest.compareAt) : null;
@@ -105,11 +108,15 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
         </p>
         <div className="mt-auto flex flex-col items-stretch gap-3 pt-3">
           <p className="min-w-0 font-display text-lg font-extrabold leading-tight tabular-nums [overflow-wrap:anywhere] sm:text-2xl">
-            {!single && <span className="mr-1 block text-[11px] font-medium text-muted-foreground">Desde</span>}
-            {price !== null ? <Price value={price} /> : "—"}
+            {!single && !soldOut && <span className="mr-1 block text-[11px] font-medium text-muted-foreground">Desde</span>}
+            {soldOut ? "Agotado" : price !== null ? <Price value={price} /> : "—"}
             {pct && cheapest?.compareAt && <span className="ml-1.5 text-[11px] font-medium text-muted-foreground line-through sm:text-xs">{formatCordobas(cheapest.compareAt)}</span>}
           </p>
-          {single ? (
+          {soldOut ? (
+            <button type="button" disabled className="relative z-10 inline-flex h-11 w-full cursor-not-allowed items-center justify-center rounded-full bg-muted px-3 text-sm font-semibold text-muted-foreground" aria-label={`${product.name}: agotado`}>
+              Agotado
+            </button>
+          ) : single ? (
             <button
               type="button"
               onClick={() => addToCart(product, single.id, 1)}
