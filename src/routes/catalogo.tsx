@@ -44,6 +44,14 @@ export const Route = createFileRoute("/catalogo")({
   component: Catalog,
 });
 
+// Rediseño visual v3: same violet family as the home category tiles.
+const CAT_GRADIENTS = [
+  "linear-gradient(135deg, oklch(0.52 0.23 293), oklch(0.29 0.12 290))",
+  "linear-gradient(135deg, oklch(0.56 0.22 330), oklch(0.31 0.12 320))",
+  "linear-gradient(135deg, oklch(0.5 0.2 265), oklch(0.27 0.1 270))",
+  "linear-gradient(135deg, oklch(0.54 0.2 310), oklch(0.3 0.1 300))",
+];
+
 const chip = "inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition-colors";
 
 function Catalog() {
@@ -151,6 +159,18 @@ function Catalog() {
           </nav>
         )}
       </div>
+
+      {activeCat && (
+        <div className="relative mt-6 flex h-28 items-center overflow-hidden rounded-2xl px-5 text-white shadow-md md:h-36 md:px-8" style={{ background: CAT_GRADIENTS[Math.max(0, parents.indexOf(activeCat)) % CAT_GRADIENTS.length] }}>
+          <div className="relative z-10 max-w-[65%]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">Categoría</p>
+            <p className="font-display text-2xl font-extrabold uppercase italic leading-tight md:text-4xl">{activeCat.name}</p>
+          </div>
+          {data.categoryPhotos?.[activeCat.slug] && (
+            <img src={data.categoryPhotos[activeCat.slug]} alt="" className="absolute -bottom-4 -right-3 h-28 w-28 rotate-12 rounded-2xl bg-white object-contain p-2 shadow-xl md:h-40 md:w-40" />
+          )}
+        </div>
+      )}
 
       {data.products.length > 0 && <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
         {result.total === 0 ? "Sin resultados" : `${result.total} ${result.total === 1 ? "producto" : "productos"} · página ${result.page} de ${result.totalPages}`}

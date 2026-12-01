@@ -108,7 +108,7 @@ html[data-theme="light"] {
   --nav-inactive: oklch(0.5 0.015 285);
   --nav-glow: oklch(0.541 0.247 293 / 30%);
   --nav-shadow: 0 8px 28px oklch(0.3 0.03 285 / 18%);
-  --product-stage: oklch(0.955 0.004 75);
+  --product-stage: oklch(1 0 0);
   color-scheme: light;
 }
 :root { --product-stage: oklch(0.232 0.015 285); }
