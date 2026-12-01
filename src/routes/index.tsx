@@ -33,7 +33,7 @@ function Home() {
   const { data } = useSuspenseQuery(storefrontQuery);
   const home = data.home ?? HOME_DEFAULTS;
   const ctaDestination = home.ctaDestination === 'contacto' ? '/contacto' as const : home.ctaDestination === 'marcas' ? '/marcas' as const : '/catalogo' as const;
-  const featured = sortProducts(data.products, "destacados").slice(0, 8);
+  const featured = sortProducts(data.products, "destacados").slice(0, 13);
   const suggested = data.categories.find((c) => c.slug === "proteinas" && !c.parentSlug) ?? data.categories.find((c) => !c.parentSlug);
 
   return (
