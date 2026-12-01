@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { BrandLogo } from "@/components/site/BrandLogo";
@@ -66,6 +66,17 @@ function ProductPage() {
   const [qty, setQty] = useState(1);
   const [photo, setPhoto] = useState<string | null>(null);
   const addToCart = useAddToCart();
+  const buyRef = useRef<HTMLDivElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  useEffect(() => {
+    const el = buyRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry) setShowBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [product?.id]);
   if (!product) return null;
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   const related = similarProducts(product, data.products);
@@ -75,7 +86,7 @@ function ProductPage() {
   const pct = variant ? discountPercent(variant.price, variant.compareAt) : null;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-6 md:pt-10">
+    <div className="pf-v1 mx-auto max-w-7xl px-4 pt-6 md:pt-10">
       <Link to="/catalogo" className="inline-flex h-11 items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
         <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Catálogo
       </Link>
@@ -120,7 +131,7 @@ function ProductPage() {
             </div>
           </fieldset>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div ref={buyRef} className="mt-6 flex flex-wrap items-center gap-3">
             <QuantityStepper value={qty} onChange={(n) => setQty(clampQty(n))} label="Cantidad" />
             <button
               type="button"
@@ -182,6 +193,20 @@ function ProductPage() {
             {related.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}
           </ul>
         </section>
+      )}
+      {showBar && variant && (
+        <div className="pf-sticky-buy fixed bottom-[calc(92px+env(safe-area-inset-bottom,0px))] left-3 right-[68px] z-20 flex items-center gap-3 rounded-2xl border border-border bg-card/95 p-2 pl-4 shadow-lg backdrop-blur-md md:hidden">
+          <p className="min-w-0 flex-1 truncate font-display text-lg font-extrabold tabular-nums">{formatCordobas(variant.price)}</p>
+          <button
+            type="button"
+            disabled={outOfStock}
+            onClick={() => addToCart(product, variant.id, qty)}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-50"
+          >
+            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+            {outOfStock ? "Agotado" : "Agregar"}
+          </button>
+        </div>
       )}
     </div>
   );
