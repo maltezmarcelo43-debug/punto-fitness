@@ -25,6 +25,7 @@ export type Database = {
           published: boolean
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -47,6 +48,77 @@ export type Database = {
         }
         Relationships: []
       }
+      bundle_items: {
+        Row: {
+          bundle_id: string
+          id: string
+          quantity: number
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bundle_id: string
+          id?: string
+          quantity: number
+          variant_id: string
+        }
+        Update: {
+          bundle_id?: string
+          id?: string
+          quantity?: number
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bundle_items_bundle_id_fkey"
+            columns: ["bundle_id"]
+            isOneToOne: false
+            referencedRelation: "bundles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bundle_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bundles: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          discount_kind: string
+          discount_value: number
+          id: string
+          name: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          discount_kind: string
+          discount_value: number
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          discount_kind?: string
+          discount_value?: number
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -57,6 +129,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -92,6 +165,7 @@ export type Database = {
           sort_order: number
           value: string
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           key: string
@@ -119,6 +193,7 @@ export type Database = {
           reference: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           created_at?: string
@@ -145,6 +220,62 @@ export type Database = {
         }
         Relationships: []
       }
+      discount_code_attempts: {
+        Row: {
+          created_at: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+        }
+        Update: {
+          created_at?: string
+          id?: never
+        }
+        Relationships: []
+      }
+      discount_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          kind: string
+          max_uses: number | null
+          min_subtotal: number
+          uses: number
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind: string
+          max_uses?: number | null
+          min_subtotal?: number
+          uses?: number
+          value: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind?: string
+          max_uses?: number | null
+          min_subtotal?: number
+          uses?: number
+          value?: number
+        }
+        Relationships: []
+      }
       loyalty_accounts: {
         Row: {
           balance: number
@@ -154,6 +285,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           carry?: number
@@ -184,6 +316,7 @@ export type Database = {
           points: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actor?: string | null
           amount?: number
@@ -227,6 +360,7 @@ export type Database = {
           variant_id: string | null
           variant_label: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           line_total: number
@@ -267,14 +401,18 @@ export type Database = {
       orders: {
         Row: {
           address: string
+          bundle_discount: number
+          bundle_names: string | null
           cancelled_at: string | null
           closed_at: string | null
           closed_by: string | null
           code: string
+          code_discount: number
           contact_method: string
           created_at: string
           customer_name: string
           dedupe_hash: string | null
+          discount_code: string | null
           email: string | null
           id: string
           linked_at: string | null
@@ -290,16 +428,21 @@ export type Database = {
           subtotal: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address: string
+          bundle_discount?: number
+          bundle_names?: string | null
           cancelled_at?: string | null
           closed_at?: string | null
           closed_by?: string | null
           code: string
+          code_discount?: number
           contact_method: string
           created_at?: string
           customer_name: string
           dedupe_hash?: string | null
+          discount_code?: string | null
           email?: string | null
           id?: string
           linked_at?: string | null
@@ -317,14 +460,18 @@ export type Database = {
         }
         Update: {
           address?: string
+          bundle_discount?: number
+          bundle_names?: string | null
           cancelled_at?: string | null
           closed_at?: string | null
           closed_by?: string | null
           code?: string
+          code_discount?: number
           contact_method?: string
           created_at?: string
           customer_name?: string
           dedupe_hash?: string | null
+          discount_code?: string | null
           email?: string | null
           id?: string
           linked_at?: string | null
@@ -353,6 +500,7 @@ export type Database = {
           sort_order: number
           stock: number | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           id?: string
@@ -390,7 +538,7 @@ export type Database = {
           created_at: string
           description: string | null
           featured: boolean
-          gallery: Json
+          gallery: NonNullable<Json>
           id: string
           image_url: string | null
           name: string
@@ -400,13 +548,14 @@ export type Database = {
           subcategory_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand_id?: string | null
           category_id?: string | null
           created_at?: string
           description?: string | null
           featured?: boolean
-          gallery?: Json
+          gallery?: NonNullable<Json>
           id?: string
           image_url?: string | null
           name: string
@@ -422,7 +571,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           featured?: boolean
-          gallery?: Json
+          gallery?: NonNullable<Json>
           id?: string
           image_url?: string | null
           name?: string
@@ -459,15 +608,16 @@ export type Database = {
       store_settings: {
         Row: {
           key: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -477,6 +627,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -494,6 +645,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _apply_discount_code: {
+        Args: { _base: number; _code: string; _order_id: string }
+        Returns: Json
+      }
+      _compute_bundle_discount: { Args: { _items: Json }; Returns: Json }
+      _discount_code_throttled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      _finish_order_discounts: {
+        Args: {
+          _code: string
+          _order_id: string
+          _points_discount: number
+          _subtotal: number
+        }
+        Returns: Json
+      }
+      _log_discount_code_failure: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       _place_order_core: {
         Args: {
           _address: string
@@ -508,15 +681,19 @@ export type Database = {
         }
         Returns: Json
       }
+      _resolve_discount_code: {
+        Args: { _base: number; _code: string; _lock: boolean }
+        Returns: Json
+      }
       admin_cancel_order: { Args: { _order_id: string }; Returns: Json }
       admin_close_sale: { Args: { _order_id: string }; Returns: Json }
-      admin_exists: { Args: never; Returns: boolean }
+      admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       admin_link_order_account: {
         Args: { _email: string; _order_id: string }
         Returns: Json
       }
-      can_claim_admin: { Args: never; Returns: boolean }
-      claim_first_admin: { Args: never; Returns: boolean }
+      can_claim_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      claim_first_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -524,10 +701,40 @@ export type Database = {
         }
         Returns: boolean
       }
-      my_loyalty: { Args: never; Returns: Json }
+      my_loyalty: { Args: Record<PropertyKey, never>; Returns: Json }
       place_member_order: {
         Args: {
           _address: string
+          _contact_method: string
+          _customer_name: string
+          _email: string
+          _items: Json
+          _municipality: string
+          _notes: string
+          _phone: string
+          _redeem_points: number
+        }
+        Returns: Json
+      }
+      place_member_order_ext: {
+        Args: {
+          _address: string
+          _code?: string
+          _contact_method: string
+          _customer_name: string
+          _email: string
+          _items: Json
+          _municipality: string
+          _notes: string
+          _phone: string
+          _redeem_points: number
+        }
+        Returns: Json
+      }
+      place_member_order_with_code: {
+        Args: {
+          _address: string
+          _code: string
           _contact_method: string
           _customer_name: string
           _email: string
@@ -550,6 +757,39 @@ export type Database = {
           _notes: string
           _phone: string
         }
+        Returns: Json
+      }
+      place_order_ext: {
+        Args: {
+          _address: string
+          _code?: string
+          _contact_method: string
+          _customer_name: string
+          _email: string
+          _items: Json
+          _municipality: string
+          _notes: string
+          _phone: string
+        }
+        Returns: Json
+      }
+      place_order_with_code: {
+        Args: {
+          _address: string
+          _code: string
+          _contact_method: string
+          _customer_name: string
+          _email: string
+          _items: Json
+          _municipality: string
+          _notes: string
+          _phone: string
+        }
+        Returns: Json
+      }
+      preview_bundles: { Args: { _items: Json }; Returns: Json }
+      preview_discount_code: {
+        Args: { _code: string; _subtotal: number }
         Returns: Json
       }
       save_admin_product: {
