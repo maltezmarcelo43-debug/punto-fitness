@@ -57,4 +57,6 @@ export type Storefront = {
   homeSlides?: string[];
   /** Category slug -> photo URL chosen in the admin (Personalizar tienda). */
   categoryPhotos?: Record<string, string>;
+  /** Rewards catalog settings (Admin → Recompensas). */
+  rewards?: import("./rewards").RewardsConfig;
 };
