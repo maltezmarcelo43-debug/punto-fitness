@@ -7,7 +7,6 @@ import { formatCordobas, minPrice } from "@/lib/format";
 import { productSoldOut, variantSoldOut } from "@/lib/availability";
 import { discountPercent } from "@/lib/product-extras";
 import { useCart } from "@/lib/cart";
-import { FavoriteButton } from "./FavoriteButton";
 import { emitCartAdded } from "@/lib/cart-pulse";
 import { Price } from "./Price";
 import { Ribbon } from "./Ribbon";
@@ -88,7 +87,6 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
           <ProductImage product={product} eager={eager} className="pf-card-img h-full w-full object-contain p-2 sm:p-3" />
           {altPhoto && <img src={altPhoto} alt="" loading="lazy" decoding="async" className="pf-card-alt pf-card-stage absolute inset-0 h-full w-full object-contain p-2 sm:p-3" />}
         </Link>
-        <FavoriteButton slug={product.slug} name={product.name} className="absolute left-2 top-2" />
         {(!!pct || (product.badges?.length ?? 0) > 0) && (
           <div className="pointer-events-none absolute right-0 top-2 flex flex-col items-end gap-1">
             {pct && <Ribbon label={`-${pct}%`} />}
