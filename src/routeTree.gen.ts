@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AcercaRouteImport } from './routes/acerca'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CarritoRouteImport } from './routes/carrito'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
@@ -20,12 +21,11 @@ import { Route as EnvioGratisRouteImport } from './routes/envio-gratis'
 import { Route as FavoritosRouteImport } from './routes/favoritos'
 import { Route as GuiasRouteImport } from './routes/guias'
 import { Route as MarcasRouteImport } from './routes/marcas'
+import { Route as MisPedidosRouteImport } from './routes/mis-pedidos'
 import { Route as PedidoRouteImport } from './routes/pedido'
 import { Route as PoliticasRouteImport } from './routes/politicas'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as PuntosRouteImport } from './routes/puntos'
-import { Route as MisPedidosRouteImport } from './routes/mis-pedidos'
-import { Route as AcercaRouteImport } from './routes/acerca'
 import { Route as RecomendacionesRouteImport } from './routes/recomendaciones'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TerminosRouteImport } from './routes/terminos'
@@ -35,6 +35,11 @@ import { Route as ApiPublicMediaRouteImport } from './routes/api/public/media'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcercaRoute = AcercaRouteImport.update({
+  id: '/acerca',
+  path: '/acerca',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -87,6 +92,11 @@ const MarcasRoute = MarcasRouteImport.update({
   path: '/marcas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MisPedidosRoute = MisPedidosRouteImport.update({
+  id: '/mis-pedidos',
+  path: '/mis-pedidos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PedidoRoute = PedidoRouteImport.update({
   id: '/pedido',
   path: '/pedido',
@@ -105,16 +115,6 @@ const PrivacidadRoute = PrivacidadRouteImport.update({
 const PuntosRoute = PuntosRouteImport.update({
   id: '/puntos',
   path: '/puntos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MisPedidosRoute = MisPedidosRouteImport.update({
-  id: '/mis-pedidos',
-  path: '/mis-pedidos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AcercaRoute = AcercaRouteImport.update({
-  id: '/acerca',
-  path: '/acerca',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecomendacionesRoute = RecomendacionesRouteImport.update({
@@ -145,6 +145,7 @@ const ApiPublicMediaRoute = ApiPublicMediaRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/acerca': typeof AcercaRoute
   '/admin': typeof AdminRoute
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
@@ -155,12 +156,11 @@ export interface FileRoutesByFullPath {
   '/favoritos': typeof FavoritosRoute
   '/guias': typeof GuiasRoute
   '/marcas': typeof MarcasRoute
+  '/mis-pedidos': typeof MisPedidosRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
   '/puntos': typeof PuntosRoute
-  '/mis-pedidos': typeof MisPedidosRoute
-  '/acerca': typeof AcercaRoute
   '/recomendaciones': typeof RecomendacionesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
@@ -169,6 +169,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/acerca': typeof AcercaRoute
   '/admin': typeof AdminRoute
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
@@ -179,12 +180,11 @@ export interface FileRoutesByTo {
   '/favoritos': typeof FavoritosRoute
   '/guias': typeof GuiasRoute
   '/marcas': typeof MarcasRoute
+  '/mis-pedidos': typeof MisPedidosRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
   '/puntos': typeof PuntosRoute
-  '/mis-pedidos': typeof MisPedidosRoute
-  '/acerca': typeof AcercaRoute
   '/recomendaciones': typeof RecomendacionesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
@@ -194,6 +194,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/acerca': typeof AcercaRoute
   '/admin': typeof AdminRoute
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
@@ -204,12 +205,11 @@ export interface FileRoutesById {
   '/favoritos': typeof FavoritosRoute
   '/guias': typeof GuiasRoute
   '/marcas': typeof MarcasRoute
+  '/mis-pedidos': typeof MisPedidosRoute
   '/pedido': typeof PedidoRoute
   '/politicas': typeof PoliticasRoute
   '/privacidad': typeof PrivacidadRoute
   '/puntos': typeof PuntosRoute
-  '/mis-pedidos': typeof MisPedidosRoute
-  '/acerca': typeof AcercaRoute
   '/recomendaciones': typeof RecomendacionesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
@@ -220,6 +220,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/acerca'
     | '/admin'
     | '/carrito'
     | '/catalogo'
@@ -230,12 +231,11 @@ export interface FileRouteTypes {
     | '/favoritos'
     | '/guias'
     | '/marcas'
+    | '/mis-pedidos'
     | '/pedido'
     | '/politicas'
     | '/privacidad'
     | '/puntos'
-    | '/mis-pedidos'
-    | '/acerca'
     | '/recomendaciones'
     | '/reset-password'
     | '/terminos'
@@ -244,6 +244,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/acerca'
     | '/admin'
     | '/carrito'
     | '/catalogo'
@@ -254,12 +255,11 @@ export interface FileRouteTypes {
     | '/favoritos'
     | '/guias'
     | '/marcas'
+    | '/mis-pedidos'
     | '/pedido'
     | '/politicas'
     | '/privacidad'
     | '/puntos'
-    | '/mis-pedidos'
-    | '/acerca'
     | '/recomendaciones'
     | '/reset-password'
     | '/terminos'
@@ -268,6 +268,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/acerca'
     | '/admin'
     | '/carrito'
     | '/catalogo'
@@ -278,12 +279,11 @@ export interface FileRouteTypes {
     | '/favoritos'
     | '/guias'
     | '/marcas'
+    | '/mis-pedidos'
     | '/pedido'
     | '/politicas'
     | '/privacidad'
     | '/puntos'
-    | '/mis-pedidos'
-    | '/acerca'
     | '/recomendaciones'
     | '/reset-password'
     | '/terminos'
@@ -293,6 +293,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AcercaRoute: typeof AcercaRoute
   AdminRoute: typeof AdminRoute
   CarritoRoute: typeof CarritoRoute
   CatalogoRoute: typeof CatalogoRoute
@@ -303,12 +304,11 @@ export interface RootRouteChildren {
   FavoritosRoute: typeof FavoritosRoute
   GuiasRoute: typeof GuiasRoute
   MarcasRoute: typeof MarcasRoute
+  MisPedidosRoute: typeof MisPedidosRoute
   PedidoRoute: typeof PedidoRoute
   PoliticasRoute: typeof PoliticasRoute
   PrivacidadRoute: typeof PrivacidadRoute
   PuntosRoute: typeof PuntosRoute
-  MisPedidosRoute: typeof MisPedidosRoute
-  AcercaRoute: typeof AcercaRoute
   RecomendacionesRoute: typeof RecomendacionesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TerminosRoute: typeof TerminosRoute
@@ -323,6 +323,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/acerca': {
+      id: '/acerca'
+      path: '/acerca'
+      fullPath: '/acerca'
+      preLoaderRoute: typeof AcercaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -395,6 +402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarcasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mis-pedidos': {
+      id: '/mis-pedidos'
+      path: '/mis-pedidos'
+      fullPath: '/mis-pedidos'
+      preLoaderRoute: typeof MisPedidosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pedido': {
       id: '/pedido'
       path: '/pedido'
@@ -421,20 +435,6 @@ declare module '@tanstack/react-router' {
       path: '/puntos'
       fullPath: '/puntos'
       preLoaderRoute: typeof PuntosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mis-pedidos': {
-      id: '/mis-pedidos'
-      path: '/mis-pedidos'
-      fullPath: '/mis-pedidos'
-      preLoaderRoute: typeof MisPedidosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/acerca': {
-      id: '/acerca'
-      path: '/acerca'
-      fullPath: '/acerca'
-      preLoaderRoute: typeof AcercaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recomendaciones': {
@@ -477,6 +477,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AcercaRoute: AcercaRoute,
   AdminRoute: AdminRoute,
   CarritoRoute: CarritoRoute,
   CatalogoRoute: CatalogoRoute,
@@ -487,12 +488,11 @@ const rootRouteChildren: RootRouteChildren = {
   FavoritosRoute: FavoritosRoute,
   GuiasRoute: GuiasRoute,
   MarcasRoute: MarcasRoute,
+  MisPedidosRoute: MisPedidosRoute,
   PedidoRoute: PedidoRoute,
   PoliticasRoute: PoliticasRoute,
   PrivacidadRoute: PrivacidadRoute,
   PuntosRoute: PuntosRoute,
-  MisPedidosRoute: MisPedidosRoute,
-  AcercaRoute: AcercaRoute,
   RecomendacionesRoute: RecomendacionesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TerminosRoute: TerminosRoute,
