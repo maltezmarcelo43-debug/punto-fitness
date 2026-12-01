@@ -5,6 +5,7 @@ import { BrandLogo } from "@/components/site/BrandLogo";
 import { Check, ChevronDown, ChevronLeft, ShoppingBag, TriangleAlert, ZoomIn } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { formatCordobas } from "@/lib/format";
+import { variantSoldOut } from "@/lib/availability";
 import { clampQty } from "@/lib/cart-logic";
 import { ProductCard, ProductImage, useAddToCart } from "@/components/site/ProductCard";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
@@ -86,7 +87,7 @@ function ProductPage() {
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   const related = similarProducts(product, data.products);
   const complements = complementaryProducts(product, data.products);
-  const outOfStock = variant?.stock === 0;
+  const outOfStock = variant ? variantSoldOut(variant) : false;
   const brand = product.brand ? data.brands.find((b) => b.name === product.brand) : undefined;
   const pct = variant ? discountPercent(variant.price, variant.compareAt) : null;
 
@@ -124,7 +125,7 @@ function ProductPage() {
             <p className="mt-2 text-sm text-muted-foreground">{[product.categoryName, product.subName].filter(Boolean).join(" · ")}</p>
           )}
           <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-3xl font-bold tabular-nums">
-            <span>{variant ? <Price value={variant.price} /> : "—"}</span>
+            <span>{variant ? (outOfStock ? "Agotado" : <Price value={variant.price} />) : "—"}</span>
             {pct && variant?.compareAt && <>
               <span className="text-lg font-medium text-muted-foreground line-through">{formatCordobas(variant.compareAt)}</span>
               <span className="rounded-full bg-destructive px-2.5 py-0.5 text-sm font-bold text-white">-{pct}%</span>
@@ -156,7 +157,7 @@ function ProductPage() {
               {outOfStock ? "Agotado" : "Agregar al carrito"}
             </button>
           </div>
-          {variant && <PointsEstimate className="mt-4" paid={variant.price * qty} />}
+          {variant && !outOfStock && <PointsEstimate className="mt-4" paid={variant.price * qty} />}
           <p className="mt-3 text-xs text-muted-foreground">Envío por coordinar. Gratis al llevar 3 o más productos: <FreeShippingNote />. Confirmamos disponibilidad al recibir tu pedido.</p>
           <div className="mt-4 flex items-start gap-2"><FavoriteButton slug={product.slug} name={product.name} className="border border-border bg-card" /><ShareButton path={productPath(product.slug)} label={`${product.name} en Punto Fitness`} /></div>
 
@@ -219,7 +220,7 @@ function ProductPage() {
       )}
       {showBar && variant && (
         <div className="pf-sticky-buy fixed bottom-[calc(92px+env(safe-area-inset-bottom,0px))] left-3 right-[68px] z-20 flex items-center gap-3 rounded-2xl border border-border bg-card/95 p-2 pl-4 shadow-lg backdrop-blur-md md:hidden">
-          <p className="min-w-0 flex-1 truncate font-display text-lg font-extrabold tabular-nums"><Price value={variant.price} /></p>
+          <p className="min-w-0 flex-1 truncate font-display text-lg font-extrabold tabular-nums">{outOfStock ? "Agotado" : <Price value={variant.price} />}</p>
           <button
             type="button"
             disabled={outOfStock}
