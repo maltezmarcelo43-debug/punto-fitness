@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import redesignCss from "../styles-v1.css?url";
 import redesignV2Css from "../styles-v2.css?url";
+import redesignV3Css from "../styles-v3.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/lib/cart";
 import { Header } from "@/components/site/Header";
@@ -22,28 +23,37 @@ import { CartDrawer } from "@/components/site/CartDrawer";
 import { MobileNavigation } from "@/components/site/MobileNavigation";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { PageFade } from "@/components/site/PageFade";
+import { BackToTop } from "@/components/site/BackToTop";
 import { mobileNavigationVisible } from "@/lib/mobile-navigation";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { loadStoredCurrency } from "@/lib/currency";
 import { CustomerAuthProvider } from "@/lib/customer-auth";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
+// Rediseño visual v3: illustrated 404 with a search box.
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Página no encontrada</h2>
+    <div className="flex min-h-[70vh] items-center justify-center bg-background px-4 py-12">
+      <div className="w-full max-w-md text-center">
+        <svg viewBox="0 0 200 120" className="mx-auto h-32 w-auto" aria-hidden="true">
+          <circle cx="100" cy="60" r="52" fill="var(--color-primary-soft)" />
+          <text x="100" y="78" textAnchor="middle" fontSize="52" fontWeight="800" fontStyle="italic" fill="var(--color-primary)" fontFamily="Montserrat, sans-serif">404</text>
+          <path d="M30 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="var(--color-highlight)" />
+          <path d="M168 84l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--color-highlight)" />
+          <circle cx="172" cy="26" r="4" fill="var(--color-highlight)" />
+        </svg>
+        <h1 className="mt-4 text-2xl font-extrabold text-foreground">Esta página no existe</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          La página que buscas no existe o fue movida.
+          Puede que el enlace esté roto o que la página se haya movido. Busca lo que necesitas:
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Ir al inicio
-          </Link>
+        <form action="/catalogo" method="get" role="search" className="mt-5 flex gap-2">
+          <label htmlFor="notfound-search" className="sr-only">Buscar productos</label>
+          <input id="notfound-search" name="q" type="search" maxLength={80} placeholder="Proteína, creatina…" className="h-11 min-w-0 flex-1 rounded-full border border-border bg-card px-4 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-hidden" />
+          <button type="submit" className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Buscar</button>
+        </form>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <Link to="/" className="inline-flex h-11 items-center rounded-full border border-border px-5 text-sm font-semibold hover:border-primary">Ir al inicio</Link>
+          <Link to="/catalogo" className="inline-flex h-11 items-center rounded-full border border-border px-5 text-sm font-semibold hover:border-primary">Ver catálogo</Link>
         </div>
       </div>
     </div>
@@ -111,6 +121,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "stylesheet", href: redesignCss },
       { rel: "stylesheet", href: redesignV2Css },
+      { rel: "stylesheet", href: redesignV3Css },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -166,6 +177,7 @@ function RootComponent() {
         {showMobileNavigation && <MobileNavigation />}
         <WhatsAppFloat />
         <PageFade />
+        <BackToTop />
         <Toaster position="bottom-center" />
       </CartProvider>
       </CustomerAuthProvider>

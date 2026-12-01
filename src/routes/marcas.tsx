@@ -34,17 +34,22 @@ function BrandsPage() {
           <Button asChild variant="outline" className="mt-3 min-h-11"><Link to="/catalogo">Ver catálogo <ArrowRight aria-hidden="true" /></Link></Button>
         </section>
       ) : (
-        <ul className="divide-y divide-border">
+        // Rediseño visual v3: brand cards with a large logo and product count.
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {data.brands.map((brand) => {
             const count = data.products.filter((p) => !p.preview && p.brand === brand.name).length;
             return (
-              <li key={brand.id} id={`marca-${brand.id}`} className="grid scroll-mt-24 gap-5 py-8 sm:grid-cols-[160px_1fr]">
-                {brand.logo ? <div className="pf-brand-card"><BrandLogo src={brand.logo} name={brand.name} scale={brand.logoScale ?? 100}/></div> : <Tags aria-hidden="true" className="h-10 w-10 text-muted-foreground" />}
-                <div className="min-w-0">
-                  <h2 className="break-words font-display text-xl font-bold">{brand.name}</h2>
+              <li key={brand.id} id={`marca-${brand.id}`} className="pf-v3-brand flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+                <div className="flex h-32 items-center justify-center border-b border-border bg-[var(--brand-stage)]">
+                  {brand.logo ? <div className="pf-brand-card scale-125 border-0 bg-transparent"><BrandLogo src={brand.logo} name={brand.name} scale={brand.logoScale ?? 100}/></div> : <Tags aria-hidden="true" className="h-10 w-10 text-muted-foreground" />}
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="break-words font-display text-xl font-bold">{brand.name}</h2>
+                    <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">{count > 0 ? `${count} ${count === 1 ? "producto" : "productos"}` : "Próximamente"}</span>
+                  </div>
                   {brand.description && <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground">{brand.description}</p>}
-                  <p className="mt-3 text-xs text-muted-foreground">{count > 0 ? `${count} ${count === 1 ? "producto publicado" : "productos publicados"}` : "Sin productos publicados por ahora."}</p>
-                  <Button asChild variant="link" className="mt-2 px-0"><Link to="/catalogo" search={{ brand: brand.name, q: "", cat: "", sub: "", sort: "destacados", page: 1 }}>Ver productos <ArrowRight aria-hidden="true" /></Link></Button>
+                  <Button asChild variant="link" className="mt-auto self-start px-0 pt-3"><Link to="/catalogo" search={{ brand: brand.name, q: "", cat: "", sub: "", sort: "destacados", page: 1 }}>Ver productos <ArrowRight aria-hidden="true" /></Link></Button>
                 </div>
               </li>
             );
