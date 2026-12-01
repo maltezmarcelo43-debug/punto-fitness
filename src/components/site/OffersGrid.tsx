@@ -6,7 +6,6 @@ import { productSoldOut, variantSoldOut } from "@/lib/availability";
 import { useCart } from "@/lib/cart";
 import { MAX_QTY } from "@/lib/cart-logic";
 import { ProductImage, useAddToCart } from "./ProductCard";
-import { FavoriteButton } from "./FavoriteButton";
 import { Price } from "./Price";
 import { Ribbon } from "./Ribbon";
 
@@ -22,7 +21,6 @@ function Tile({ product, eager }: { product: Product; eager: boolean }) {
     <article className="pf-card relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <div className="relative aspect-square bg-product-stage">
         <ProductImage product={product} eager={eager} className="h-full w-full object-contain p-2" />
-        <FavoriteButton slug={product.slug} name={product.name} className="absolute left-2 top-2" />
         {(product.badges?.length ?? 0) > 0 && (
           <div className="pointer-events-none absolute right-0 top-2 flex flex-col items-end gap-1">
             {product.badges?.slice(0, 2).map((b) => <Ribbon key={b} label={b} />)}
