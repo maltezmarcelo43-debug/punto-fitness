@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CircleUser, Heart, Menu, Search, ShoppingBag } from "lucide-react";
 import { useCustomerAuth } from "@/lib/customer-auth";
@@ -7,6 +7,7 @@ import { useCart } from "@/lib/cart";
 import { LogoImage, LogoLink } from "./Logo";
 import { useResolvedCart } from "./CartDrawer";
 import { useFavorites } from "@/lib/favorites-store";
+import { cn } from "@/lib/utils";
 
 const NAV = [
   { to: "/", label: "Inicio" },
@@ -49,10 +50,17 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useCustomerAuth();
   const favorites = useFavorites();
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setCompact(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
-      <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 md:h-[72px]">
+    <header className={cn("sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md transition-shadow", compact && "shadow-md")}>
+      <div className={cn("pf-header-row relative mx-auto flex max-w-7xl items-center gap-3 px-4", compact ? "h-14 md:h-14" : "h-16 md:h-[72px]")}>
         <button
           type="button"
           className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground md:hidden"
@@ -63,8 +71,15 @@ export function Header() {
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0">
-          <LogoLink />
+          <div className={cn("pf-header-logo", compact && "scale-90")}><LogoLink /></div>
         </div>
+        <Link
+          to="/catalogo"
+          className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground md:hidden"
+          aria-label="Buscar en el catálogo"
+        >
+          <Search className="h-5 w-5" aria-hidden="true" />
+        </Link>
         <nav aria-label="Principal" className="ml-4 hidden items-center gap-1 md:flex">
           {NAV.map((n) => (
             <Link

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { ImageOff, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -51,18 +52,28 @@ export function useAddToCart() {
   };
 }
 
+const STAGE_HUES = [293, 330, 265, 310];
+function stageHue(key: string): number {
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997;
+  return STAGE_HUES[h % STAGE_HUES.length] ?? 293;
+}
+
 export function ProductCard({ product, eager }: { product: Product; eager?: boolean | undefined }) {
   const addToCart = useAddToCart();
   const price = minPrice(product.variants);
   const single = product.variants.length === 1 ? product.variants[0] : undefined;
   const cheapest = product.variants.find((v) => v.price === price);
   const pct = cheapest ? discountPercent(cheapest.price, cheapest.compareAt) : null;
+  const altPhoto = product.gallery?.find((g) => g && g !== product.image);
+  const hue = stageHue(product.categoryName ?? product.brand ?? "");
   return (
     <article className="pf-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="relative aspect-square overflow-hidden bg-product-stage">
+      <div className="pf-card-stage relative aspect-square overflow-hidden" style={{ "--pf-hue": hue } as CSSProperties}>
         <Link to="/producto/$slug" params={{ slug: product.slug }} className="block h-full" tabIndex={-1} aria-hidden="true">
           {/* object-contain keeps the whole photo: no destructive crop of packaged products. */}
           <ProductImage product={product} eager={eager} className="pf-card-img h-full w-full object-contain p-2 sm:p-3" />
+          {altPhoto && <img src={altPhoto} alt="" loading="lazy" decoding="async" className="pf-card-alt pf-card-stage absolute inset-0 h-full w-full object-contain p-2 sm:p-3" />}
         </Link>
         <FavoriteButton slug={product.slug} name={product.name} className="absolute left-2 top-2" />
         {(!!pct || (product.badges?.length ?? 0) > 0) && (
@@ -83,7 +94,7 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
           {single ? single.label : `${product.variants.length} presentaciones`}
         </p>
         <div className="mt-auto flex flex-col items-stretch gap-3 pt-3">
-          <p className="min-w-0 font-display text-base font-extrabold leading-tight tabular-nums [overflow-wrap:anywhere] sm:text-xl">
+          <p className="min-w-0 font-display text-lg font-extrabold leading-tight tabular-nums [overflow-wrap:anywhere] sm:text-2xl">
             {!single && <span className="mr-1 block text-[11px] font-medium text-muted-foreground">Desde</span>}
             {price !== null ? formatCordobas(price) : "—"}
             {pct && cheapest?.compareAt && <span className="ml-1.5 text-[11px] font-medium text-muted-foreground line-through sm:text-xs">{formatCordobas(cheapest.compareAt)}</span>}
@@ -92,7 +103,7 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
             <button
               type="button"
               onClick={() => addToCart(product, single.id, 1)}
-              className="pf-card-reveal relative z-10 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-primary-foreground transition-colors hover:bg-primary/90"
+              className="pf-card-reveal pf-card-add relative z-10 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-3 text-primary-foreground transition-colors hover:bg-primary/90"
               aria-label={`Agregar ${product.name} al carrito`}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
