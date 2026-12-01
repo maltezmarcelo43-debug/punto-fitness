@@ -8,6 +8,7 @@ import { LogoImage, LogoLink } from "./Logo";
 import { useResolvedCart } from "./CartDrawer";
 import { useFavorites } from "@/lib/favorites-store";
 import { cn } from "@/lib/utils";
+import { setCurrency, useCurrency, USD_RATE } from "@/lib/currency";
 
 const NAV = [
   { to: "/", label: "Inicio" },
@@ -50,6 +51,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useCustomerAuth();
   const favorites = useFavorites();
+  const currency = useCurrency();
   const [compact, setCompact] = useState(false);
   useEffect(() => {
     const onScroll = () => setCompact(window.scrollY > 24);
@@ -159,6 +161,23 @@ export function Header() {
               </Link>
             ))}
           </nav>
+          <div className="mt-auto">
+            <p className="mb-2 text-xs font-semibold text-muted-foreground">Moneda</p>
+            <div role="group" aria-label="Moneda" className="inline-flex rounded-full border border-border bg-muted p-1">
+              {(["NIO", "USD"] as const).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={currency === c}
+                  onClick={() => setCurrency(c)}
+                  className={cn("h-9 rounded-full px-4 text-sm font-bold transition-colors", currency === c ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
+                >
+                  {c === "NIO" ? "C$ Córdoba" : "US$ Dólar"}
+                </button>
+              ))}
+            </div>
+            {currency === "USD" && <p className="mt-2 text-xs text-muted-foreground">Tasa oficial BCN: US$ 1 = C$ {USD_RATE}. El pedido se confirma en córdobas.</p>}
+          </div>
         </SheetContent>
       </Sheet>
     </header>
