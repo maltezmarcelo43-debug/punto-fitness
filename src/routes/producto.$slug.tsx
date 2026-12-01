@@ -20,6 +20,7 @@ import { complementaryProducts, similarProducts } from "@/lib/related-products";
 import { Price } from "@/components/site/Price";
 import { Ribbon } from "@/components/site/Ribbon";
 import { PhotoLightbox } from "@/components/site/PhotoLightbox";
+import { flavorColor } from "@/lib/flavor-color";
 
 export const Route = createFileRoute("/producto/$slug")({
   loader: async ({ context, params }) => {
@@ -135,9 +136,10 @@ function ProductPage() {
             <legend className="mb-2 text-sm font-semibold">Presentación</legend>
             <div className="flex flex-wrap gap-2">
               {product.variants.map((v) => (
-                <label key={v.id} className={cn("inline-flex min-h-11 cursor-pointer items-center rounded-lg border px-4 text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                <label key={v.id} className={cn("inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                   v.id === variant?.id ? "border-primary bg-primary-soft text-foreground" : "border-border text-muted-foreground hover:text-foreground")}>
                   <input type="radio" name="variant" value={v.id} checked={v.id === variant?.id} onChange={() => setVariantId(v.id)} className="sr-only" />
+                  {flavorColor(v.label) && <span className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-black/15" style={{ background: flavorColor(v.label) ?? undefined }} aria-hidden="true" />}
                   {v.label}
                 </label>
               ))}
