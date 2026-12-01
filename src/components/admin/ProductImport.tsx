@@ -13,7 +13,8 @@ import type { ProductExtras } from '@/lib/product-extras';
 function missing(r: ImportRow, image: string): string | null {
   if (!image) return 'falta la foto';
   if (!r.product?.category_id) return 'falta la categoría';
-  if (!r.variants?.length || r.variants.some((v) => v.price <= 0)) return 'hay un precio en 0';
+  // Price 0 is allowed only for sold-out presentations (existencias 0): they publish as "Agotado".
+  if (!r.variants?.length || r.variants.some((v) => v.price <= 0 && v.stock !== 0)) return 'hay un precio en 0';
   return null;
 }
 
@@ -39,12 +40,16 @@ export function ProductImport({ ctx, onCancel, onDone }: { ctx: ImportCtx; onCan
       const image = imageOf(r);
       const reason = missing(r, image);
       const go = publish && confirmed && !reason;
-      const { error } = await supabase.rpc('save_admin_product', {
-        _product: { ...r.product, image_url: image, gallery: [], published: go, featured: go, sort_order: 0 },
+      const save = (publishIt: boolean) => supabase.rpc('save_admin_product', {
+        _product: { ...r.product, image_url: image, gallery: [], published: publishIt, featured: publishIt, sort_order: 0 },
         _variants: r.variants,
       });
+      let published = go;
+      let { error } = await save(go);
+      // Sold-out products (price 0) need the 0012 database migration; until it is applied they are kept as drafts.
+      if (error?.message.includes('PUBLICATION_INCOMPLETE') && go) { published = false; ({ error } = await save(false)); if (!error) drafts.push(`${r.name}: quedó como borrador (la base de datos aún no permite publicar agotados).`); }
       if (error) { failed.push(`${r.name}: ${error.message.includes('duplicate') ? 'el identificador ya existe' : error.message.includes('PUBLICATION_INCOMPLETE') ? 'faltan datos para publicar' : error.message}`); continue; }
-      created++; if (go) live++; else if (publish && confirmed && reason) drafts.push(`${r.name}: quedó como borrador (${reason}).`);
+      created++; if (published) live++; else if (go) { /* already reported above */ } else if (publish && confirmed && reason) drafts.push(`${r.name}: quedó como borrador (${reason}).`);
       if (r.extras) extras[r.product.id] = r.extras;
     }
     let extrasFailed = false;
