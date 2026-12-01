@@ -22,7 +22,7 @@ import { MobileNavigation } from "@/components/site/MobileNavigation";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { mobileNavigationVisible } from "@/lib/mobile-navigation";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
-import { loadStoredCurrency, useCurrency } from "@/lib/currency";
+import { loadStoredCurrency } from "@/lib/currency";
 import { CustomerAuthProvider } from "@/lib/customer-auth";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -142,7 +142,6 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useLocation({ select: (location) => location.pathname });
   const showMobileNavigation = mobileNavigationVisible(pathname);
-  const currency = useCurrency();
   useEffect(() => { loadStoredCurrency(); }, []);
 
   return (
@@ -154,13 +153,13 @@ function RootComponent() {
         </a>
         <div className={`${showMobileNavigation ? "pf-site-shell " : "min-h-dvh "}flex flex-col`}>
           <Header />
-          <main key={currency} id="contenido" className={showMobileNavigation ? undefined : "flex-1"}>
+          <main id="contenido" className={showMobileNavigation ? undefined : "flex-1"}>
             {/* Required: nested routes render here. */}
             <Outlet />
           </main>
-          <Footer key={currency} />
+          <Footer />
         </div>
-        <CartDrawer key={currency} />
+        <CartDrawer />
         {showMobileNavigation && <MobileNavigation />}
         <WhatsAppFloat />
         <Toaster position="bottom-center" />

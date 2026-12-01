@@ -8,6 +8,7 @@ import {
   setLineQty,
   type CartLine,
 } from "./cart-logic";
+import { useCurrency } from "./currency";
 
 type CartContextValue = {
   items: CartLine[];
@@ -68,6 +69,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 }
 
 export function useCart() {
+  // Re-render price displays when the customer switches between córdobas and dollars.
+  useCurrency();
   const ctx = useContext(CartContext);
   if (!ctx) throw new Error("useCart must be used inside CartProvider");
   return ctx;
