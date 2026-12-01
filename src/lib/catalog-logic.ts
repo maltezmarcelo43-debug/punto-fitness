@@ -1,6 +1,7 @@
 import type { Product } from "./types";
 import { minPrice } from "./format";
 import { parseQuery, searchScore, stripAccents } from "./search";
+import { soldOutLast } from "./availability";
 
 export type SortKey = "destacados" | "precio-asc" | "precio-desc" | "nombre";
 
@@ -27,7 +28,12 @@ export function filterProducts(products: Product[], q: string, cat: string, sub:
   });
 }
 
+/** Sold-out products always go to the very end, whatever the sort. */
 export function sortProducts(products: Product[], sort: SortKey): Product[] {
+  return soldOutLast(sortProductsRaw(products, sort));
+}
+
+function sortProductsRaw(products: Product[], sort: SortKey): Product[] {
   const list = [...products];
   const price = (p: Product) => minPrice(p.variants) ?? Number.POSITIVE_INFINITY;
   switch (sort) {
@@ -47,12 +53,12 @@ export function queryCatalog(products: Product[], query: CatalogQuery) {
   const matches = filterProducts(products, query.q, query.cat, query.sub, query.brand);
   const terms = parseQuery(query.q);
   // With a search text and the default order, the most relevant products come first (ties keep the store order).
-  const filtered = terms.length > 0 && query.sort === "destacados"
+  const filtered = soldOutLast(terms.length > 0 && query.sort === "destacados"
     ? sortProducts(matches, "destacados")
         .map((p) => ({ p, s: searchScore(p, terms) }))
         .sort((a, b) => b.s - a.s)
         .map((x) => x.p)
-    : sortProducts(matches, query.sort);
+    : sortProducts(matches, query.sort));
   const pageSize = Math.max(1, Math.floor(query.pageSize));
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(Math.max(1, Math.floor(query.page) || 1), totalPages);
