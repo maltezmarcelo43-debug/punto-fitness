@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import redesignCss from "../styles-v1.css?url";
+import redesignV2Css from "../styles-v2.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/lib/cart";
 import { Header } from "@/components/site/Header";
@@ -20,6 +21,7 @@ import { Footer } from "@/components/site/Footer";
 import { CartDrawer } from "@/components/site/CartDrawer";
 import { MobileNavigation } from "@/components/site/MobileNavigation";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
+import { PageFade } from "@/components/site/PageFade";
 import { mobileNavigationVisible } from "@/lib/mobile-navigation";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { loadStoredCurrency } from "@/lib/currency";
@@ -108,6 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "stylesheet", href: redesignCss },
+      { rel: "stylesheet", href: redesignV2Css },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -162,6 +165,7 @@ function RootComponent() {
         <CartDrawer />
         {showMobileNavigation && <MobileNavigation />}
         <WhatsAppFloat />
+        <PageFade />
         <Toaster position="bottom-center" />
       </CartProvider>
       </CustomerAuthProvider>
