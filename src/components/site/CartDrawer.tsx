@@ -1,12 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ShoppingBag, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useCart } from "@/lib/cart";
 import { resolveCart } from "@/lib/cart-logic";
 import { formatCordobas } from "@/lib/format";
 import { storefrontQuery } from "@/lib/queries";
 import { QuantityStepper } from "./QuantityStepper";
+import { EmptyState } from "./EmptyState";
 
 export function useResolvedCart() {
   const { items } = useCart();
@@ -25,13 +26,11 @@ export function CartDrawer() {
           <SheetDescription>{cart.count === 0 ? "Aún no agregas productos." : `${cart.count} ${cart.count === 1 ? "artículo" : "artículos"}`}</SheetDescription>
         </SheetHeader>
         {cart.lines.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-            <ShoppingBag className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
-            <p className="text-sm text-muted-foreground">Tu carrito está vacío.</p>
-            <Link to="/catalogo" onClick={() => setDrawerOpen(false)} className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground">
+          <EmptyState compact kind="cart" title="Tu carrito está vacío" text="Tu carrito está esperando su primera proteína 💪">
+            <Link to="/catalogo" onClick={() => setDrawerOpen(false)} className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">
               Ver catálogo
             </Link>
-          </div>
+          </EmptyState>
         ) : (
           <>
             <ul className="flex-1 divide-y divide-border overflow-y-auto px-5">

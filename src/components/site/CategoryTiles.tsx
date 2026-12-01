@@ -32,7 +32,7 @@ export function CategoryTiles({ categories, photos }: { categories: Category[]; 
           const Icon = ICONS[c.slug] ?? Layers;
           const photo = photos[c.slug] ?? null;
           return (
-            <li key={c.id} className="w-36 shrink-0 md:w-auto">
+            <li key={c.id} className="pf-v2-rise w-36 shrink-0 md:w-auto" style={{ animationDelay: `${i * 70}ms` }}>
               <Link
                 to="/catalogo"
                 search={{ q: "", cat: c.slug, sub: "", sort: "destacados", page: 1 }}

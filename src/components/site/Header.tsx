@@ -9,6 +9,7 @@ import { useResolvedCart } from "./CartDrawer";
 import { useFavorites } from "@/lib/favorites-store";
 import { cn } from "@/lib/utils";
 import { setCurrency, useCurrency, USD_RATE } from "@/lib/currency";
+import { useCartPulse } from "@/lib/cart-pulse";
 
 const NAV = [
   { to: "/", label: "Inicio" },
@@ -52,6 +53,7 @@ export function Header() {
   const { user } = useCustomerAuth();
   const favorites = useFavorites();
   const currency = useCurrency();
+  const pulse = useCartPulse();
   const [compact, setCompact] = useState(false);
   useEffect(() => {
     const onScroll = () => setCompact(window.scrollY > 24);
@@ -128,9 +130,9 @@ export function Header() {
           className="relative hidden h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:border-primary md:inline-flex"
           aria-label={`Abrir carrito, ${hydrated ? count : 0} artículos`}
         >
-          <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+          <ShoppingBag key={pulse} className={cn("h-5 w-5", pulse > 0 && "pf-v2-bump")} aria-hidden="true" />
           {hydrated && count > 0 && (
-            <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground tabular-nums">
+            <span key={`b${pulse}`} className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground tabular-nums pf-v2-pop">
               {count}
             </span>
           )}
