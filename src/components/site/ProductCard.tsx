@@ -24,7 +24,7 @@ export function ProductImage({ product, className, eager }: { product: Product; 
     <img
       src={product.image}
       alt={product.name}
-      className={className}
+      className={`${className ?? ""} pf-v3-fade`}
       width={600}
       height={600}
       {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
@@ -50,7 +50,13 @@ export function useAddToCart() {
     });
     emitCartAdded();
     toast.success("Agregado al carrito", {
-      description: `${product.name} · ${variant.label}`,
+      // Rediseño visual v3: product thumbnail in the toast.
+      description: product.image ? (
+        <span className="flex items-center gap-2">
+          <img src={product.image} alt="" className="h-10 w-10 shrink-0 rounded-md bg-white object-contain p-0.5" />
+          <span className="min-w-0">{`${product.name} · ${variant.label}`}</span>
+        </span>
+      ) : `${product.name} · ${variant.label}`,
       action: { label: "Ver carrito", onClick: () => setDrawerOpen(true) },
     });
   };

@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Award } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { useLoyalty } from "@/lib/loyalty-query";
-import { earnPoints, fullRedeemPoints, partialRedeem } from "@/lib/loyalty";
+import { CORDOBAS_PER_POINT_REDEEMED, earnPoints, fullRedeemPoints, partialRedeem } from "@/lib/loyalty";
 import { formatCordobas } from "@/lib/format";
 import { useAddToCart } from "@/components/site/ProductCard";
 
@@ -31,10 +31,19 @@ function PointsPage() {
           : isLoading ? <p className="text-sm text-muted-foreground">Cargando…</p>
           : isError || !data ? <p className="text-sm text-destructive">No pudimos cargar tus puntos.</p>
           : (
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div><p className="text-xs text-muted-foreground">Disponibles (acreditados)</p><p className="font-display text-3xl font-bold" data-testid="points-balance">{data.balance}</p></div>
-              <div><p className="text-xs text-muted-foreground">Reservados en pedidos</p><p className="font-display text-3xl font-bold">{data.reserved}</p></div>
-              <div><p className="text-xs text-muted-foreground">Remanente hacia el próximo punto</p><p className="font-display text-3xl font-bold">{formatCordobas(data.carry)}</p></div>
+            // Rediseño visual v3: loyalty card look.
+            <div className="pf-v3-loyalty relative overflow-hidden rounded-2xl p-5 text-white md:p-6">
+              <div className="flex items-center justify-between">
+                <p className="font-display text-sm font-extrabold uppercase italic tracking-wide">Punto Fitness</p>
+                <Award className="h-6 w-6 text-highlight" aria-hidden="true" />
+              </div>
+              <p className="mt-6 text-xs text-white/70">Disponibles (acreditados)</p>
+              <p className="font-display text-5xl font-extrabold leading-none tabular-nums" data-testid="points-balance">{data.balance}</p>
+              <p className="mt-2 text-sm text-white/80">Equivalen a {formatCordobas(data.balance * CORDOBAS_PER_POINT_REDEEMED)} de descuento</p>
+              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/20 pt-4">
+                <div><p className="text-xs text-white/70">Reservados en pedidos</p><p className="font-display text-xl font-bold tabular-nums">{data.reserved}</p></div>
+                <div><p className="text-xs text-white/70">Remanente hacia el próximo punto</p><p className="font-display text-xl font-bold tabular-nums">{formatCordobas(data.carry)}</p></div>
+              </div>
             </div>
           )}
       </section>
