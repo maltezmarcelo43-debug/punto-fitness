@@ -93,7 +93,7 @@ export function parseImport(text: string, ctx: ImportCtx): { rows: ImportRow[]; 
       }
       variants.push({ label, price, stock, active: true });
     }
-    if (variants.every((v) => v.price === 0)) row.warnings.push('Todos los precios están en 0: no podrás publicarlo hasta ponerlos.');
+    if (variants.every((v) => v.price === 0 && v.stock !== 0)) row.warnings.push('Todos los precios están en 0: quedará como borrador. Si está agotado, pon existencias en 0 y se publicará como Agotado.');
 
     const extras = parseExtras({
       badges: item['etiquetas'],
