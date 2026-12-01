@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Heart } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { useFavorites } from "@/lib/favorites-store";
 import { ProductCard } from "@/components/site/ProductCard";
+import { EmptyState } from "@/components/site/EmptyState";
 import type { Storefront } from "@/lib/types";
 
 export const Route = createFileRoute("/favoritos")({
@@ -31,12 +31,9 @@ function FavoritesPage() {
       <h1 className="text-2xl font-extrabold md:text-3xl">Favoritos</h1>
       <p className="mt-1 text-sm text-muted-foreground">Se guardan en este dispositivo; no necesitas cuenta.</p>
       {products.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-border p-10 text-center">
-          <Heart className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
-          <p className="mt-3 font-semibold">Aún no guardas favoritos</p>
-          <p className="mt-1 text-sm text-muted-foreground">Toca el corazón en un producto para encontrarlo rápido después.</p>
-          <Link to="/catalogo" search={{ q: "", cat: "", sub: "", sort: "destacados", page: 1 }} className="mt-5 inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">Ver catálogo</Link>
-        </div>
+        <EmptyState kind="favorites" title="Aún no guardas favoritos" text="Toca el corazón en un producto para encontrarlo rápido después.">
+          <Link to="/catalogo" search={{ q: "", cat: "", sub: "", sort: "destacados", page: 1 }} className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">Ver catálogo</Link>
+        </EmptyState>
       ) : (
         <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {products.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}
