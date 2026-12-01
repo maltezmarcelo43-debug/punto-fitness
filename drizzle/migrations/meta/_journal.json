@@ -64,6 +64,13 @@
       "when": 1795959376121,
       "tag": "0008_restrict_loyalty_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796164777720,
+      "tag": "0009_allow_publication_zero_price_out_of_stock",
+      "breakpoints": true
     }
   ]
 }
