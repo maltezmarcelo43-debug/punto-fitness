@@ -41,7 +41,7 @@ function Home() {
       {home.announcement && <p className="border-b border-border bg-primary-soft px-4 py-2.5 text-center text-sm text-foreground">{home.announcement}</p>}
       <div className="mx-auto max-w-7xl px-4 pt-4 md:hidden"><HomeSearch /></div>
       <section className="mx-auto max-w-7xl px-4 pt-4 md:pt-8">
-        <HeroBanner home={home} slides={data.homeSlides ?? []} whatsappHref={whatsappMessageHref(data.channels.find((c) => c.key === "whatsapp"), "Hola Punto Fitness, tengo una duda sobre mi pedido.")} destination={ctaDestination} suggested={suggested} products={featured} />
+        <HeroBanner home={home} slides={data.homeSlides ?? []} whatsappHref={whatsappMessageHref(data.channels.find((c) => c.key === "whatsapp"), "Hola Punto Fitness, tengo una duda sobre mi pedido.")} destination={ctaDestination} {...(suggested ? { suggested } : {})} products={featured} />
       </section>
 
       {data.band.enabled && data.brands.length > 0 && <div className="mt-6 md:mt-8"><BrandBand brands={data.brands} durationSeconds={data.band.durationSeconds} /></div>}

@@ -37,12 +37,13 @@ export function ProductImport({ ctx, onCancel, onDone }: { ctx: ImportCtx; onCan
     setBusy(true); const failed: string[] = []; const drafts: string[] = []; const extras: Record<string, ProductExtras> = {}; let created = 0; let live = 0;
     for (const r of ok) {
       if (!r.product || !r.variants) continue;
+      const variants = r.variants;
       const image = imageOf(r);
       const reason = missing(r, image);
       const go = publish && confirmed && !reason;
       const save = (publishIt: boolean) => supabase.rpc('save_admin_product', {
         _product: { ...r.product, image_url: image, gallery: [], published: publishIt, featured: publishIt, sort_order: 0 },
-        _variants: r.variants,
+        _variants: variants,
       });
       let published = go;
       let { error } = await save(go);

@@ -28,6 +28,7 @@ export function CombosSection() {
 
   const addOffer = (index: number) => {
     const offer = offers[index];
+    if (!offer) return;
     const { lines } = reorderToCartLines(offerAsOrder(offer, new Date()), data.products);
     if (lines.length < offer.items.length) {
       toast.error("Este combo no está disponible ahora");
