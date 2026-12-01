@@ -1,10 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import type { Product } from "@/lib/types";
-import { formatCordobas, minPrice } from "@/lib/format";
+import { minPrice } from "@/lib/format";
 import { useCart } from "@/lib/cart";
 import { MAX_QTY } from "@/lib/cart-logic";
 import { ProductImage, useAddToCart } from "./ProductCard";
+import { FavoriteButton } from "./FavoriteButton";
+import { Price } from "./Price";
+import { Ribbon } from "./Ribbon";
 
 function Tile({ product, eager }: { product: Product; eager: boolean }) {
   const addToCart = useAddToCart();
@@ -16,6 +19,12 @@ function Tile({ product, eager }: { product: Product; eager: boolean }) {
     <article className="pf-card relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <div className="relative aspect-square bg-product-stage">
         <ProductImage product={product} eager={eager} className="h-full w-full object-contain p-2" />
+        <FavoriteButton slug={product.slug} name={product.name} className="absolute left-2 top-2" />
+        {(product.badges?.length ?? 0) > 0 && (
+          <div className="pointer-events-none absolute right-0 top-2 flex flex-col items-end gap-1">
+            {product.badges?.slice(0, 2).map((b) => <Ribbon key={b} label={b} />)}
+          </div>
+        )}
         {single && (
           <div className="absolute bottom-2 right-2 z-10">
             {line ? (
@@ -44,7 +53,7 @@ function Tile({ product, eager }: { product: Product; eager: boolean }) {
         <p className="truncate text-xs text-muted-foreground">{single ? single.label : `${product.variants.length} presentaciones`}</p>
         <p className="mt-auto pt-2 font-display text-base font-extrabold tabular-nums">
           {!single && <span className="mr-1 text-[11px] font-medium text-muted-foreground">Desde</span>}
-          {price !== null ? formatCordobas(price) : "—"}
+          {price !== null ? <Price value={price} /> : "—"}
         </p>
       </div>
     </article>

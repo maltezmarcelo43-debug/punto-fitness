@@ -7,6 +7,9 @@ import { formatCordobas, minPrice } from "@/lib/format";
 import { discountPercent } from "@/lib/product-extras";
 import { useCart } from "@/lib/cart";
 import { FavoriteButton } from "./FavoriteButton";
+import { emitCartAdded } from "@/lib/cart-pulse";
+import { Price } from "./Price";
+import { Ribbon } from "./Ribbon";
 
 export function ProductImage({ product, className, eager }: { product: Product; className?: string; eager?: boolean | undefined }) {
   if (!product.image) {
@@ -45,6 +48,7 @@ export function useAddToCart() {
       quantity,
       preview: product.preview,
     });
+    emitCartAdded();
     toast.success("Agregado al carrito", {
       description: `${product.name} · ${variant.label}`,
       action: { label: "Ver carrito", onClick: () => setDrawerOpen(true) },
@@ -77,9 +81,9 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
         </Link>
         <FavoriteButton slug={product.slug} name={product.name} className="absolute left-2 top-2" />
         {(!!pct || (product.badges?.length ?? 0) > 0) && (
-          <div className="pointer-events-none absolute right-2 top-2 flex flex-col items-end gap-1">
-            {pct && <span className="rounded-full bg-destructive px-2 py-0.5 text-[11px] font-bold text-white">-{pct}%</span>}
-            {product.badges?.slice(0, 2).map((b) => <span key={b} className="rounded-full bg-highlight px-2 py-0.5 text-[11px] font-bold text-foreground">{b}</span>)}
+          <div className="pointer-events-none absolute right-0 top-2 flex flex-col items-end gap-1">
+            {pct && <Ribbon label={`-${pct}%`} />}
+            {product.badges?.slice(0, 2).map((b) => <Ribbon key={b} label={b} />)}
           </div>
         )}
       </div>
@@ -96,7 +100,7 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
         <div className="mt-auto flex flex-col items-stretch gap-3 pt-3">
           <p className="min-w-0 font-display text-lg font-extrabold leading-tight tabular-nums [overflow-wrap:anywhere] sm:text-2xl">
             {!single && <span className="mr-1 block text-[11px] font-medium text-muted-foreground">Desde</span>}
-            {price !== null ? formatCordobas(price) : "—"}
+            {price !== null ? <Price value={price} /> : "—"}
             {pct && cheapest?.compareAt && <span className="ml-1.5 text-[11px] font-medium text-muted-foreground line-through sm:text-xs">{formatCordobas(cheapest.compareAt)}</span>}
           </p>
           {single ? (
