@@ -36,7 +36,7 @@ export function CartDrawer() {
             <ul className="flex-1 divide-y divide-border overflow-y-auto px-5">
               {cart.lines.map((l) => (
                 <li key={l.variantId} className="flex gap-3 py-4">
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-card">
                     {l.image && <img src={l.image} alt="" className="h-full w-full object-cover" loading="lazy" />}
                   </div>
                   <div className="min-w-0 flex-1">
