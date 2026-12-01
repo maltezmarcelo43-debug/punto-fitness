@@ -4,6 +4,7 @@ import { LogIn, LogOut, Mail, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomerAuth } from "@/lib/customer-auth";
+import { authErrorMessage } from "@/lib/auth-errors";
 export const accountInput =
   "h-12 w-full rounded-lg border border-border bg-background px-3 text-sm";
 export function AccountAccess() {
@@ -14,6 +15,8 @@ export function AccountAccess() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState("");
+  // Email waiting for confirmation: lets the customer resend the confirmation email.
+  const [pendingEmail, setPendingEmail] = useState("");
   if (loading)
     return (
       <p role="status" className="text-sm text-muted-foreground">
@@ -94,13 +97,12 @@ export function AccountAccess() {
                 email: email.trim(),
                 password,
               });
-              if (error)
-                setFailure(
-                  error.code === "email_not_confirmed"
-                    ? "Confirma tu correo antes de iniciar sesión."
-                    : "No se pudo iniciar sesión. Comprueba tu correo y contraseña.",
-                );
-              else setPassword("");
+              if (error) {
+                if (error.code === "email_not_confirmed") {
+                  setFailure("Confirma tu correo antes de iniciar sesión.");
+                  setPendingEmail(email.trim());
+                } else setFailure("No se pudo iniciar sesión. Comprueba tu correo y contraseña.");
+              } else setPassword("");
             } else if (mode === "signup") {
               const { data, error } = await supabase.auth.signUp({
                 email: email.trim(),
@@ -108,18 +110,23 @@ export function AccountAccess() {
                 options: { emailRedirectTo: window.location.origin },
               });
               if (error)
-                setFailure("No se pudo crear la cuenta. Revisa los datos o inténtalo más tarde.");
+                setFailure(authErrorMessage(error, "No se pudo crear la cuenta. Revisa los datos o inténtalo más tarde."));
+              else if (data.user && (data.user.identities?.length ?? 1) === 0)
+                // Supabase answers "ok" without sending anything when the email is already registered.
+                setFailure("Ya existe una cuenta con ese correo. Inicia sesión o usa «Olvidé mi contraseña».");
               else {
                 setPassword("");
-                if (!data.session)
+                if (!data.session) {
                   setMessage("Revisa tu correo para confirmar tu cuenta y luego inicia sesión.");
+                  setPendingEmail(email.trim());
+                }
               }
             } else {
               const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
                 redirectTo: `${window.location.origin}/reset-password`,
               });
               if (error)
-                setFailure("No se pudo enviar el correo de recuperación. Inténtalo más tarde.");
+                setFailure(authErrorMessage(error, "No se pudo enviar el correo de recuperación. Inténtalo más tarde."));
               else
                 setMessage(
                   "Si el correo corresponde a una cuenta, recibirás un enlace para cambiar tu contraseña.",
@@ -179,6 +186,36 @@ export function AccountAccess() {
           <p role="status" className="text-sm text-muted-foreground">
             {message}
           </p>
+        )}
+        {pendingEmail && mode !== "recovery" && (
+          <div className="rounded-lg border border-border bg-muted/50 p-3 text-xs text-muted-foreground">
+            <p>¿No te llegó? Revisa las carpetas de Spam y Promociones. El correo puede tardar unos minutos.</p>
+            <Button
+              type="button"
+              variant="link"
+              className="mt-1 h-auto px-0 text-xs"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setFailure("");
+                try {
+                  const { error } = await supabase.auth.resend({
+                    type: "signup",
+                    email: pendingEmail,
+                    options: { emailRedirectTo: window.location.origin },
+                  });
+                  if (error) setFailure(authErrorMessage(error, "No pudimos reenviar el correo. Inténtalo más tarde."));
+                  else setMessage(`Te reenviamos el correo de confirmación a ${pendingEmail}.`);
+                } catch {
+                  setFailure("No pudimos conectar. Inténtalo de nuevo.");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Reenviar correo de confirmación
+            </Button>
+          </div>
         )}
         <Button type="submit" disabled={busy}>
           {mode === "signup" ? <UserPlus /> : mode === "recovery" ? <Mail /> : <LogIn />}
