@@ -6,6 +6,7 @@ import { parseHomeSlides } from './home-slides';
 import { sanitizeLogoScale } from './brand-logo';
 import { parseCategoryPhotos } from './category-photos';
 import { parseAllExtras } from './product-extras';
+import { parseRewards } from './rewards';
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -123,6 +124,7 @@ export async function loadStorefront(): Promise<Storefront> {
       home: parseHomeContent(setting('home')),
       homeSlides: parseHomeSlides((settings.data ?? []).find((r) => r.key === 'home_slides')?.value),
       categoryPhotos,
+      rewards: parseRewards((settings.data ?? []).find((r) => r.key === 'rewards')?.value),
       band: {
         enabled: band?.["enabled"] !== false,
         durationSeconds: Number.isFinite(duration) && duration >= 8 && duration <= 120 ? duration : 30,
