@@ -37,7 +37,7 @@ function Home() {
   const suggested = data.categories.find((c) => c.slug === "proteinas" && !c.parentSlug) ?? data.categories.find((c) => !c.parentSlug);
 
   return (
-    <>
+    <div className="pf-v1">
       {home.announcement && <p className="border-b border-border bg-primary-soft px-4 py-2.5 text-center text-sm text-foreground">{home.announcement}</p>}
       <div className="mx-auto max-w-7xl px-4 pt-4 md:hidden"><HomeSearch /></div>
       <section className="mx-auto max-w-7xl px-4 pt-4 md:pt-8">
@@ -46,15 +46,17 @@ function Home() {
 
       {data.band.enabled && data.brands.length > 0 && <div className="mt-6 md:mt-8"><BrandBand brands={data.brands} durationSeconds={data.band.durationSeconds} /></div>}
 
-      <CategoryTiles categories={data.categories} photos={data.categoryPhotos ?? {}} />
+      <div className="pf-slash" aria-hidden="true" />
+      <div className="pf-hex-bg pb-2">
+        <CategoryTiles categories={data.categories} photos={data.categoryPhotos ?? {}} />
 
-      <OffersGrid products={featured} title="Destacados" id="featured-title" />
+        <OffersGrid products={featured} title="Destacados" id="featured-title" />
 
-      <div id="ofertas" className="mx-auto max-w-7xl scroll-mt-24 px-4 empty:hidden">
-        <RestockReminder />
-        <CombosSection />
+        <div id="ofertas" className="mx-auto max-w-7xl scroll-mt-24 px-4 empty:hidden">
+          <RestockReminder />
+          <CombosSection />
+        </div>
       </div>
-
-    </>
+    </div>
   );
 }
