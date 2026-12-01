@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { storefrontQuery } from "@/lib/queries";
 import { queryCatalog, SORT_LABELS, type SortKey } from "@/lib/catalog-logic";
 import { ProductCard } from "@/components/site/ProductCard";
+import { EmptyState } from "@/components/site/EmptyState";
 import { Pagination } from "@/components/site/Pagination";
 import { Reveal } from "@/components/site/Reveal";
 import { ShareButton } from "@/components/site/ShareButton";
@@ -161,13 +162,15 @@ function Catalog() {
           <p className="mt-2 text-sm text-muted-foreground">Pronto podrás explorar los productos.</p>
         </div>
       ) : result.total === 0 ? (
-        <div className="py-8 text-center">
-          <p className="font-semibold">{search.q ? `No encontramos resultados para “${search.q}”.` : "No encontramos productos con esos filtros."}</p>
-          {search.q && <p className="mt-2 text-sm text-muted-foreground">Revisa la escritura, prueba otra palabra o <Link to="/contacto" className="font-semibold text-primary hover:underline">escríbenos</Link> y te ayudamos.</p>}
-          <Link to="/catalogo" search={{ q: "", cat: "", sub: "", brand: "", sort: "destacados", page: 1 }} className="mt-4 inline-flex h-11 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:border-primary">
+        <EmptyState
+          kind="search"
+          title={search.q ? `No encontramos resultados para “${search.q}”.` : "No encontramos productos con esos filtros."}
+          text={search.q ? <>Revisa la escritura, prueba otra palabra o <Link to="/contacto" className="font-semibold text-primary hover:underline">escríbenos</Link> y te ayudamos.</> : undefined}
+        >
+          <Link to="/catalogo" search={{ q: "", cat: "", sub: "", brand: "", sort: "destacados", page: 1 }} className="inline-flex h-11 items-center rounded-full border border-border px-5 text-sm font-semibold hover:border-primary">
             Limpiar filtros
           </Link>
-        </div>
+        </EmptyState>
       ) : (
         <ul className="mt-4 grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
           {result.items.map((p, i) => (

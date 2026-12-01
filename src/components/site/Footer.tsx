@@ -23,35 +23,45 @@ export function Footer() {
     return href ? [{ key: channel.key, href }] : [];
   }) : [];
 
+  const year = new Date().getFullYear();
+
+  // Rediseño visual v2: violet footer with the diagonal brand stripe.
   return (
-    <footer className="mt-8 border-t border-border md:mt-12">
-      <div className="mx-auto grid max-w-7xl gap-2 px-4 py-4 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-6 md:py-5">
-        <div className="flex min-w-0 items-center gap-2">
-          <LogoImage className="h-8 w-8 shrink-0" />
-          <p className="font-display text-xs font-bold">Punto Fitness</p>
-        </div>
-        <nav aria-label="Pie de página" className="flex flex-wrap items-center gap-x-5 text-xs text-muted-foreground md:justify-center">
-          <Link to="/catalogo" className="inline-flex min-h-11 items-center hover:text-foreground">Catálogo</Link>
-          <Link to="/marcas" className="inline-flex min-h-11 items-center hover:text-foreground">Marcas</Link>
-          <Link to="/guias" className="inline-flex min-h-11 items-center hover:text-foreground">Guías</Link>
-          <Link to="/acerca" className="inline-flex min-h-11 items-center hover:text-foreground">Acerca de nosotros</Link>
-          <Link to="/contacto" className="inline-flex min-h-11 items-center hover:text-foreground">Contacto</Link>
-          <Link to="/terminos" className="inline-flex min-h-11 items-center hover:text-foreground">Términos y condiciones</Link>
-        </nav>
-        {contacts.length > 0 && (
-          <nav aria-label="Canales de contacto" className="flex flex-wrap items-center gap-1">
-            {contacts.map(({ key, href }) => {
-              const Icon = ICONS[key];
-              return (
-                <a key={key} href={href} aria-label={CHANNEL_LABELS[key]} title={CHANNEL_LABELS[key]}
-                  target={key === "email" ? undefined : "_blank"} rel="noopener noreferrer"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-primary-soft hover:text-foreground">
-                  <Icon className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
-                </a>
-              );
-            })}
+    <footer className="pf-v2-footer mt-10 md:mt-16">
+      <div className="pf-v2-footer-slash" aria-hidden="true" />
+      <div className="mx-auto max-w-7xl px-4 py-8 md:py-10">
+        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] md:items-start md:gap-10">
+          <div className="flex min-w-0 items-center gap-3">
+            <LogoImage className="h-14 w-14 shrink-0 rounded-full bg-white p-0.5 shadow-lg" />
+            <div className="min-w-0">
+              <p className="font-display text-lg font-extrabold uppercase italic leading-tight">Punto Fitness</p>
+              <p className="text-xs text-white/70">Suplementos en Nicaragua</p>
+            </div>
+          </div>
+          <nav aria-label="Pie de página" className="grid grid-cols-2 gap-x-6 text-sm text-white/80 sm:grid-cols-3">
+            <Link to="/catalogo" className="inline-flex min-h-11 items-center hover:text-white">Catálogo</Link>
+            <Link to="/marcas" className="inline-flex min-h-11 items-center hover:text-white">Marcas</Link>
+            <Link to="/guias" className="inline-flex min-h-11 items-center hover:text-white">Guías</Link>
+            <Link to="/acerca" className="inline-flex min-h-11 items-center hover:text-white">Acerca de nosotros</Link>
+            <Link to="/contacto" className="inline-flex min-h-11 items-center hover:text-white">Contacto</Link>
+            <Link to="/terminos" className="inline-flex min-h-11 items-center hover:text-white">Términos y condiciones</Link>
           </nav>
-        )}
+          {contacts.length > 0 && (
+            <nav aria-label="Canales de contacto" className="flex flex-wrap items-center gap-2">
+              {contacts.map(({ key, href }) => {
+                const Icon = ICONS[key];
+                return (
+                  <a key={key} href={href} aria-label={CHANNEL_LABELS[key]} title={CHANNEL_LABELS[key]}
+                    target={key === "email" ? undefined : "_blank"} rel="noopener noreferrer"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20">
+                    <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                  </a>
+                );
+              })}
+            </nav>
+          )}
+        </div>
+        <p className="mt-6 border-t border-white/15 pt-4 text-xs text-white/60" suppressHydrationWarning>© {year} Punto Fitness S.A.</p>
       </div>
     </footer>
   );

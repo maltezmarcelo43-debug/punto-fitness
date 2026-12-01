@@ -1,12 +1,13 @@
 import "@/cart-motion.css";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ShoppingBag, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { useCart } from "@/lib/cart";
 import { formatCordobas } from "@/lib/format";
 import { useResolvedCart } from "@/components/site/CartDrawer";
 import { QuantityStepper } from "@/components/site/QuantityStepper";
+import { EmptyState } from "@/components/site/EmptyState";
 import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 import { useLoyalty } from "@/lib/loyalty-query";
 import { FreeShippingBar } from "@/components/site/FreeShippingBar";
@@ -53,11 +54,9 @@ function CartPage() {
       {!hydrated ? (
         <p className="mt-6 text-sm text-muted-foreground">Cargando carrito…</p>
       ) : cart.lines.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-dashed border-border p-10 text-center">
-          <ShoppingBag className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
-          <p className="mt-3 font-semibold">Tu carrito está vacío</p>
-          <Link to="/catalogo" className="mt-5 inline-flex h-11 items-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground">Ver catálogo</Link>
-        </div>
+        <EmptyState kind="cart" title="Tu carrito está vacío" text="Tu carrito está esperando su primera proteína 💪">
+          <Link to="/catalogo" className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">Ver catálogo</Link>
+        </EmptyState>
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-3">

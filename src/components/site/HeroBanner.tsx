@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Category, Product } from "@/lib/types";
@@ -158,6 +158,17 @@ export function HeroBanner({
 function HeroCarousel({ title, images, children, overlays = {} }: { title: string; images: string[]; children: React.ReactNode; overlays?: Record<number, React.ReactNode> }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  // Rediseño visual v2: autoplay every 5 s with a progress bar on the active dot; pauses while touched, hovered or focused.
+  const [paused, setPaused] = useState(false);
+  const [autoplay, setAutoplay] = useState(false);
+  useEffect(() => {
+    setAutoplay(images.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, [images.length]);
+  useEffect(() => {
+    if (!autoplay || paused) return;
+    const t = window.setTimeout(() => goTo(index + 1 >= images.length ? 0 : index + 1), 5000);
+    return () => window.clearTimeout(t);
+  });
   const goTo = (i: number) => {
     const el = scroller.current;
     if (!el) return;
@@ -167,7 +178,19 @@ function HeroCarousel({ title, images, children, overlays = {} }: { title: strin
   };
   const arrow = "absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur transition hover:bg-black/70 disabled:pointer-events-none disabled:opacity-0 md:inline-flex";
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-border bg-black" role="region" aria-roledescription="carrusel" aria-label="Promociones">
+    <div
+      className="relative overflow-hidden rounded-3xl border border-border bg-black"
+      role="region"
+      aria-roledescription="carrusel"
+      aria-label="Promociones"
+      onPointerDown={() => setPaused(true)}
+      onPointerUp={() => setPaused(false)}
+      onPointerCancel={() => setPaused(false)}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={(e) => { if (e.target.matches(":focus-visible")) setPaused(true); }}
+      onBlur={() => setPaused(false)}
+    >
       <h1 className="sr-only">{title}</h1>
       <div
         ref={scroller}
@@ -198,7 +221,13 @@ function HeroCarousel({ title, images, children, overlays = {} }: { title: strin
       <div className="absolute inset-x-0 bottom-0 z-10 flex justify-center">
         {images.map((_, i) => (
           <button key={i} type="button" aria-label={`Ir a la imagen ${i + 1}`} aria-current={i === index ? "true" : undefined} onClick={() => goTo(i)} className="flex h-6 w-6 items-center justify-center">
-            <span className={`block h-1.5 rounded-full bg-white shadow transition-all ${i === index ? "w-4 opacity-100" : "w-1.5 opacity-60"}`} />
+            {i === index && autoplay ? (
+              <span className="relative block h-1.5 w-5 overflow-hidden rounded-full bg-white/40 shadow">
+                <span key={`${index}-${paused}`} className={`absolute inset-y-0 left-0 block rounded-full bg-white ${paused ? "w-full" : "pf-v2-dot-fill"}`} />
+              </span>
+            ) : (
+              <span className={`block h-1.5 rounded-full bg-white shadow transition-all ${i === index ? "w-4 opacity-100" : "w-1.5 opacity-60"}`} />
+            )}
           </button>
         ))}
       </div>
