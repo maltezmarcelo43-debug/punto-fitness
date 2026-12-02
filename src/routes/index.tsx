@@ -9,6 +9,7 @@ import { CategoryTiles } from "@/components/site/CategoryTiles";
 import { OffersGrid } from "@/components/site/OffersGrid";
 import { RestockReminder } from "@/components/account/Reorder";
 import { CombosSection } from "@/components/site/CombosSection";
+import { PromoPopup } from "@/components/site/PromoPopup";
 import { sortProducts } from "@/lib/catalog-logic";
 import { HOME_DEFAULTS } from '@/lib/home-content';
 import type { Storefront } from '@/lib/types';
@@ -38,6 +39,7 @@ function Home() {
 
   return (
     <div className="pf-v1">
+      <PromoPopup products={featured} />
       {home.announcement && <p className="border-b border-border bg-primary-soft px-4 py-2.5 text-center text-sm text-foreground">{home.announcement}</p>}
       <div className="mx-auto max-w-7xl px-4 pt-4 md:hidden"><HomeSearch /></div>
       <section className="mx-auto max-w-7xl px-4 pt-4 md:pt-8">
