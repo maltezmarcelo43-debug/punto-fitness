@@ -46,5 +46,8 @@ export const placeOrder = createServerFn({ method: "POST" })
     const r = res as { code?: unknown; subtotal?: unknown; code_discount?: unknown; code_error?: unknown; bundle_discount?: unknown; bundle_names?: unknown } | null;
     if (r && typeof r.code_error === "string") return { ok: false, error: r.code_error };
     if (!r || typeof r.code !== "string") return { ok: false, error: "No recibimos confirmación del pedido." };
-    return { ok: true, code: r.code, subtotal: Number(r.subtotal), codeDiscount: Number(r.code_discount ?? 0), bundleDiscount: Number(r.bundle_discount ?? 0), bundleNames: typeof r.bundle_names === "string" ? r.bundle_names : "" };
+    // Telegram notice to the store owner; never affects the order.
+    const placed: string = r.code;
+    try { const { notifyOrderByCode } = await import("./telegram.server"); await notifyOrderByCode(placed); } catch { /* ignore */ }
+    return { ok: true, code: placed, subtotal: Number(r.subtotal), codeDiscount: Number(r.code_discount ?? 0), bundleDiscount: Number(r.bundle_discount ?? 0), bundleNames: typeof r.bundle_names === "string" ? r.bundle_names : "" };
   });
