@@ -32,7 +32,7 @@ export function buildCustomerReply(o: ReplyOrder): string {
   const name = firstName(o.customerName);
   const discount = o.bundleDiscount + o.codeDiscount + o.pointsDiscount;
   const lines = [
-    `¡Hola${name ? `, ${name}` : ""}! 👋 Te saluda el equipo de Punto Fitness.`,
+    `¡Hola${name ? `, ${name}` : ""}! 👋 Te saluda Mateo, del equipo de Punto Fitness.`,
     "",
     `Recibimos tu pedido ${o.code}:`,
     ...o.items.map((i) => `• ${i.quantity} × ${i.productName} (${i.variantLabel}) — ${formatCordobas(i.lineTotal)}`),
@@ -44,7 +44,7 @@ export function buildCustomerReply(o: ReplyOrder): string {
     ...(discount > 0 ? [`Total en productos: ${formatCordobas(o.subtotal - discount)}`] : []),
     "",
     `📍 Entrega en: ${o.municipality}, ${o.address}`,
-    "El costo de envío te lo confirmamos según tu zona.",
+    "🚚 El costo de envío hacia tu ubicación sería: ",
     "",
     "¿Deseas proceder con la agenda oficial de tu pedido o aún tienes más productos en mente que agregar? 💪",
   ];
