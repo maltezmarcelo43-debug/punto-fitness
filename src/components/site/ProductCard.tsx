@@ -88,7 +88,7 @@ export function ProductCard({ product, eager }: { product: Product; eager?: bool
           {altPhoto && <img src={altPhoto} alt="" loading="lazy" decoding="async" className="pf-card-alt pf-card-stage absolute inset-0 h-full w-full object-contain p-2 sm:p-3" />}
         </Link>
         {(!!pct || (product.badges?.length ?? 0) > 0) && (
-          <div className="pointer-events-none absolute right-0 top-2 flex flex-col items-end gap-1">
+          <div className="pointer-events-none absolute left-2 top-2 z-10 flex flex-col items-start gap-1">
             {pct && <Ribbon label={`-${pct}%`} />}
             {product.badges?.slice(0, 2).map((b) => <Ribbon key={b} label={b} />)}
           </div>
