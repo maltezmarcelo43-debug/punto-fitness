@@ -61,7 +61,7 @@ export function Footer() {
             </nav>
           )}
         </div>
-        <p className="mt-6 border-t border-white/15 pt-4 text-xs text-white/60" suppressHydrationWarning>© {year} Punto Fitness S.A.</p>
+        <p className="mt-6 border-t border-white/15 pt-4 text-xs text-white/60" suppressHydrationWarning>© {year} Punto Fitness</p>
       </div>
     </footer>
   );

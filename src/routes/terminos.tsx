@@ -11,7 +11,7 @@ export const Route = createFileRoute("/terminos")({
   head: () => ({
     meta: [
       { title: "Términos y condiciones · Punto Fitness" },
-      { name: "description", content: "Términos y condiciones de compra de Punto Fitness S.A.: pedidos, pagos, entregas, reclamos, devoluciones y puntos." },
+      { name: "description", content: "Términos y condiciones de compra de Punto Fitness: pedidos, pagos, entregas, reclamos, devoluciones y puntos." },
       { property: "og:title", content: "Términos y condiciones · Punto Fitness" },
       { property: "og:description", content: "Cómo funcionan los pedidos, pagos, entregas, reclamos y puntos en Punto Fitness." },
       { property: "og:type", content: "website" },
@@ -44,10 +44,10 @@ function TermsPage() {
     <article className="mx-auto max-w-3xl px-4 pb-12 pt-8 md:pt-12">
       <h1 className="text-2xl font-extrabold md:text-4xl">Términos y condiciones</h1>
       <p className="mt-2 text-sm text-muted-foreground">Última actualización: {UPDATED}</p>
-      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Al usar este sitio y hacer un pedido en <strong className="text-foreground">Punto Fitness S.A.</strong> («la tienda», «nosotros») aceptas estos términos.</p>
+      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Al usar este sitio y hacer un pedido en <strong className="text-foreground">Punto Fitness</strong> («la tienda», «nosotros») aceptas estos términos.</p>
 
       <Section n={1} title="Quiénes somos">
-        <p>Punto Fitness S.A. es una tienda en línea de suplementos y productos fitness que opera en Nicaragua.{contact.length > 0 && <> Contacto: {contact.map((c, i) => <span key={i}>{i > 0 ? " y " : ""}{c}</span>)}.</>}</p>
+        <p>Punto Fitness es una tienda en línea de suplementos y productos fitness que opera en Nicaragua.{contact.length > 0 && <> Contacto: {contact.map((c, i) => <span key={i}>{i > 0 ? " y " : ""}{c}</span>)}.</>}</p>
       </Section>
       <Section n={2} title="Cómo funciona un pedido">
         <ul>
