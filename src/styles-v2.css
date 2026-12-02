@@ -24,17 +24,24 @@
 .pf-v2-acc[open] .pf-v2-acc-chevron { transform: rotate(180deg); }
 .pf-v2-acc-chevron { transition: transform 200ms ease; }
 
-/* 5. Insignias tipo cinta */
+/* 5. Insignias compactas (chips) */
 .pf-v2-ribbon {
-  display: inline-flex; align-items: center; height: 22px; padding: 0 9px 0 14px;
-  font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
-  color: #fff; background: var(--color-primary);
-  clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+  --pf-tone: var(--color-primary);
+  display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px 0 6px;
+  font-size: 9.5px; font-weight: 700; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap;
+  color: var(--pf-tone); border-radius: 999px;
+  background: color-mix(in oklch, var(--pf-tone) 10%, var(--color-card));
+  border: 1px solid color-mix(in oklch, var(--pf-tone) 28%, transparent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  backdrop-filter: blur(6px);
 }
-.pf-v2-ribbon[data-tone="sale"] { background: var(--color-destructive); }
-.pf-v2-ribbon[data-tone="new"] { background: oklch(0.55 0.16 150); }
-.pf-v2-ribbon[data-tone="best"] { background: var(--color-highlight); color: var(--color-foreground); }
-.pf-v2-ribbon[data-tone="last"] { background: oklch(0.6 0.19 45); }
+.pf-v2-ribbon::before { content: ""; width: 5px; height: 5px; border-radius: 999px; background: currentColor; flex: none; }
+.pf-v2-ribbon[data-tone="sale"] { --pf-tone: var(--color-destructive); color: #fff; background: var(--pf-tone); border-color: transparent; }
+.pf-v2-ribbon[data-tone="new"] { --pf-tone: oklch(0.52 0.15 150); }
+.pf-v2-ribbon[data-tone="best"] { --pf-tone: oklch(0.55 0.14 70); }
+.pf-v2-ribbon[data-tone="last"] { --pf-tone: oklch(0.58 0.18 45); }
+.pf-v2-ribbon[data-tone="health"] { --pf-tone: oklch(0.52 0.1 190); }
+@media (min-width: 640px) { .pf-v2-ribbon { height: 20px; font-size: 10px; padding: 0 8px 0 7px; } }
 
 /* 6. Precios con jerarquía */
 .pf-v2-cur { font-size: 0.6em; font-weight: 700; opacity: 0.7; margin-right: 0.2em; vertical-align: 0.35em; letter-spacing: 0; }

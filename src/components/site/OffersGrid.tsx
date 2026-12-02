@@ -22,7 +22,7 @@ function Tile({ product, eager }: { product: Product; eager: boolean }) {
       <div className="relative aspect-square bg-product-stage">
         <ProductImage product={product} eager={eager} className="h-full w-full object-contain p-2" />
         {(product.badges?.length ?? 0) > 0 && (
-          <div className="pointer-events-none absolute right-0 top-2 flex flex-col items-end gap-1">
+          <div className="pointer-events-none absolute left-2 top-2 z-10 flex flex-col items-start gap-1">
             {product.badges?.slice(0, 2).map((b) => <Ribbon key={b} label={b} />)}
           </div>
         )}
