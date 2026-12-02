@@ -1,4 +1,5 @@
 import { formatCordobas } from "./format";
+import { buildCustomerReply, whatsappNumber } from "./order-reply";
 
 const CONTACT: Record<string, string> = { whatsapp: "WhatsApp", llamada: "Llamada telefónica", correo: "Correo" };
 const sent = new Set<string>();
@@ -46,15 +47,39 @@ export async function notifyOrderByCode(code: string): Promise<void> {
       "(El envío se coordina aparte.)",
     ];
     const text = lines.join("\n").slice(0, 4000);
-    await Promise.all(chatIds.map((chat_id) =>
+
+    // Second message: a reply ready to send to the customer (tap the block to copy it, or use the WhatsApp button).
+    const reply = buildCustomerReply({
+      code: o.code, customerName: o.customer_name, phone: o.phone, municipality: o.municipality, address: o.address,
+      subtotal, bundleDiscount: bd, codeDiscount: cd, pointsDiscount: pts,
+      items: (items ?? []).map((i) => ({ quantity: i.quantity, productName: i.product_name, variantLabel: i.variant_label, lineTotal: Number(i.line_total) })),
+    }).slice(0, 3500);
+    const wa = whatsappNumber(o.phone);
+    const waUrl = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(reply)}` : null;
+    const replyMsg = {
+      text: `✍️ Respuesta para el cliente (toca el texto para copiarlo):\n\n<pre>${escapeHtml(reply)}</pre>`,
+      parse_mode: "HTML",
+      ...(waUrl && waUrl.length <= 4000 ? { reply_markup: { inline_keyboard: [[{ text: "Enviar por WhatsApp", url: waUrl }]] } } : {}),
+    };
+
+    const send = (body: Record<string, unknown>) =>
       fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ chat_id, text, disable_web_page_preview: true }),
+        body: JSON.stringify({ disable_web_page_preview: true, ...body }),
         signal: AbortSignal.timeout(5000),
-      }).then((r) => { if (!r.ok) console.error("telegram notify failed", r.status); }),
-    ));
+      }).then((r) => { if (!r.ok) console.error("telegram notify failed", r.status); return r.ok; });
+    await Promise.all(chatIds.map(async (chat_id) => {
+      await send({ chat_id, text });
+      const ok = await send({ chat_id, ...replyMsg });
+      // If Telegram rejects the WhatsApp button (e.g. a very long link), send the reply without it.
+      if (!ok && "reply_markup" in replyMsg) await send({ chat_id, text: replyMsg.text, parse_mode: "HTML" });
+    }));
   } catch (e) {
     console.error("telegram notify error", e);
   }
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
