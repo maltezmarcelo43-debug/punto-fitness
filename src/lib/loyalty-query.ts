@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCustomerAuth } from "./customer-auth";
 import { orderErrorMessage } from "./order-errors";
 import { isMissingFunction, untypedRpc } from "./untyped-rpc";
+import { notifyNewOrder } from "./notify.functions";
 
 export type LoyaltySummary = {
   balance: number;
@@ -70,5 +71,8 @@ export async function placeMemberOrder(
   const r = data as { code?: unknown; subtotal?: unknown; points_discount?: unknown; points_redeemed?: unknown; code_discount?: unknown; code_error?: unknown; bundle_discount?: unknown; bundle_names?: unknown } | null;
   if (r && typeof r.code_error === "string") return { ok: false, error: r.code_error };
   if (!r || typeof r.code !== "string") return { ok: false, error: "No recibimos confirmación del pedido." };
-  return { ok: true, code: r.code, subtotal: Number(r.subtotal), discount: Number(r.points_discount ?? 0), pointsRedeemed: Number(r.points_redeemed ?? 0), codeDiscount: Number(r.code_discount ?? 0), bundleDiscount: Number(r.bundle_discount ?? 0), bundleNames: typeof r.bundle_names === "string" ? r.bundle_names : "" };
+  // Telegram notice to the store owner; never affects the order.
+  const placed: string = r.code;
+  void notifyNewOrder({ data: { code: placed } }).catch(() => {});
+  return { ok: true, code: placed, subtotal: Number(r.subtotal), discount: Number(r.points_discount ?? 0), pointsRedeemed: Number(r.points_redeemed ?? 0), codeDiscount: Number(r.code_discount ?? 0), bundleDiscount: Number(r.bundle_discount ?? 0), bundleNames: typeof r.bundle_names === "string" ? r.bundle_names : "" };
 }
