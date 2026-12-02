@@ -9,7 +9,7 @@ export const Route = createFileRoute("/acerca")({
   head: () => ({
     meta: [
       { title: "Acerca de nosotros · Punto Fitness" },
-      { name: "description", content: "Conoce Punto Fitness S.A., tienda en línea de suplementos y productos fitness 100 % originales en Nicaragua, desde febrero de 2025." },
+      { name: "description", content: "Conoce Punto Fitness, tienda en línea de suplementos y productos fitness 100 % originales en Nicaragua, desde febrero de 2025." },
       { property: "og:title", content: "Acerca de nosotros · Punto Fitness" },
       { property: "og:description", content: "Tienda en línea de suplementos y productos fitness originales en Nicaragua." },
       { property: "og:type", content: "website" },
@@ -43,7 +43,7 @@ function AboutPage() {
     <article className="mx-auto max-w-3xl px-4 pb-12 pt-8 md:pt-12">
       <h1 className="text-2xl font-extrabold md:text-4xl">Acerca de nosotros</h1>
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-        <strong className="text-foreground">Punto Fitness S.A.</strong> es una tienda en línea de suplementos y productos fitness en Nicaragua. Nació en febrero de 2025 con una idea simple: que entrenar bien sea más fácil, con productos de calidad y un trato cercano, desde tu primer mensaje hasta que recibes tu pedido.
+        <strong className="text-foreground">Punto Fitness</strong> es una tienda en línea de suplementos y productos fitness en Nicaragua. Nació en febrero de 2025 con una idea simple: que entrenar bien sea más fácil, con productos de calidad y un trato cercano, desde tu primer mensaje hasta que recibes tu pedido.
       </p>
 
       <Block title="Qué encontrarás aquí">

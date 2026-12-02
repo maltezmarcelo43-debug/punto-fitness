@@ -11,7 +11,7 @@ export const Route = createFileRoute("/privacidad")({
   head: () => ({
     meta: [
       { title: "Política de privacidad · Punto Fitness" },
-      { name: "description", content: "Qué datos recibe Punto Fitness S.A., para qué los usa, quién puede verlos y cómo pedir su corrección o eliminación." },
+      { name: "description", content: "Qué datos recibe Punto Fitness, para qué los usa, quién puede verlos y cómo pedir su corrección o eliminación." },
       { property: "og:title", content: "Política de privacidad · Punto Fitness" },
       { property: "og:description", content: "Cómo cuidamos y usamos tus datos en Punto Fitness." },
       { property: "og:type", content: "website" },
@@ -44,7 +44,7 @@ function PrivacyPage() {
     <article className="mx-auto max-w-3xl px-4 pb-12 pt-8 md:pt-12">
       <h1 className="text-2xl font-extrabold md:text-4xl">Política de privacidad</h1>
       <p className="mt-2 text-sm text-muted-foreground">Última actualización: {UPDATED}</p>
-      <p className="mt-4 text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">Punto Fitness S.A.</strong> («la tienda», «nosotros») explica aquí qué datos recibe cuando usas este sitio, para qué los usa y cómo puedes pedir que los eliminemos.</p>
+      <p className="mt-4 text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">Punto Fitness</strong> («la tienda», «nosotros») explica aquí qué datos recibe cuando usas este sitio, para qué los usa y cómo puedes pedir que los eliminemos.</p>
 
       <Section n={1} title="Qué datos recibimos">
         <ul>
