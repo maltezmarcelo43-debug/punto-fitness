@@ -15,11 +15,12 @@ describe("order reply", () => {
 
   it("lists items, discounts and the closing question", () => {
     const text = buildCustomerReply({
-      code: "PF-1", customerName: "Mateo López", phone: "88888888", municipality: "Managua", address: "Bello Horizonte",
+      code: "PF-1", customerName: "juan López", phone: "88888888", municipality: "Managua", address: "Bello Horizonte",
       subtotal: 2000, bundleDiscount: 0, codeDiscount: 100, pointsDiscount: 0,
       items: [{ quantity: 2, productName: "Creatine", variantLabel: "300 g", lineTotal: 2000 }],
     });
-    expect(text).toContain("¡Hola, Mateo!");
+    expect(text).toContain("¡Hola, Juan! 👋 Te saluda Mateo, del equipo de Punto Fitness.");
+    expect(text).toContain("El costo de envío hacia tu ubicación sería: \n");
     expect(text).toContain("Recibimos tu pedido PF-1");
     expect(text).toContain("2 × Creatine (300 g)");
     expect(text).toContain("Descuento por código");
