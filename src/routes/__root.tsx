@@ -16,6 +16,7 @@ import redesignCss from "../styles-v1.css?url";
 import redesignV2Css from "../styles-v2.css?url";
 import redesignV3Css from "../styles-v3.css?url";
 import { Toaster } from "@/components/ui/sonner";
+import { WhatsAppSoonGuard } from "@/components/site/WhatsAppSoonGuard";
 import { CartProvider } from "@/lib/cart";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -179,6 +180,7 @@ function RootComponent() {
         <PageFade />
         <BackToTop />
         <Toaster position="bottom-center" />
+        <WhatsAppSoonGuard />
       </CartProvider>
       </CustomerAuthProvider>
     </QueryClientProvider>
