@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Facebook, Instagram, Mail, MessageCircle, Music2, type LucideIcon } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { CHANNEL_LABELS, channelHref } from "@/lib/channels";
+import { channelDisplayValue } from "@/lib/whatsapp-soon";
 import type { ChannelKey } from "@/lib/types";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
@@ -51,7 +52,7 @@ function Contact() {
               <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary"><Icon className="h-5 w-5" aria-hidden="true" /></span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{CHANNEL_LABELS[c.key]}</span>
-                <span className="block truncate text-sm text-muted-foreground">{c.value}</span>
+                <span className="block truncate text-sm text-muted-foreground">{channelDisplayValue(c)}</span>
               </span>
             </>
           );
