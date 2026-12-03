@@ -11,6 +11,7 @@ import { customerSchema, CONTACT_METHOD_LABELS, type CustomerInput } from "@/lib
 import { placeOrder } from "@/lib/storefront.functions";
 import { buildOrderSummary } from "@/lib/order-summary";
 import { whatsappMessageHref } from "@/lib/channels";
+import { WHATSAPP_ENABLED } from "@/lib/whatsapp-soon";
 import { useResolvedCart } from "@/components/site/CartDrawer";
 import { cn } from "@/lib/utils";
 import { SavedAddressPicker } from "@/components/account/SavedAddressPicker";
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/pedido")({
 });
 
 type Field = keyof CustomerInput;
-const EMPTY: CustomerInput = { name: "", phone: "", email: "", municipality: "", address: "", notes: "", contactMethod: "whatsapp" };
+const EMPTY: CustomerInput = { name: "", phone: "", email: "", municipality: "", address: "", notes: "", contactMethod: WHATSAPP_ENABLED ? "whatsapp" : "llamada" };
 const input = "h-12 w-full rounded-lg border bg-background px-3 text-sm placeholder:text-muted-foreground focus:border-primary focus:outline-hidden";
 
 function OrderPage() {
@@ -145,7 +146,7 @@ function OrderPage() {
   };
 
   if (done) {
-    const wa = whatsappMessageHref(whatsapp, done.summary);
+    const wa = WHATSAPP_ENABLED ? whatsappMessageHref(whatsapp, done.summary) : null;
     return (
       <div className="relative mx-auto max-w-xl px-4 pb-40 pt-12 text-center md:py-20">
         <div className="pf-confetti" aria-hidden="true">
@@ -226,7 +227,7 @@ function OrderPage() {
       <form onSubmit={onSubmit} noValidate className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-5 rounded-2xl border border-border bg-card p-5 md:p-6">
           <h2 className="flex items-center gap-3 font-display text-lg font-bold"><span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">1</span>Tus datos</h2>
-          <SavedAddressPicker onSelect={address => { setForm(current => addressToCustomer(current, address)); setErrors({}); }} />
+          <SavedAddressPicker onSelect={address => { setForm(current => { const next = addressToCustomer(current, address); return !WHATSAPP_ENABLED && next.contactMethod === "whatsapp" ? { ...next, contactMethod: "llamada" } : next; }); setErrors({}); }} />
           <div className="grid gap-4 sm:grid-cols-2">
             {field("name", "Nombre completo", { autoComplete: "name", maxLength: 100 })}
             {field("phone", "Teléfono", { autoComplete: "tel", inputMode: "tel", placeholder: "8888 8888", maxLength: 16 })}
@@ -238,10 +239,11 @@ function OrderPage() {
             <legend className="mb-3 flex items-center gap-3 font-display text-lg font-bold"><span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">2</span>¿Cómo te contactamos?</legend>
             <div className="grid gap-2 sm:grid-cols-3">
               {(Object.keys(CONTACT_METHOD_LABELS) as CustomerInput["contactMethod"][]).map((m) => (
-                <label key={m} className={cn("flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                <label key={m} className={cn("flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
                   form.contactMethod === m ? "border-primary bg-primary-soft" : "border-border text-muted-foreground")}>
-                  <input type="radio" name="contactMethod" value={m} checked={form.contactMethod === m} onChange={() => set("contactMethod", m)} className="accent-[var(--color-primary)]" />
+                  <input type="radio" name="contactMethod" value={m} checked={form.contactMethod === m} disabled={!WHATSAPP_ENABLED && m === "whatsapp"} onChange={() => set("contactMethod", m)} className="accent-[var(--color-primary)]" />
                   {CONTACT_METHOD_LABELS[m]}
+                  {!WHATSAPP_ENABLED && m === "whatsapp" && <span className="text-xs font-medium">(pronto)</span>}
                 </label>
               ))}
             </div>
