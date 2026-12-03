@@ -7,6 +7,7 @@ import { sanitizeLogoScale } from './brand-logo';
 import { parseCategoryPhotos } from './category-photos';
 import { parseAllExtras } from './product-extras';
 import { parseRewards } from './rewards';
+import { WHATSAPP_ENABLED, WHATSAPP_PLACEHOLDER_NUMBER } from "./whatsapp-soon";
 
 export function publicClient() {
   const url = process.env["SUPABASE_URL"];
@@ -99,7 +100,10 @@ export async function loadStorefront(): Promise<Storefront> {
     const channelRows = channels.data ?? [];
     const chan = emptyChannels().map((c) => {
       const row = channelRows.find((r) => r.key === c.key);
-      return row ? { key: c.key, value: row.value, enabled: row.enabled } : c;
+      if (!row) return c;
+      // While WhatsApp is paused, the real number never leaves the server.
+      const value = c.key === "whatsapp" && !WHATSAPP_ENABLED && row.value.trim() ? WHATSAPP_PLACEHOLDER_NUMBER : row.value;
+      return { key: c.key, value, enabled: row.enabled };
     });
     const setting = (k: string) => (settings.data ?? []).find((s) => s.key === k)?.value as Record<string, unknown> | undefined;
     const band = setting("brand_band");

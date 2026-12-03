@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { storefrontQuery } from "@/lib/queries";
 import { channelHref } from "@/lib/channels";
+import { channelDisplayValue } from "@/lib/whatsapp-soon";
 
 export const Route = createFileRoute("/acerca")({
   loader: ({ context }) => context.queryClient.ensureQueryData(storefrontQuery),
@@ -36,7 +37,7 @@ function AboutPage() {
   const waHref = channelHref(whatsapp);
   const mailHref = channelHref(email);
   const contact: ReactNode[] = [];
-  if (waHref && whatsapp) contact.push(<span key="w">por WhatsApp <a href={waHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">{whatsapp.value.trim()}</a></span>);
+  if (waHref && whatsapp) contact.push(<span key="w">por WhatsApp <a href={waHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">{channelDisplayValue(whatsapp)}</a></span>);
   if (mailHref && email) contact.push(<span key="e">al correo <a href={mailHref} className="font-semibold text-primary hover:underline">{email.value.trim()}</a></span>);
 
   return (
