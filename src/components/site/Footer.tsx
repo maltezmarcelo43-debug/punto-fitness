@@ -35,7 +35,6 @@ export function Footer() {
             <LogoImage className="h-14 w-14 shrink-0 rounded-full bg-white p-0.5 shadow-lg" />
             <div className="min-w-0">
               <p className="font-display text-lg font-extrabold uppercase italic leading-tight">Punto Fitness</p>
-              <p className="text-xs text-white/70">Suplementos en Nicaragua</p>
             </div>
           </div>
           <nav aria-label="Pie de página" className="grid grid-cols-2 gap-x-6 text-sm text-white/80 sm:grid-cols-3">
