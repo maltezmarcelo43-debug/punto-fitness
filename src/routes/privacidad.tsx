@@ -5,7 +5,7 @@ import { storefrontQuery } from "@/lib/queries";
 import { channelHref } from "@/lib/channels";
 import { channelDisplayValue } from "@/lib/whatsapp-soon";
 
-const UPDATED = "30 de noviembre de 2026";
+const UPDATED = "9 de diciembre de 2026";
 
 export const Route = createFileRoute("/privacidad")({
   loader: ({ context }) => context.queryClient.ensureQueryData(storefrontQuery),
@@ -64,7 +64,7 @@ function PrivacyPage() {
           <li>Atender consultas y reclamos.</li>
           <li>Cumplir obligaciones legales y contables.</li>
         </ul>
-        <p>No vendemos tus datos ni los usamos para publicidad de terceros.</p>
+        <p>No vendemos tus datos. Para medir las visitas y mostrar nuestros anuncios en Facebook e Instagram usamos el píxel de Meta (ver punto 4).</p>
       </Section>
       <Section n={3} title="Quién puede verlos">
         <ul>
@@ -72,11 +72,13 @@ function PrivacyPage() {
           <li><strong>Las empresas de entrega</strong> (motorizados, CargoTrans o buses), solo con el nombre, teléfono y dirección que necesitan para llevarte el pedido.</li>
           <li><strong>Los proveedores técnicos</strong> que alojan el sitio y su base de datos, que lo hacen por encargo nuestro.</li>
           <li><strong>WhatsApp:</strong> cuando usas los botones de WhatsApp, el mensaje se envía por esa aplicación y se rige también por sus propias condiciones.</li>
+          <li><strong>Meta (Facebook e Instagram):</strong> mediante su píxel recibe qué páginas y productos ves, lo que agregas al carrito y el valor de tus pedidos. No le enviamos tu nombre, teléfono, dirección ni correo.</li>
           <li>Si una autoridad competente nos lo exige por ley.</li>
         </ul>
       </Section>
       <Section n={4} title="Lo que se guarda en tu dispositivo">
-        <p>Para que el sitio funcione guardamos en tu navegador: tu carrito, tus favoritos y un recuerdo de tus últimos pedidos (código y productos, sin tus datos personales) para ayudarte a repetirlos. Puedes borrarlos desde los ajustes de tu navegador. No usamos cookies de publicidad.</p>
+        <p>Para que el sitio funcione guardamos en tu navegador: tu carrito, tus favoritos y un recuerdo de tus últimos pedidos (código y productos, sin tus datos personales) para ayudarte a repetirlos. Puedes borrarlos desde los ajustes de tu navegador. </p>
+        <p>También usamos el <strong>píxel de Meta</strong>, que guarda cookies en tu navegador para medir el resultado de nuestros anuncios y mostrárselos a personas interesadas. Registra las páginas y productos que ves, lo que agregas al carrito y el valor de tus pedidos, sin tus datos de contacto. Puedes bloquearlo con el bloqueo de rastreadores de tu navegador o desde la configuración de anuncios de tu cuenta de Facebook o Instagram.</p>
       </Section>
       <Section n={5} title="Cuánto tiempo los guardamos">
         <p>Guardamos tus datos mientras sean necesarios para gestionar tus pedidos, reclamos y tu cuenta, y por el tiempo que la ley nos obligue a conservar registros de ventas. Cuando ya no hagan falta, los eliminamos o dejamos de usarlos.</p>
