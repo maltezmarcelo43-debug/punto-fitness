@@ -8,6 +8,7 @@ import { productSoldOut, variantSoldOut } from "@/lib/availability";
 import { discountPercent } from "@/lib/product-extras";
 import { useCart } from "@/lib/cart";
 import { emitCartAdded } from "@/lib/cart-pulse";
+import { pixelContents, trackPixel } from "@/lib/meta-pixel";
 import { Price } from "./Price";
 import { Ribbon } from "./Ribbon";
 
@@ -49,6 +50,7 @@ export function useAddToCart() {
       preview: product.preview,
     });
     emitCartAdded();
+    trackPixel("AddToCart", { ...pixelContents([{ variantId: variant.id, quantity, unitPrice: variant.price }], variant.price * quantity), content_name: product.name });
     toast.success("Agregado al carrito", {
       // Rediseño visual v3: product thumbnail in the toast.
       description: product.image ? (

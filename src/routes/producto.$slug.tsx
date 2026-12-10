@@ -21,6 +21,7 @@ import { complementaryProducts, similarProducts } from "@/lib/related-products";
 import { Price } from "@/components/site/Price";
 import { Ribbon } from "@/components/site/Ribbon";
 import { PhotoLightbox } from "@/components/site/PhotoLightbox";
+import { pixelContents, trackPixel } from "@/lib/meta-pixel";
 
 export const Route = createFileRoute("/producto/$slug")({
   loader: async ({ context, params }) => {
@@ -83,6 +84,12 @@ function ProductPage() {
     io.observe(el);
     return () => io.disconnect();
   }, [product?.id]);
+  const viewed = product ? (product.variants.find((v) => v.id === variantId) ?? product.variants[0]) : undefined;
+  useEffect(() => {
+    if (!product || !viewed) return;
+    trackPixel("ViewContent", { ...pixelContents([{ variantId: viewed.id, quantity: 1, unitPrice: viewed.price }], viewed.price), content_name: product.name });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id, viewed?.id]);
   if (!product) return null;
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   const related = similarProducts(product, data.products);

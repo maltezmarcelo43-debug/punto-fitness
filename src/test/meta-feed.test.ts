@@ -19,7 +19,7 @@ describe("meta feed", () => {
     expect(lines[1]).toContain("v1,p1,Pump – Uva");
     expect(lines[1]).toContain('"Pre ""entreno"", fuerte"');
     expect(lines[1]).toContain("in stock,new,900.00 NIO,https://tienda.test/producto/pump,https://tienda.test/api/public/media?path=a.webp");
-    expect(lines[2]).toMatch(/^SKU2,p1,/);
+    expect(lines[2]).toMatch(/^v2,p1,/);
     expect(lines[2]).toContain("out of stock");
   });
 });

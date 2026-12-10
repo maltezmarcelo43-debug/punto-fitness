@@ -1,5 +1,5 @@
 import "@/cart-motion.css";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -27,6 +27,7 @@ import { freeShippingProgress } from "@/lib/shipping";
 import { PointsEstimate } from "@/components/loyalty/PointsEstimate";
 import { rememberPlacedOrder } from "@/lib/order-history-store";
 import { orderFromLines } from "@/lib/order-history";
+import { pixelContents, trackPixel } from "@/lib/meta-pixel";
 
 export const Route = createFileRoute("/pedido")({
   head: () => ({
@@ -66,6 +67,13 @@ function OrderPage() {
   const [done, setDone] = useState<{ code: string; subtotal: number; discount: number; pointsRedeemed: number; codeDiscount: number; discountCode: string; bundleDiscount: number; bundleNames: string; linked: boolean; carry: number; summary: string } | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
   const [manualText, setManualText] = useState("");
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !hydrated || cart.count === 0) return;
+    checkoutTracked.current = true;
+    const lines = cart.lines.filter((l) => l.available);
+    trackPixel("InitiateCheckout", pixelContents(lines, cart.subtotal));
+  }, [hydrated, cart.count, cart.lines, cart.subtotal]);
 
   const whatsapp = data.channels.find((c) => c.key === "whatsapp");
   const canConfirm = data.backendOk && !cart.hasPreview && !cart.hasUnavailable && cart.count > 0;
@@ -130,6 +138,8 @@ function OrderPage() {
         setRedeem(0);
         setAppliedCode(null);
         if (loyalty.user) void queryClient.invalidateQueries({ queryKey: ["loyalty", loyalty.user.id] });
+        const paidLines = cart.lines.filter((l) => l.available);
+        trackPixel("Purchase", pixelContents(paidLines, res.subtotal - res.discount - res.codeDiscount - res.bundleDiscount), res.code);
         rememberPlacedOrder(orderFromLines(res.code, cart.lines, new Date()));
         setForm(EMPTY);
         clear();

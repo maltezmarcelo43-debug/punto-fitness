@@ -30,6 +30,8 @@ import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { loadStoredCurrency } from "@/lib/currency";
 import { CustomerAuthProvider } from "@/lib/customer-auth";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { META_PIXEL_SCRIPT } from "@/lib/meta-pixel";
+import { MetaPixelPageView } from "@/components/site/MetaPixelPageView";
 
 // Rediseño visual v3: illustrated 404 with a search box.
 function NotFoundComponent() {
@@ -143,6 +145,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="es" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: META_PIXEL_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
@@ -181,6 +184,7 @@ function RootComponent() {
         <BackToTop />
         <Toaster position="bottom-center" />
         <WhatsAppSoonGuard />
+        <MetaPixelPageView />
       </CartProvider>
       </CustomerAuthProvider>
     </QueryClientProvider>
