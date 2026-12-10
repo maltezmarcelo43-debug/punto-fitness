@@ -3,7 +3,7 @@
  * Tapping one shows WHATSAPP_SOON_MESSAGE instead, and checkout can't pick WhatsApp as contact method.
  * Set to true to bring everything back.
  */
-export const WHATSAPP_ENABLED: boolean = false;
+export const WHATSAPP_ENABLED: boolean = true;
 
 export const WHATSAPP_SOON_MESSAGE = "El canal de WhatsApp será habilitado pronto.";
 
