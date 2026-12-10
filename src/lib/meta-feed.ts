@@ -45,7 +45,7 @@ export function buildMetaFeedCsv(products: FeedProduct[], origin: string): strin
     for (const v of variants) {
       const title = (v.label ? `${p.name} – ${v.label}` : p.name).slice(0, 200);
       const row: Record<(typeof COLUMNS)[number], string> = {
-        id: v.sku?.trim() || v.id,
+        id: v.id,
         item_group_id: grouped ? p.id : "",
         title,
         description: (p.description?.trim() || p.name).slice(0, 9999),
