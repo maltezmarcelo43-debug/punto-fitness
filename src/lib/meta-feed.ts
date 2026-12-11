@@ -19,9 +19,12 @@ export type FeedProduct = {
   variants: FeedVariant[];
 };
 
+/** Bump to make Meta treat every item as updated (re-syncs the WhatsApp catalog). */
+export const FEED_REVISION = "pf-2";
+
 const COLUMNS = [
   "id", "item_group_id", "title", "description", "availability", "condition",
-  "price", "link", "image_link", "brand", "product_type",
+  "price", "link", "image_link", "brand", "product_type", "custom_label_0",
 ] as const;
 
 function cell(value: string): string {
@@ -56,6 +59,8 @@ export function buildMetaFeedCsv(products: FeedProduct[], origin: string): strin
         image_link: image,
         brand: p.brand?.trim() || "Punto Fitness",
         product_type: p.category?.trim() || "",
+        // Changing feed values makes Meta re-send every item to WhatsApp; bump FEED_REVISION to force it again.
+        custom_label_0: FEED_REVISION,
       };
       lines.push(COLUMNS.map((c) => cell(row[c])).join(","));
     }
