@@ -21,6 +21,19 @@ export const Route = createFileRoute("/reset-password")({
   }),
   component: ResetPassword,
 });
+/** Explains why Supabase refused the new password instead of a generic message. */
+function passwordUpdateError(error: { code?: string; message?: string }): string {
+  const code = error.code ?? "";
+  const msg = (error.message ?? "").toLowerCase();
+  if (code === "weak_password" || msg.includes("weak") || msg.includes("pwned") || msg.includes("leaked"))
+    return "Esa contraseña es muy débil o aparece en filtraciones conocidas. Usa una más larga (12+ caracteres) que combine mayúsculas, minúsculas, números y algún símbolo.";
+  if (code === "same_password" || msg.includes("different from the old"))
+    return "La nueva contraseña debe ser distinta de la anterior.";
+  if (code === "session_expired" || code === "session_not_found" || msg.includes("session"))
+    return "El enlace caducó. Solicita uno nuevo desde Cuenta.";
+  return "No se pudo cambiar la contraseña. Solicita un enlace nuevo o inténtalo más tarde.";
+}
+
 function ResetPassword() {
   const { user, loading, recovery } = useCustomerAuth();
   const [password, setPassword] = useState("");
@@ -63,10 +76,7 @@ function ResetPassword() {
             setBusy(true);
             try {
               const { error } = await supabase.auth.updateUser({ password });
-              if (error)
-                setError(
-                  "No se pudo cambiar la contraseña. Solicita un enlace nuevo o inténtalo más tarde.",
-                );
+              if (error) setError(passwordUpdateError(error));
               else {
                 setPassword("");
                 setConfirm("");
