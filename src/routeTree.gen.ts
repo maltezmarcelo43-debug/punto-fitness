@@ -30,6 +30,7 @@ import { Route as RecomendacionesRouteImport } from './routes/recomendaciones'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ProductoSlugRouteImport } from './routes/producto.$slug'
+import { Route as ApiPublicCatalogoMetaRouteImport } from './routes/api/public/catalogo-meta'
 import { Route as ApiPublicMediaRouteImport } from './routes/api/public/media'
 
 const IndexRoute = IndexRouteImport.update({
@@ -137,6 +138,11 @@ const ProductoSlugRoute = ProductoSlugRouteImport.update({
   path: '/producto/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCatalogoMetaRoute = ApiPublicCatalogoMetaRouteImport.update({
+  id: '/api/public/catalogo-meta',
+  path: '/api/public/catalogo-meta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMediaRoute = ApiPublicMediaRouteImport.update({
   id: '/api/public/media',
   path: '/api/public/media',
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
+  '/api/public/catalogo-meta': typeof ApiPublicCatalogoMetaRoute
   '/api/public/media': typeof ApiPublicMediaRoute
 }
 export interface FileRoutesByTo {
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
+  '/api/public/catalogo-meta': typeof ApiPublicCatalogoMetaRoute
   '/api/public/media': typeof ApiPublicMediaRoute
 }
 export interface FileRoutesById {
@@ -214,6 +222,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
   '/producto/$slug': typeof ProductoSlugRoute
+  '/api/public/catalogo-meta': typeof ApiPublicCatalogoMetaRoute
   '/api/public/media': typeof ApiPublicMediaRoute
 }
 export interface FileRouteTypes {
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terminos'
     | '/producto/$slug'
+    | '/api/public/catalogo-meta'
     | '/api/public/media'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terminos'
     | '/producto/$slug'
+    | '/api/public/catalogo-meta'
     | '/api/public/media'
   id:
     | '__root__'
@@ -288,6 +299,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terminos'
     | '/producto/$slug'
+    | '/api/public/catalogo-meta'
     | '/api/public/media'
   fileRoutesById: FileRoutesById
 }
@@ -313,6 +325,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   TerminosRoute: typeof TerminosRoute
   ProductoSlugRoute: typeof ProductoSlugRoute
+  ApiPublicCatalogoMetaRoute: typeof ApiPublicCatalogoMetaRoute
   ApiPublicMediaRoute: typeof ApiPublicMediaRoute
 }
 
@@ -465,6 +478,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductoSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/catalogo-meta': {
+      id: '/api/public/catalogo-meta'
+      path: '/api/public/catalogo-meta'
+      fullPath: '/api/public/catalogo-meta'
+      preLoaderRoute: typeof ApiPublicCatalogoMetaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/media': {
       id: '/api/public/media'
       path: '/api/public/media'
@@ -497,6 +517,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   TerminosRoute: TerminosRoute,
   ProductoSlugRoute: ProductoSlugRoute,
+  ApiPublicCatalogoMetaRoute: ApiPublicCatalogoMetaRoute,
   ApiPublicMediaRoute: ApiPublicMediaRoute,
 }
 export const routeTree = rootRouteImport
