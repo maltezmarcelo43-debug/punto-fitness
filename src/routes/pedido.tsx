@@ -180,7 +180,7 @@ function OrderPage() {
               <p className="mt-2 text-xs text-muted-foreground">Pedido registrado no es venta cerrada: los puntos quedan pendientes en <Link to="/puntos" className="font-semibold text-primary hover:underline">Mis puntos</Link>{done.pointsRedeemed > 0 ? " y los puntos usados quedan reservados; si el pedido se cancela, vuelven a tu saldo" : ""}.</p>
             </>
           ) : (
-            <p className="text-xs text-muted-foreground">Este pedido se registró como invitado y no acumula puntos automáticamente. Si tienes una cuenta verificada, pide por WhatsApp que lo vinculen indicando tu código de pedido y el correo de tu cuenta, antes de que se cierre la venta.</p>
+            <p className="text-xs text-muted-foreground">Este pedido se registró como invitado, así que no acumula puntos y no se pueden acreditar después a ninguna cuenta. <Link to="/cuenta" className="font-semibold text-primary hover:underline">Crea tu cuenta</Link> e inicia sesión antes de tu próxima compra para empezar a acumular puntos y canjearlos por descuentos.</p>
           )}
         </div>
         <p className="mx-auto mt-5 max-w-md text-sm text-muted-foreground">Nuestro equipo se pondrá en contacto contigo para coordinar la entrega y el pago.{wa ? " Si tienes dudas o quieres avanzar más rápido, escríbenos por WhatsApp con tu código de pedido." : " Solo debes esperar nuestro mensaje."}</p>
