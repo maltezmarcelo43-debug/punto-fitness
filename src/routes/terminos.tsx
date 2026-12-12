@@ -5,7 +5,7 @@ import { storefrontQuery } from "@/lib/queries";
 import { channelHref } from "@/lib/channels";
 import { channelDisplayValue } from "@/lib/whatsapp-soon";
 
-const UPDATED = "29 de noviembre de 2026";
+const UPDATED = "11 de diciembre de 2026";
 
 export const Route = createFileRoute("/terminos")({
   loader: ({ context }) => context.queryClient.ensureQueryData(storefrontQuery),
@@ -106,6 +106,7 @@ function TermsPage() {
           <li>Ganas <strong>1 punto por cada C$ 200 pagados en productos</strong>. No cuentan el envío ni la parte del pedido cubierta con puntos. Lo que sobra de cada pedido se acumula para el siguiente.</li>
           <li><strong>1 punto equivale a C$ 5 de descuento</strong>, y el descuento nunca supera el valor de los productos.</li>
           <li>Los puntos se acreditan <strong>solo cuando la tienda cierra la venta</strong>, después de verificar tu pago. Para acumularlos debes tener cuenta con correo confirmado.</li>
+          <li><strong>Los pedidos hechos como invitado (sin cuenta) no acumulan puntos.</strong> Esos puntos no se pueden acreditar después a ninguna cuenta, ni siquiera si te registras luego, y se pierden. Te recomendamos crear tu cuenta e iniciar sesión <strong>antes</strong> de tu próxima compra para empezar a acumular.</li>
           <li>Si un pedido se cancela, los puntos que ganó se revierten y los que usaste en ese pedido se devuelven a tu cuenta.</li>
           <li>Los puntos no tienen valor en efectivo y no se pueden transferir. Podemos corregir puntos otorgados por error o por uso indebido.</li>
         </ul>

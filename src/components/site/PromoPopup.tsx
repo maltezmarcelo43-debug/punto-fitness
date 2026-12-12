@@ -6,7 +6,7 @@ import type { Product } from "@/lib/types";
 import { productSoldOut } from "@/lib/availability";
 
 /** Welcome promo shown once per browser when entering the home page. Set PROMO_ENABLED to false to turn it off. */
-const PROMO_ENABLED = true;
+const PROMO_ENABLED = false;
 const STORAGE_KEY = "pf-promo-primeros-clientes-20";
 
 // Neon hexagon pattern in the style of the home banners.
