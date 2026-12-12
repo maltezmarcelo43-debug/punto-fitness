@@ -29,7 +29,7 @@ function PointsPage() {
       <h1 className="flex items-center gap-3 text-2xl font-extrabold md:text-4xl"><Award className="h-8 w-8 text-primary" aria-hidden="true" />Mis puntos</h1>
       <p className="mt-2 text-sm text-muted-foreground">1 punto por cada C$ 200 pagados en productos (sin envío ni parte cubierta con puntos); 1 punto = C$ 5 de descuento. Los puntos se acreditan solo cuando la tienda cierra la venta tras verificar tu pago.</p>
       <section className="mt-6 rounded-xl border border-border bg-card p-5">
-        {!user ? <p className="text-sm"><Link to="/cuenta" className="font-semibold text-primary hover:underline">Inicia sesión</Link> para ver tu saldo. Si compraste como invitado, pide por WhatsApp que vinculen tu pedido a tu cuenta verificada indicando el código del pedido.</p>
+        {!user ? <p className="text-sm"><Link to="/cuenta" className="font-semibold text-primary hover:underline">Inicia sesión</Link> para ver tu saldo. Las compras hechas como invitado no acumulan puntos ni se pueden acreditar después; crea tu cuenta antes de tu próxima compra para empezar a acumular.</p>
           : !verified ? <p className="text-sm text-muted-foreground">Confirma tu correo para acumular puntos.</p>
           : isLoading ? <p className="text-sm text-muted-foreground">Cargando…</p>
           : isError || !data ? <p className="text-sm text-destructive">No pudimos cargar tus puntos.</p>
