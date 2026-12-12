@@ -25,6 +25,22 @@ const POINTS_BUTTON = { left: 30.6, top: 43, width: 38.8, height: 9.3 } as const
 // Position of the "CONTACTAR POR WHATSAPP" button painted in the third banner image, in % of the image.
 const WHATSAPP_BUTTON = { left: 4.5, top: 59.9, width: 42, height: 18.6 } as const;
 
+type ButtonBox = { left: number; top: number; width: number; height: number };
+const hitArea = (b: ButtonBox) => ({ left: `${b.left}%`, top: `${b.top}%`, width: `${b.width}%`, height: `${b.height}%` });
+const HIT_CLASS = "absolute rounded-[0.6vw] outline-offset-2 ring-2 ring-white/40 animate-pulse transition hover:ring-white/80 focus-visible:ring-white active:scale-95 before:absolute before:-inset-2 before:content-['']";
+
+// Uploaded banner files that have a button painted on them. A new banner without an entry simply has no button.
+const BANNER_FILES: Record<string, "offers" | "points" | "whatsapp"> = {
+  "99819614-4ff4-41bf-b4da-1aa77fe5917e": "offers",
+  "fe652283-0ccd-44cd-b7c2-9f4e1fb0afdf": "points",
+  "7e20e8b1-a9e6-4afd-907c-499118cb3a4c": "whatsapp",
+};
+
+export function bannerButton(src: string): "offers" | "points" | "whatsapp" | null {
+  const key = Object.keys(BANNER_FILES).find((id) => src.includes(id));
+  return key ? (BANNER_FILES[key] ?? null) : null;
+}
+
 export function HeroBanner({
   home,
   slides = [],
@@ -52,58 +68,36 @@ export function HeroBanner({
       void navigate({ to: "/catalogo", search: { q: "", cat: "", sub: "", sort: "destacados", page: 1 } });
     }
   };
-  if (home.image && slides.length > 0) {
-    return (
-      <HeroCarousel
-        title={home.title}
-        images={[home.image, ...slides]}
-        overlays={{
-          1: (
-          <Link
-            to="/puntos"
-            style={{ left: `${POINTS_BUTTON.left}%`, top: `${POINTS_BUTTON.top}%`, width: `${POINTS_BUTTON.width}%`, height: `${POINTS_BUTTON.height}%` }}
-            className="absolute rounded-[0.6vw] outline-offset-2 ring-2 ring-white/40 animate-pulse transition hover:ring-white/80 focus-visible:ring-white active:scale-95 before:absolute before:-inset-2 before:content-['']"
-          >
-            <span className="sr-only">Ver mis puntos</span>
-          </Link>
-          ),
-          ...(whatsappHref ? { 2: (
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ left: `${WHATSAPP_BUTTON.left}%`, top: `${WHATSAPP_BUTTON.top}%`, width: `${WHATSAPP_BUTTON.width}%`, height: `${WHATSAPP_BUTTON.height}%` }}
-              className="absolute rounded-[0.6vw] outline-offset-2 ring-2 ring-white/40 animate-pulse transition hover:ring-white/80 focus-visible:ring-white active:scale-95 before:absolute before:-inset-2 before:content-['']"
-            >
-              <span className="sr-only">Contactar por WhatsApp</span>
-            </a>
-          ) } : {}),
-        }}
-      >
-        <a
-          href="#ofertas"
-          onClick={goToOffers}
-          style={{ left: `${OFFERS_BUTTON.left}%`, top: `${OFFERS_BUTTON.top}%`, width: `${OFFERS_BUTTON.width}%`, height: `${OFFERS_BUTTON.height}%` }}
-          className="absolute rounded-[0.6vw] outline-offset-2 ring-2 ring-white/40 animate-pulse transition hover:ring-white/80 focus-visible:ring-white active:scale-95 before:absolute before:-inset-2 before:content-['']"
-        >
-          <span className="sr-only">Ver todas las ofertas</span>
-        </a>
-      </HeroCarousel>
+  const images = home.image ? [home.image, ...slides] : [];
+  // Each painted button follows its own banner image, whatever position the image has in the carousel.
+  const overlayFor = (src: string): React.ReactNode => {
+    const kind = bannerButton(src);
+    if (kind === "offers") return (
+      <a href="#ofertas" onClick={goToOffers} style={hitArea(OFFERS_BUTTON)} className={HIT_CLASS}>
+        <span className="sr-only">Ver todas las ofertas</span>
+      </a>
     );
+    if (kind === "points") return (
+      <Link to="/puntos" style={hitArea(POINTS_BUTTON)} className={HIT_CLASS}>
+        <span className="sr-only">Ver mis puntos</span>
+      </Link>
+    );
+    if (kind === "whatsapp" && whatsappHref) return (
+      <a href={whatsappHref} target="_blank" rel="noopener noreferrer" style={hitArea(WHATSAPP_BUTTON)} className={HIT_CLASS}>
+        <span className="sr-only">Contactar por WhatsApp</span>
+      </a>
+    );
+    return null;
+  };
+  if (images.length > 1) {
+    return <HeroCarousel title={home.title} images={images} overlayFor={overlayFor} />;
   }
   if (home.image) {
     return (
       <div className="relative overflow-hidden rounded-3xl border border-border bg-black">
         <h1 className="sr-only">{home.title}</h1>
         <img src={home.image} alt="" fetchPriority="high" width={1683} height={935} className="block h-auto w-full" />
-        <a
-          href="#ofertas"
-          onClick={goToOffers}
-          style={{ left: `${OFFERS_BUTTON.left}%`, top: `${OFFERS_BUTTON.top}%`, width: `${OFFERS_BUTTON.width}%`, height: `${OFFERS_BUTTON.height}%` }}
-          className="absolute rounded-[0.6vw] outline-offset-2 ring-2 ring-white/40 animate-pulse transition hover:ring-white/80 focus-visible:ring-white active:scale-95 before:absolute before:-inset-2 before:content-['']"
-        >
-          <span className="sr-only">Ver todas las ofertas</span>
-        </a>
+        {overlayFor(home.image)}
       </div>
     );
   }
@@ -154,8 +148,8 @@ export function HeroBanner({
   );
 }
 
-// Swipeable banner: native scroll-snap (touch and trackpad), dots, and arrows on larger screens. The main image keeps the "offers" hit area and the second one the "Ver mis puntos" link and the third one the WhatsApp contact link.
-function HeroCarousel({ title, images, children, overlays = {} }: { title: string; images: string[]; children: React.ReactNode; overlays?: Record<number, React.ReactNode> }) {
+// Swipeable banner: native scroll-snap (touch and trackpad), dots, and arrows on larger screens. Each slide gets the button of its own image.
+function HeroCarousel({ title, images, overlayFor }: { title: string; images: string[]; overlayFor: (src: string) => React.ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   // Rediseño visual v2: autoplay every 5 s with a progress bar on the active dot; pauses while touched, hovered or focused.
@@ -207,8 +201,7 @@ function HeroCarousel({ title, images, children, overlays = {} }: { title: strin
               {...(i === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
               className="block aspect-[1683/935] w-full object-cover"
             />
-            {i === 0 && children}
-            {i > 0 && overlays[i]}
+            {overlayFor(src)}
           </div>
         ))}
       </div>
