@@ -9,8 +9,9 @@ import { countBundleUses, type BundleUseOrder } from "@/lib/bundles";
 import { Field, Panel, inputCls } from "./ui";
 import { reportError, useAdminSaved } from "./hooks";
 import { useAdminProducts } from "./ProductsPanel";
+import { MediaUpload } from "./MediaUpload";
 
-type Row = { id: string; name: string; description: string | null; discount_kind: CodeKind; discount_value: number; active: boolean; bundle_items: { variant_id: string; quantity: number }[] | null };
+type Row = { id: string; name: string; description: string | null; image_url: string | null; discount_kind: CodeKind; discount_value: number; active: boolean; bundle_items: { variant_id: string; quantity: number }[] | null };
 type Piece = { variantId: string; quantity: number };
 const KEY = ["admin", "bundles"];
 
@@ -18,8 +19,11 @@ export function BundlesPanel() {
   const saved = useAdminSaved();
   const products = useAdminProducts();
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [draftId, setDraftId] = useState(() => crypto.randomUUID());
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [image, setImage] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [kind, setKind] = useState<CodeKind>("percent");
   const [value, setValue] = useState("");
   const [pieces, setPieces] = useState<Piece[]>([]);
@@ -60,7 +64,7 @@ export function BundlesPanel() {
   const discount = amount > 0 ? codeDiscount(kind, amount, fullPrice) : 0;
 
   const reset = () => {
-    setEditingId(null); setName(""); setDescription(""); setKind("percent"); setValue(""); setPieces([]);
+    setEditingId(null); setDraftId(crypto.randomUUID()); setName(""); setDescription(""); setImage(""); setKind("percent"); setValue(""); setPieces([]);
     setPickProduct(""); setPickVariant(""); setPickQty("1"); setError("");
   };
 
@@ -82,7 +86,7 @@ export function BundlesPanel() {
     if (!(discount > 0)) return setError("El descuento no puede ser cero.");
     setError("");
     setBusy(true);
-    const body = { name: clean, description: description.trim() || null, discount_kind: kind, discount_value: amount };
+    const body = { name: clean, description: description.trim() || null, image_url: image.trim() || null, discount_kind: kind, discount_value: amount };
     const itemRows = (id: string) => pieces.map((p) => ({ bundle_id: id, variant_id: p.variantId, quantity: p.quantity }));
     let id = editingId;
     if (id) {
@@ -103,22 +107,22 @@ export function BundlesPanel() {
     }
     setBusy(false);
     reset();
-    saved([KEY], editingId ? "Combo actualizado" : "Combo creado");
+    saved([KEY, ["storefront", "bundles"]], editingId ? "Combo actualizado" : "Combo creado");
   };
 
   const edit = (r: Row) => {
-    setEditingId(r.id); setName(r.name); setDescription(r.description ?? ""); setKind(r.discount_kind); setValue(String(r.discount_value));
+    setEditingId(r.id); setName(r.name); setDescription(r.description ?? ""); setImage(r.image_url ?? ""); setKind(r.discount_kind); setValue(String(r.discount_value));
     setPieces((r.bundle_items ?? []).map((i) => ({ variantId: i.variant_id, quantity: i.quantity }))); setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const toggle = async (r: Row) => {
     const { error } = await untypedFrom(supabase, "bundles").update({ active: !r.active }).eq("id", r.id);
-    if (!reportError(error)) saved([KEY], r.active ? "Combo desactivado" : "Combo activado");
+    if (!reportError(error)) saved([KEY, ["storefront", "bundles"]], r.active ? "Combo desactivado" : "Combo activado");
   };
   const remove = async (r: Row) => {
     if (!window.confirm(`¿Eliminar el combo "${r.name}"? Los pedidos ya hechos no cambian.`)) return;
     const { error } = await untypedFrom(supabase, "bundles").delete().eq("id", r.id);
-    if (!reportError(error)) saved([KEY], "Combo eliminado");
+    if (!reportError(error)) saved([KEY, ["storefront", "bundles"]], "Combo eliminado");
   };
 
   const pickedProduct = catalog.find((p) => p.id === pickProduct);
@@ -138,6 +142,11 @@ export function BundlesPanel() {
             </select>
           </Field>
           <Field label={kind === "percent" ? "Porcentaje" : "Monto en C$"} htmlFor="bd-value"><input id="bd-value" type="number" min={0} step="0.01" inputMode="decimal" className={inputCls} value={value} onChange={(e) => setValue(e.target.value)} /></Field>
+        </div>
+
+        <div className="space-y-2 rounded-lg border border-dashed border-border p-3">
+          <MediaUpload entity="home" entityId={editingId ?? draftId} label="Foto del combo" value={image} onChange={setImage} onBusy={setUploading} />
+          <p className="text-xs text-muted-foreground">Tamaño fijo 1080 × 810 px (4:3). En la tienda la foto no se toca: solo el botón amarillo «Agregar», que se coloca abajo a la derecha. Deja libre esa esquina. Sin foto, el combo se muestra como tarjeta de texto.</p>
         </div>
 
         <div className="space-y-3 rounded-lg border border-dashed border-border p-3">
@@ -180,8 +189,8 @@ export function BundlesPanel() {
         )}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => void save()} className="h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{busy ? "Guardando…" : editingId ? "Guardar cambios" : "Crear combo"}</button>
-          {(editingId || name || pieces.length > 0) && <button type="button" onClick={reset} className="h-11 rounded-lg border border-border px-5 text-sm font-semibold">Cancelar</button>}
+          <button type="button" disabled={busy || uploading} onClick={() => void save()} className="h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{busy ? "Guardando…" : uploading ? "Subiendo foto…" : editingId ? "Guardar cambios" : "Crear combo"}</button>
+          {(editingId || name || pieces.length > 0 || image) && <button type="button" onClick={reset} className="h-11 rounded-lg border border-border px-5 text-sm font-semibold">Cancelar</button>}
         </div>
       </div>
 
@@ -198,7 +207,7 @@ export function BundlesPanel() {
                 <li key={r.id} className="rounded-lg border border-border p-4 text-sm">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-display font-bold text-primary">{r.name} <span className="ml-2 text-xs font-normal text-muted-foreground">{r.active ? "Activo" : "Desactivado"}</span></p>
+                      <p className="font-display font-bold text-primary">{r.name} <span className="ml-2 text-xs font-normal text-muted-foreground">{r.active ? "Activo" : "Desactivado"}{r.image_url ? " · con foto" : " · sin foto"}</span></p>
                       {r.description && <p className="text-muted-foreground">{r.description}</p>}
                       <p>{describeCode(r.discount_kind, Number(r.discount_value))}{full > 0 ? ` · ${formatCordobas(full - off)} en vez de ${formatCordobas(full)}` : ""}</p>
                       <ul className="mt-1 text-xs text-muted-foreground">
