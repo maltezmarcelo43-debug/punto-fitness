@@ -10,6 +10,7 @@ export type BundleRow = {
   description: string | null;
   discount_kind: CodeKind;
   discount_value: number;
+  image_url?: string | null;
   bundle_items: { variant_id: string; quantity: number }[] | null;
 };
 
@@ -21,6 +22,8 @@ export type BundleOffer = {
   id: string;
   name: string;
   description: string;
+  /** Photo uploaded in Admin (fixed 4:3 size); null when the combo has none. */
+  image: string | null;
   items: BundleOfferItem[];
   fullPrice: number;
   discount: number;
@@ -51,6 +54,7 @@ export function bundleOffer(bundle: BundleRow, products: CatalogProduct[]): Bund
     id: bundle.id,
     name: bundle.name,
     description: bundle.description ?? "",
+    image: bundle.image_url?.trim() || null,
     items,
     fullPrice,
     discount,
