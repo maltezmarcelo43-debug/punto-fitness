@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { BrandLogo } from "@/components/site/BrandLogo";
-import { Check, ChevronDown, ChevronLeft, ShoppingBag, TriangleAlert, ZoomIn } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ShoppingBag, TriangleAlert, Truck, ZoomIn } from "lucide-react";
 import { storefrontQuery } from "@/lib/queries";
 import { formatCordobas } from "@/lib/format";
 import { variantSoldOut } from "@/lib/availability";
@@ -164,8 +164,22 @@ function ProductPage() {
               {outOfStock ? "Agotado" : "Agregar al carrito"}
             </button>
           </div>
-          {variant && !outOfStock && <PointsEstimate compact className="mt-4" paid={variant.price * qty} />}
-          <p className="mt-3 text-xs text-muted-foreground">Envío gratis al llevar 3 o más productos, <FreeShippingNote label="aplican restricciones" />.</p>
+          <div className="mt-5 overflow-hidden rounded-xl border border-border bg-card">
+            {variant && !outOfStock && (
+              <PointsEstimate
+                compact
+                className="border-b border-border bg-primary-soft px-4 py-3.5"
+                paid={variant.price * qty}
+              />
+            )}
+            <p className="flex items-start gap-3 px-4 py-3.5 text-base leading-relaxed text-foreground">
+              <Truck className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <span className="min-w-0">
+                <strong className="font-semibold">Envío gratis</strong> al llevar 3 o más productos,{" "}
+                <FreeShippingNote label="aplican restricciones" />.
+              </span>
+            </p>
+          </div>
           <div className="mt-4 flex items-start gap-2"><FavoriteButton slug={product.slug} name={product.name} className="border border-border bg-card" /><ShareButton path={productPath(product.slug)} label={`${product.name} en Punto Fitness`} /></div>
 
           <div className="mt-8 divide-y divide-border border-y border-border">
