@@ -164,8 +164,8 @@ function ProductPage() {
               {outOfStock ? "Agotado" : "Agregar al carrito"}
             </button>
           </div>
-          {variant && !outOfStock && <PointsEstimate className="mt-4" paid={variant.price * qty} />}
-          <p className="mt-3 text-xs text-muted-foreground">Envío por coordinar. Gratis al llevar 3 o más productos: <FreeShippingNote />. Confirmamos disponibilidad al recibir tu pedido.</p>
+          {variant && !outOfStock && <PointsEstimate compact className="mt-4" paid={variant.price * qty} />}
+          <p className="mt-3 text-xs text-muted-foreground">Envío gratis al llevar 3 o más productos, <FreeShippingNote label="aplican restricciones" />.</p>
           <div className="mt-4 flex items-start gap-2"><FavoriteButton slug={product.slug} name={product.name} className="border border-border bg-card" /><ShareButton path={productPath(product.slug)} label={`${product.name} en Punto Fitness`} /></div>
 
           <div className="mt-8 divide-y divide-border border-y border-border">
