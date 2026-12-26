@@ -1,7 +1,42 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { mediaPath, mediaUrl, MEDIA_BUCKET, imageMime, MAX_IMAGE_BYTES } from "@/lib/media";
+import { mediaPath, mediaUrl, MEDIA_BUCKET, imageMime, IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/media";
 import { publicMediaAllowed } from "@/lib/media-access";
 import { untypedFrom } from "@/lib/untyped-rpc";
+
+async function readPublishedImage(path: string): Promise<Response> {
+  const origin = process.env["SUPABASE_URL"];
+  const apiKey = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!origin || !apiKey) return new Response(null, { status: 503 });
+
+  try {
+    const endpoint = new URL("/functions/v1/store-media-public", origin);
+    endpoint.searchParams.set("path", path);
+    const upstream = await fetch(endpoint, {
+      headers: { apikey: apiKey },
+      redirect: "error",
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (upstream.status === 404 || upstream.status === 415) {
+      return new Response(null, { status: upstream.status });
+    }
+    const mime = upstream.headers.get("Content-Type") ?? "";
+    if (!upstream.ok || !upstream.body || !IMAGE_TYPES.includes(mime)) {
+      return new Response(null, { status: 503 });
+    }
+    return new Response(upstream.body, { headers: imageHeaders(mime) });
+  } catch {
+    return new Response(null, { status: 503 });
+  }
+}
+
+function imageHeaders(mime: string) {
+  return {
+    "Content-Type": mime,
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-store",
+    "Content-Security-Policy": "default-src 'none'",
+  };
+}
 
 export const Route = createFileRoute("/api/public/media")({
   server: {
@@ -9,6 +44,9 @@ export const Route = createFileRoute("/api/public/media")({
       GET: async ({ request }) => {
         const path = new URL(request.url).searchParams.get("path") ?? "";
         if (!mediaPath(mediaUrl(path))) return new Response(null, { status: 404 });
+        if (process.env["SUPABASE_PUBLIC_MEDIA_EDGE"] === "true") {
+          return readPublishedImage(path);
+        }
         const { publicClient } = await import("@/lib/storefront.server");
         const sb = publicClient();
         if (!sb) return new Response(null, { status: 503 });
@@ -65,14 +103,7 @@ export const Route = createFileRoute("/api/public/media")({
         const bytes = new Uint8Array(await data.arrayBuffer());
         const mime = imageMime(bytes);
         if (!mime) return new Response(null, { status: 415 });
-        return new Response(bytes, {
-          headers: {
-            "Content-Type": mime,
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "no-store",
-            "Content-Security-Policy": "default-src 'none'",
-          },
-        });
+        return new Response(bytes, { headers: imageHeaders(mime) });
       },
     },
   },
