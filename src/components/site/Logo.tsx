@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import logo from "@/assets/logo-punto-fitness-320.webp.asset.json";
+import logo from "@/assets/logo-punto-fitness-320.webp";
 import { cn } from "@/lib/utils";
 
 export function LogoImage({ className, priority }: { className?: string; priority?: boolean }) {
   return (
     <img
-      src={logo.url}
+      src={logo}
       alt="Punto Fitness"
       width={320}
       height={320}
